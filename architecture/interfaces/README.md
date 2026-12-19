@@ -1,1 +1,50 @@
-# Interface specifications.
+# Interface specifications
+
+[Documentation](../../README.md) · [Diagrams](../diagrams/) · [Validation](../../validation/)
+
+This register identifies the authoritative owner, consumers and failure behavior for each logical exchange. Names and fields below follow the cited design revisions. They remain proposals until the owning teams agree on schema versions, transport, compatibility and timing.
+
+## Contract register
+
+| Producer → consumer | Exchange | Boundary and source |
+|---|---|---|
+| Peripheral service ↔ L7 shell ↔ L8 Experience | Physical input, binding descriptor and synchronized feedback | [HMI §§6–7](../../design/IVX-HMI/IVX_HMI_Architecture_v0.2.md#7-context-binding-manager-cbm) assigns meaning to the active binding. A dial cannot invoke raw operations. |
+| Nina ↔ services | `CapabilityCatalog`, `ActionRequest`, `ActionOutcome` | [Intelligence §4](../../design/IVX-AI/IVX_Intelligence_Architecture_v0.1.md#4-nina-external-integration-contract) separates admission from authorization, dispatch and evidence of effect. |
+| Nina ↔ Experience and HMI | `PresentationRequest`, `InteractionResult`, `PersonaState` | L8 determines eligibility. L7 renders [native cards and isolated WebViews](../../design/IVX-AI/IVX_Intelligence_Architecture_v0.1.md#6-persona-native-cards-and-dual-webview-surfaces). Expired selections cannot trigger an action. |
+| Audio clients ↔ IVX-AUD | Register stream, request or release playback focus, request or release capture | [Audio §8](../../design/IVX-AUD/IVX_Audio_Architecture_v0.1.md#8-lease-lifecycle-and-api) binds grants to role, stream, client and service epoch. Revoke on loss or expiry. |
+| IVX-VEH → permitted consumers | `VehicleCatalog`, `VehicleState`, `VehicleHealth`, `VehicleContextProjection` | [Vehicle §8](../../design/IVX-VEH/IVX_Vehicle_Integration_v0.1.md#8-proposed-public-interfaces) scopes subscriptions, units, quality, provenance and invalidations. |
+| App or Nina → IVX-VEH | `VehicleCapability` | [Vehicle §6](../../design/IVX-VEH/IVX_Vehicle_Integration_v0.1.md#6-capability-gateway-read-only-now-extensible-later) requires a denial with zero live writes. Simulation needs a separate explicit context. |
+| L4 phone and receiver adapters ↔ L5 services | Connection and profile state, call control, media, projection lifecycle | [Software Stack §6](../../design/IVX-SW/IVX_Software_Stack_v0.3.md#6-phone-and-projection) separates link state, data grants and session ownership. |
+| Theia ↔ lifecycle owners | Update hold, quiescence, migration, health, admission and recovery | [Software Stack §3.1](../../design/IVX-SW/IVX_Software_Stack_v0.3.md#31-package-updates-and-recovery) requires a compatible package and data set before normal writes resume. |
+
+## Rotary input and feedback
+
+The following example uses [HMI §7.1](../../design/IVX-HMI/IVX_HMI_Architecture_v0.2.md#71-proposed-semantic-contract) and the [handoff diagram](../diagrams/#changing-a-dial-binding). Values are illustrative. The hardware transport and the firmware’s synchronization mechanism remain open.
+
+| Field | Assigned by | Interpretation |
+|---|---|---|
+| `controlId` | Device discovery | Stable physical left or right identity |
+| `sessionId` | Host peripheral service | Connection lifetime, replaced on reconnect |
+| `bindingRevision` | L8 binding manager | Version of the capability, target and associated feedback |
+| `sequence` | Input producer | Ordered event within the device session |
+| `kind`, `delta` | Peripheral | Physical event and signed step count for rotation |
+| `stateRevision` | Owning domain service | Version of the confirmed value presented to the user |
+
+For a right dial in session 7, suppose revision 41 controls tuning and revision 42 controls zoom. Keep revision 41 during a valid gesture. After the gesture boundary, suspend input while the zoom feedback is applied. Activate revision 42 only after synchronization. Discard a delayed revision 41 event even if its sequence number is newer. On reconnect discard both revisions and resynchronize from current state.
+
+## Action and observation
+
+A voice or touch request to lower music can name the same operation and expected state revision. The service derives the caller from the authenticated channel, verifies the capability, compares current state and evaluates the deadline.
+
+| Service evidence | Client behavior |
+|---|---|
+| Request denied before dispatch | Show the reason, preserve confirmed state and issue no backend operation. |
+| Backend acknowledged a request | Keep it pending while awaiting the matching observation. |
+| Matching effect observed for the current session and command | Publish the confirmed value and revision to all eligible clients. |
+| Manual change wins, service restarts or the deadline passes without proof | Preserve the latest authoritative state. Report an unconfirmed outcome where dispatch may have occurred. Never repeat a relative adjustment blindly. |
+
+For a signal such as cabin air temperature, preserve the [observation envelope](../../design/IVX-VEH/IVX_Vehicle_Integration_v0.1.md#41-illustrative-observation-schema-not-a-frozen-wire-format) through projections. An HVAC setpoint cannot confirm a sensor measurement. On expiry withdraw the reading from the UI and Nina’s context.
+
+## Open integration work
+
+The [platform and connectivity drafts in PR #3](https://github.com/ivx-dev/ivx-docs/pull/3) propose more detailed lifecycle and phone exchanges. Before freezing a binding, identify the actual HAL or service revision, security principal, supported schema versions, ordering scope, clock, timeouts, retry rules and behavior under loss. Test both producer and consumer against the same examples. Keep transport-specific code and generated bindings with the implementation.
