@@ -54,3 +54,11 @@ Copy the [run record](run-record.md) for each target and scenario. Link evidence
 ## Experience Orchestration (planned)
 
 [IVX-EXP-001 §16](../design/IVX-EXP/IVX_Experience_Orchestration_v0.1.md#16-planned-acceptance-scenarios) adds EXP-T01–46 for activity/attention policy, binding sync and gesture races, agent presentation, phone and projected capture interruption, native fallback, recovery, driving-context invalidation and deterministic event ordering. All cases remain **planned** until a simulator or target run records the corresponding evidence tier.
+
+## Security and privacy (proposed)
+
+[IVX-SEC-001 §11](../design/IVX-SEC/IVX_Security_and_Privacy_Architecture_v0.1.md#11-proposed-acceptance-tests) defines SEC-T01–28 for authorization, grant revocation, actual mic bypass prevention, read-only vehicle zero-dispatch, WebView isolation, privacy and signed updates. These tests are **NOT RUN** under the design revision; host mocks cannot close board-enforcement gates.
+
+## Cross-subsystem integration and release gates (proposed)
+
+[IVX-VAL-001 §5](../design/IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.1.md#5-integration-acceptance-scenarios-and-failure-injection) adds VAL-IT01–30 with distinct evidence tiers V0–V8, deterministic fake services, per-board reports, receiver lab requirements and approved signing/power-loss gates. Use the [run record](run-record.md). Do not count unspecified, BLOCKED or INCONCLUSIVE tests as passed.
