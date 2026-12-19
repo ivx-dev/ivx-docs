@@ -1,12 +1,12 @@
 # IVX Software Stack
 
-**IVX-SW-001  /  Version 0.3  /  19 December 2026  /  Review draft**
+**IVX-SW-001  /  Version 0.3  /  19 December 2026  /  Working design**
 
 ## 1. Scope and design authority
 
 IVX delivers native infotainment and a persistent assistant on a downstream Automotive Grade Linux (AGL) Unified Code Base (UCB) distribution. Drivers must be able to answer calls, change volume and tune the radio even when Nina is unavailable. Android Automotive OS (AAOS) informs the design. IVX runs Linux independently of Android.
 
-**Authority.** IVX-SYS-001 v0.6 governs scope. Device Design v0.3 defines the physical prototype. This revision realigns Software Stack v0.2 with both. Baseline statements record existing decisions. Proposed policies and tests need review. Open items require evidence before an implementation choice.
+**Authority.** IVX-SYS-001 v0.6 governs scope. Device Design v0.3 defines the physical prototype. This revision realigns Software Stack v0.2 with both. Baseline statements record existing decisions. Proposed policies and tests await validation. Open items require evidence before an implementation choice.
 
 ### Product boundary
 
@@ -19,9 +19,9 @@ IVX delivers native infotainment and a persistent assistant on a downstream Auto
 | Outside IVX | Hard real-time control, mandatory telltales, critical display composition and ADAS perception or control stay outside the IVX soft real-time domain. Vehicle hazard controls remain independent. |
 | Deferred | Cabin and exterior surround cameras. Preserve future interfaces only. Cabin sensing needs privacy, consent and retention decisions. Exterior sensing needs a separate safety assessment. |
 
-### Changes for review
+### Changes in v0.3
 
-This draft separates experience policy from intelligence, adds the Pi 4 development path alongside Q6A, assigns deployed package updates to Perotheia/Theia and defines failure tests for projection, audio, vehicle access and optional displays.
+This revision separates experience policy from intelligence, adds the Pi 4 development path alongside Q6A, assigns deployed package updates to Perotheia/Theia and defines failure tests for projection, audio, vehicle access and optional displays.
 
 The component inventory is provisional. No release, installed package set, physical test result, receiver approval or formal conformance claim follows from this design.
 
@@ -32,13 +32,13 @@ The ten layers describe responsibility. A service may use several layers without
 | Layer | Responsibility and principal components |
 | --- | --- |
 | L9 Applications | Navigation, Media, Radio, Phone, Nina, Climate, Vehicle, Settings, CarPlay and Android Auto. Apps display state and request operations. |
-| L8 Experience | Activity, attention and interaction policy. Decide which native or projected surface to present and when a card may interrupt. |
+| L8 Experience | Nina-independent activity and attention policy. Choose the active surface and permitted interruptions even when L6 is offline. |
 | L7 HMI | Qt Quick/QML, candidate Neptune 3 UI controls and templates, AGL layout and compositor, input routing, local and remote surfaces. |
 | L6 Intelligence | Nina runtime, Metis reasoning, context, memory, tasks, routines and conversational floor management through FSTTM. |
 | L5 Infotainment | Audio focus, voice, media, radio, navigation, telephony, contacts, messaging, notifications, settings and the common Projection Service. |
 | L4 Connectivity | BlueZ, HFP, A2DP, AVRCP, PBAP, MAP, Wi-Fi, USB, Ethernet and the two projection receivers. Manage transport and profile sessions. |
 | L3 Vehicle abstraction | KUKSA Databroker and VSS for observations. Capability gateway and Vehicle API for operations. FlexRay mapping and applicable SOME/IP or ara::com adapters. |
-| L2 Adaptive AUTOSAR | Perotheia/Theia covers execution, communication, state, diagnostics, persistency, logging, health and package-based OTA. Formal AUTOSAR conformance remains unverified. |
+| L2 Perotheia/Theia automotive middleware (AUTOSAR-inspired) | Execution, communication, state, diagnostics, persistency, logging, health and package-based OTA. Formal AUTOSAR conformance remains unverified. |
 | L1 Upstream platform | AGL UCB, Yocto/OpenEmbedded, Linux, systemd, Wayland, PipeWire, WirePlumber, networking and platform security. |
 | L0 HAL and BSP | Existing hardware abstraction layer (HAL), Qualcomm and Raspberry Pi backends, board support, graphics, audio, inference and peripheral drivers. |
 
@@ -48,27 +48,52 @@ When Nina requests a call, L6 submits the same typed operation as the L9 Phone a
 
 ## 3. Platform and deployment
 
-Start with an executable AGL UCB reference image. Keep product recipes in meta-ivx and board configuration in meta-ivx-bsp. Record the selected release and image manifest before replacing any service. Preserve upstream contracts behind IVX adapters and test each replacement separately.
+Start with an executable AGL UCB reference image. Keep product recipes in meta-ivx and board configuration in meta-ivx-bsp. Record release and image manifests before replacing upstream services. Retain the existing hardware abstraction layer (HAL).
 
-| Target | Bring-up and evidence |
+### T1 evidence on both targets
+
+| Evidence | Required result |
 | --- | --- |
-| Raspberry Pi 4 | Use the selected reference image for initial bring-up. Record the build and service inventory. Exercise display, touch, audio and connectivity as the development reference. |
-| Radxa Dragon Q6A | Bring up the Qualcomm QCS6490, 8 GB prototype in parallel. Verify BSP, graphics, USB, networking, audio, power states and suspend/resume independently. Pi results cannot establish Q6A support. |
-| Shared HAL | Use existing capability interfaces for both targets. Run identical app contracts against each backend. Detect missing acceleration and evaluate CPU or authorized remote inference. Keep board APIs below the application boundary. |
+| Common contract | Run the same service and HAL suite on both boards. Check discovery, request and event schemas, units, permission denial, unavailable capabilities, error handling and reconnect. Applications use no board-specific APIs. |
+| Raspberry Pi 4 | Boot the AGL reference image for development and validation. Establish a repeatable service baseline. Product hardware parity is outside this target’s role. |
+| Radxa Dragon Q6A | Bring up the Qualcomm QCS6490, 8 GB prototype in parallel. Validate its BSP and cockpit peripherals independently against product requirements. |
+| Per-board record | For each board record display and touch, graphics, USB load, audio channels, SDR reception, networking, power and suspend/resume, inference acceleration and CPU or authorized remote fallback. Report measured performance, missing features and blockers separately. |
 
-### Proposed lifecycle split
+Compare contract behavior across boards. Hardware capabilities and performance may differ. An absent device can pass the unavailable-capability test while its hardware test remains blocked.
 
-| Owner | Scope to confirm against the running image |
+### Process supervision
+
+IVX-PLT assigns exactly one active supervisor per process in the deployment inventory. Only that owner starts, stops or restarts its process. Disable conflicting restart rules.
+
+| Supervisor | Proposed scope |
 | --- | --- |
-| systemd | Boot the OS, platform daemons and Theia supervisor. Avoid independent restart policies for processes managed by Theia. |
-| AGL infrastructure | Retain upstream application integration, surface registration and layout. Document any launch or restart behavior before assigning an app to Theia. |
-| Perotheia/Theia | Supervise assigned automotive processes, health and package transitions. Evaluate ART descriptions and actor execution. Record one start, stop and restart owner per process. |
+| systemd | OS daemons and supervisor processes, including Theia itself. |
+| AGL app manager | Assigned native apps. Surface registration alone gives no restart authority over another supervisor’s clients. |
+| Theia | Assigned automotive processes. Evaluate ART descriptions and actor execution against the actual image. |
 
-### Package updates
+On crash or planned stop, the supervisor signals the lost session. The HMI clears stale input and surfaces. Audio and projection services revoke grants before a replacement can reacquire them. During an update the owner suppresses automatic restart until Theia releases the hold.
 
-Yocto builds initial images and packages. Perotheia/Theia manages deployed package evolution. This design excludes A/B root filesystem switching.
+### 3.1 Package updates and recovery
 
-**Proposed recovery contract.** Verify signatures and dependencies before activation. Record the prior working set and migration plan, coordinate controlled restarts with each owner and check service health before accepting the new set. On interruption or failed health checks, recover a consistent package and data state. Specify the rollback mechanism and handling of irreversible migrations before testing. Section 10 defines the evidence.
+Yocto builds initial images and packages. Perotheia/Theia owns deployed package transactions. IVX-PLT must define base OS, bootloader and unbootable-device recovery separately. Application package recovery establishes no base OS recovery guarantee. This design assumes no A/B root filesystem switch.
+
+| Responsibility | Accountable role and handoff |
+| --- | --- |
+| Signing | The release signer signs approved package artifacts. Theia verifies signatures against configured trust anchors before staging. |
+| Repository metadata | The release publisher signs and publishes versions, hashes, dependencies and compatibility constraints. Theia rejects invalid metadata or unresolved dependencies. |
+| Package transaction | Theia stages the candidate set, records the previous set and data versions, then journals each activation step durably. |
+| Quiescence and restart | Theia coordinates the update. Each process supervisor drains work, holds restarts, confirms grant cleanup and restarts only on release. |
+| Data migration | The service owner supplies a versioned migrator and compatibility checks. Theia runs it with writers stopped and records checkpoints. |
+| Health acceptance | Service owners supply readiness probes. Theia checks package and schema compatibility plus required service health before committing the set and admitting traffic. |
+| Recovery | Theia reconciles the journal on boot or failed checks. Keep affected services isolated until a compatible set passes health checks. IVX-PLT owns escalation if recovery fails. |
+
+### Recovery paths for T6
+
+**Reversible change.** Restore the previous package set and its matching data snapshot together. Verify schema compatibility and health before resuming writes.
+
+**Irreversible change.** Require a tested forward path before activation. Retain a compatible signed package and an idempotent migrator that can resume from durable checkpoints. After interruption, finish migration and validate the new pair. If recovery fails, keep the service stopped and report the failure. Never start an old binary against incompatible data.
+
+**Evidence.** Cut power during activation and separately during migration. After each reboot, capture the journal, package and schema versions, health checks and first permitted write. Exercise both recovery paths, including a failed restart.
 
 ## 4. Cockpit and peripheral interfaces
 
@@ -106,7 +131,9 @@ Native applications and Nina use the same semantic APIs. Touch and rotary input 
 
 ### Proposed interaction policy
 
-Keep the visible Nina app separate from its runtime. Metis supports reasoning over permitted context, memory and tasks. Nina can propose a structured card or operation. Deterministic service policy checks authorization. L8 constrains interruptions and visual complexity according to driving context. L7 retains input routing. Section 7 separates audio focus from the conversational floor.
+The planned ivx-experience repository houses L8 policy separately from the Nina runtime. L8 accepts activity and driving context without requiring Nina and sends allowed surfaces, interruptions and input targets to IVX-HMI. The L7 shell in ivx-hmi enforces presentation and input routing. Each service deterministically checks authorization for every request.
+
+Nina’s visible app is separate from its L6 runtime. Metis reasons over permitted context, memory and tasks. A card or voice request cannot override policy. Section 7 separates audio focus from the conversational floor.
 
 **Loss of service.** On assistant failure, release its input and audio claims, dismiss stale cards and retain native controls. On network loss, expose unavailable remote features. Do not silently repeat deferred operations after reconnect.
 
@@ -116,7 +143,7 @@ Keep the visible Nina app separate from its runtime. Metis supports reasoning ov
 
 L4 owns pairing, device selection, reconnect, transport and per-profile grants. L5 exposes call and media operations to all clients. A Bluetooth connection alone grants no permission to read personal data.
 
-| Profile | Required behavior for review |
+| Profile | Required behavior |
 | --- | --- |
 | HFP | Hands-free incoming and outgoing call state, answer, reject, hang up and two-way SCO audio. Coordinate call focus and microphone ownership. |
 | A2DP | Receive phone media as a sink. Observe pause and resume decisions from audio focus. |
@@ -133,7 +160,7 @@ Apple CarPlay and Android Auto are separate mandatory product capabilities. Each
 | State | L5 coordination with L4, L7 and L8 |
 | --- | --- |
 | Connect | Identify the active phone and receiver. Check supported modes and grants. Keep the native UI available during negotiation or refusal. |
-| Present | Prefer an embedded surface beside Nina when the receiver permits it and input mapping passes. Otherwise use a permitted full-screen mode with a route back to native UI. If neither fits, record the blocker. |
+| Present | Use side-by-side presentation with Nina only if this receiver permits the actual viewport and touch mapping passes. Otherwise use permitted full-screen projection with native return. Record a blocker if neither mode works. |
 | Interact | Route video, touch, eligible rotary events, call state, media, navigation prompts and assistant capture to the active session. Keep a single owner for each input and microphone route. |
 | Exit or disconnect | Invalidate the session, release capture and audio claims, remove video and restore native input. Reconcile calls and playback with current user intent before resuming. |
 
@@ -156,10 +183,11 @@ Use AAOS-inspired semantics without an Android runtime dependency. A proposed L5
 
 | Event | Decision and recovery |
 | --- | --- |
-| Call during media or Nina | Suspend incompatible playback and speech. On answer, transfer capture exclusively to the call. Keep projected assistants and Nina off the mic until release. |
-| Guidance during playback | Duck radio or media and interrupt Nina if necessary. FSTTM may then resume, summarize or abandon the utterance after focus returns. |
+| Incoming call | Revoke projected assistant capture immediately on ringing. Suspend incompatible playback and speech. On answer, grant the call exclusive capture. |
+| Call ends or is rejected | Release call capture. Require fresh user activation and a new grant before the projected assistant can reopen the mic. Never restore capture automatically. |
+| Interrupted speech | Duck media for guidance. FSTTM may reconsider a Nina response only if current focus, presentation policy and user intent all permit it. Otherwise discard it. |
 | Phone assistant or Nina | Grant only one capture session. If busy, report unavailability. Revoke a stale grant on disconnect or process loss. |
-| End of interruption | Recompute all active claims. Restore gain or playback only when remaining claims and user intent permit. A manual pause persists. |
+| Playback recovery | Recheck remaining claims and user intent. Manual pause overrides any automatic resume. |
 
 For a permitted vehicle advisory, define its interaction with calls and guidance separately. Independent mandatory warnings must remain functional without IVX. Final priorities, gains, concurrent routes and timing belong to IVX-AUD.
 
@@ -171,7 +199,7 @@ Begin with simulated signals, then connect a read-only FlexRay feed. Keep actuat
 
 ### Observation and command boundaries
 
-| Path | Contract for review |
+| Path | Access contract |
 | --- | --- |
 | FlexRay to KUKSA | The existing gateway decodes frames. Map values to versioned Vehicle Signal Specification (VSS) paths with units, timestamps and quality. Confirm host transport and signal mapping with IVX-DEV and IVX-VEH. |
 | KUKSA to consumers | Authorize reads and subscriptions for native clients and Nina context. Mark stale or invalid data unavailable. Agree freshness limits per signal before using it as a precondition. |
@@ -216,16 +244,16 @@ All checks below are proposed and unexecuted. Record the build, target, test inp
 
 | Check | Evidence required for acceptance |
 | --- | --- |
-| T1 · Platform | Boot Pi 4 and Q6A independently. Capture §9 inventories, exercise common HAL contracts, touch, networking, audio and suspend/resume. Force a process exit and verify that only its assigned supervisor restarts it. |
-| T2 · Native | With Nina stopped and the network disconnected, tune FM, adjust volume, use the comfort UI in simulation and check rotary feedback. Demonstrate basic navigation with the selected provider under its supported connectivity conditions. |
+| T1 · Platform | Run §3 and capture §9 inventories on both boards. Report invariant contract results separately from hardware measurements. Force a crash and an update stop. Verify one supervisor, no stale grants and no premature restart. |
+| T2 · Native | Stop Nina and disconnect the network. Test FM, volume, simulated comfort and rotary feedback. Test navigation offline for local guidance or explicit unavailability. Separately test online routing, guidance and loss of provider access. |
 | T3 · Phone | Pair, reconnect and deny contact access. Answer, reject and end calls. Check duplex audio, metadata and media recovery. Confirm a manual pause survives a call. |
 | T4 · Projection | Run §6 separately for CarPlay and Android Auto. Record permitted viewports, touch accuracy, call and mic routing, disconnect and native return. Require a pass for each receiver and track approval evidence separately. |
-| T5 · Assistant | Exercise cards, shared API denial and a persistent task. Interrupt speech with guidance and answer a call during projected voice capture. Verify exclusive capture, nested focus recovery and native control after Nina exits. Record §7 acoustic results. |
-| T6 · Updates | Reject an invalid signature and missing dependency. Interrupt installation and migration, force a failed restart and demonstrate rollback or recovery to compatible packages and data. |
+| T5 · Assistant | Test cards, denied operations, task persistence and native fallback. Ring during projected capture. Verify immediate revocation, exclusive call audio and a closed mic after hang-up until fresh user activation. Check Nina speech against focus, policy and intent. Preserve manual pause. Record §7 acoustic results. |
+| T6 · Updates | Reject invalid signatures and missing dependencies. Cut power during activation and migration separately. Prove compatible package and data versions after rollback and after irreversible forward recovery using §3.1 evidence. |
 | T7 · Vehicle | Run §8 on simulated and read-only feeds. Confirm stale data handling and zero writes. With remote navigation enabled, verify independent cluster operation on loss and update. |
 
 ### Revision history and sources
 
 **v0.1** consolidated the initial technology baseline. **v0.2** added AGL reuse, Bluetooth and projection. **v0.3** aligns the ten layers, dual targets, package OTA, device boundaries and acceptance plan with IVX-SYS-001 v0.6.
 
-Primary inputs are System Concept & Reference Architecture v0.6 §§01–06, IVX Cockpit Device Design v0.3 §§01–04 and IVX Software Stack v0.2 §§1–7. See the accompanying consistency review for individual findings and unresolved evidence. Auxiliary displays are optional. Camera integration is outside initial acceptance.
+Inputs include System Concept v0.6 §§01–06, Device Design v0.3 §§01–04 and Software Stack v0.2 §§1–7. The consistency review tracks remaining decisions and owners.

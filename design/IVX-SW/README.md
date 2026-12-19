@@ -1,12 +1,12 @@
 # IVX Software Stack
 
-## v0.3 review draft
+## v0.3 working design
 
-[Read and comment on the Markdown edition](IVX_Software_Stack_v0.3.md) · [Word edition](IVX_Software_Stack_v0.3.docx) · [Consistency review](consistency-review-v0.3.md)
+[Markdown edition](IVX_Software_Stack_v0.3.md) · [Word edition](IVX_Software_Stack_v0.3.docx) · [Consistency review](consistency-review-v0.3.md)
 
-The draft aligns IVX-SW-001 with [System Concept v0.6](../../system/IVX-SYS-001/) and [Device Design v0.3](../IVX-DEV/). Keep both editions synchronized during review. Proposed policies and acceptance tests await engineering validation.
+IVX-SW-001 v0.3 aligns with [System Concept v0.6](../../system/IVX-SYS-001/) and [Device Design v0.3](../IVX-DEV/). The review records the changes from [PR #1](https://github.com/ivx-dev/ivx-docs/pull/1). Tests T1–T7 are proposed and have yet to run.
 
-## Existing revisions
+## Earlier revisions
 
-- [Software Stack v0.2](IVX_Software_Stack_v0.2.docx) predates the latest concept decisions and remains available while v0.3 is under review.
+- [Software Stack v0.2](IVX_Software_Stack_v0.2.docx) predates the latest concept decisions.
 - [Archived v0.1](archive/)

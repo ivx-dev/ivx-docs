@@ -22,16 +22,11 @@ System concept, subsystem designs, ADRs and specifications for Intelligent Vehic
 |---|---|---|
 | [IVX_System_Concept_v0.6.docx](system/IVX-SYS-001/IVX_System_Concept_v0.6.docx) | 0.6 | Accepted concept baseline |
 | [IVX_Device_Design_v0.3.docx](design/IVX-DEV/IVX_Device_Design_v0.3.docx) | 0.3 | Existing design |
-| [IVX_Software_Stack_v0.2.docx](design/IVX-SW/IVX_Software_Stack_v0.2.docx) | 0.2 | Existing design |
+| [IVX_Software_Stack_v0.3.docx](design/IVX-SW/IVX_Software_Stack_v0.3.docx) | 0.3 | Current working design |
+| [IVX_Software_Stack_v0.2.docx](design/IVX-SW/IVX_Software_Stack_v0.2.docx) | 0.2 | Previous revision |
 | [IVX_Software_Stack_v0.1.docx](design/IVX-SW/archive/IVX_Software_Stack_v0.1.docx) | 0.1 | Archived revision |
 
-System Concept v0.6 governs scope. Software Stack v0.2 predates the latest concept decisions.
-
-## Software Stack v0.3 review draft
-
-[Read the draft](design/IVX-SW/IVX_Software_Stack_v0.3.md) · [Word edition](design/IVX-SW/IVX_Software_Stack_v0.3.docx) · [Consistency review and open questions](design/IVX-SW/consistency-review-v0.3.md)
-
-The draft reconciles software responsibilities with the system and device designs. It remains under review.
+System Concept v0.6 governs scope. [Software Stack v0.3](design/IVX-SW/IVX_Software_Stack_v0.3.md) reconciles the software and device designs. The [consistency review](design/IVX-SW/consistency-review-v0.3.md) records the findings, decisions and remaining engineering work.
 
 ## Supporting documentation
 
