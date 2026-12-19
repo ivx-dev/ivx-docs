@@ -50,3 +50,7 @@ Exercise the application, Nina and rotary request paths against an instrumented 
 ## Recording results
 
 Copy the [run record](run-record.md) for each target and scenario. Link evidence to an immutable build and state the actual result separately from the expectation. Preserve failed attempts when a rerun succeeds. Keep sensitive traces in approved storage and link only sanitized material here.
+
+## Experience Orchestration (planned)
+
+[IVX-EXP-001 §16](../design/IVX-EXP/IVX_Experience_Orchestration_v0.1.md#16-planned-acceptance-scenarios) adds EXP-T01–46 for activity/attention policy, binding sync and gesture races, agent presentation, phone and projected capture interruption, native fallback, recovery, driving-context invalidation and deterministic event ordering. All cases remain **planned** until a simulator or target run records the corresponding evidence tier.
