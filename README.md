@@ -36,6 +36,7 @@ System concept, subsystem designs, ADRs and specifications for Intelligent Vehic
 | [IVX-PLT](design/IVX-PLT/IVX_Platform_and_Deployment_v0.1.md) | 0.1 | Reviewed preliminary; merged | High | HAL, board and OTA qualification |
 | [IVX-CON](design/IVX-CON/IVX_Connectivity_v0.1.md) | 0.1 | Reviewed preliminary; merged | High | Bluetooth and receiver qualification |
 | [IVX-EXP](design/IVX-EXP/IVX_Experience_Orchestration_v0.1.md) | 0.1 | Initial architecture proposal | High | Review L8 policy, IPC contracts, dial synchronization and human-factors qualification |
+| [IVX-IMP](design/IVX-IMP/IVX_Implementation_Roadmap_v0.1.md) | 0.1 | Practical delivery plan for review | Medium | Confirm repository ownership, enable CI, implement host simulator, qualify boards and receivers |
 
 ## Planned specifications — work queue
 
@@ -45,9 +46,8 @@ System concept, subsystem designs, ADRs and specifications for Intelligent Vehic
 | [IVX-API — Service & Interface Contracts](design/IVX-API/) | — | Planned / placeholder | High | Common typed IPC and operation semantics |
 | [IVX-SEC — Security & Privacy Architecture](design/IVX-SEC/) | — | Planned / placeholder | High | Trust, authorization and personal data |
 | [IVX-VAL — Integration & Validation Strategy](design/IVX-VAL/) | — | Planned / placeholder | Medium | Simulation, qualification and failure tests |
-| [IVX-IMP — Implementation Roadmap](design/IVX-IMP/) | — | Planned / placeholder | Medium | Dependencies, milestones and work packages |
 
-Review EXP v0.1 alongside the upcoming INF design, with API and SEC contract work coordinated from the outset. VAL and IMP consolidate acceptance and delivery planning as the contracts mature. High means next design/qualification work; Medium means subsequent consolidation, not optional scope. Priorities are planning proposals, not implementation commitments.
+Review EXP v0.1 alongside the upcoming INF design, with API and SEC contract work coordinated from the outset. VAL consolidates the acceptance strategy as contracts mature; IMP v0.1 supplies the proposed engineering sequence, repo layout, CI and test gates. High means next design/qualification work; Medium means subsequent consolidation, not optional scope. Priorities are planning proposals, not implementation commitments.
 
 All nine foundational documents and the new EXP v0.1 proposal are on main. PR #2 research and PR #3 platform/connectivity were merged; neither merge establishes runtime readiness. The consolidated architecture review and executable model updates remain outstanding.
 
