@@ -1,1 +1,52 @@
-# Integration and acceptance evidence.
+# Integration and acceptance evidence
+
+[Documentation](../README.md) · [Requirements and case registers](../requirements/) · [Run record template](run-record.md)
+
+These procedures are planned. This directory contains no completed board, phone or receiver acceptance runs. Use the original test ID and record the design revision with each result. A model check, an offline image inspection and a live hardware run answer different questions.
+
+## Acceptance plan
+
+| [Software Stack v0.3 §10](../design/IVX-SW/IVX_Software_Stack_v0.3.md#10-acceptance-plan-and-revision-record) | Minimum setup | Evidence that matters |
+|---|---|---|
+| T1 · Platform | Pi 4 and Q6A, recorded independently | Boot, panel and touch, HAL comparison, capability failures, one restart owner per process |
+| T2 · Native | Local media, radio, dials, Nina stopped and network disconnected | Usable native controls, correct feedback and honest unavailable states |
+| T3 · Phone | Paired test phone, contact access both granted and denied | Call progress, two-way audio, approved data access, manual pause preserved |
+| T4 · Projection | Separate CarPlay and Android Auto runs | Receiver access and build, permitted viewport, touch mapping, call route, disconnect and native return |
+| T5 · Assistant | Native and projected voice clients, call interruption | Capture release, user activation, focus enforcement, task and card behavior |
+| T6 · Package recovery | Isolated test media and recoverable test data | Power loss at activation and migration, transaction journal, compatible versions and first permitted write |
+| T7 · Vehicle | Isolated simulator, then authorized read-only feed | Provenance, expiry, no live dispatch and independent cluster continuity |
+
+Use **planned** before execution, **blocked** when a prerequisite is missing, **failed** for an observed mismatch and **passed** only with evidence for the stated scope. Keep a partial result scoped to its exact environment. A simulated receiver result cannot close either hardware receiver case.
+
+## Changing context during rotation
+
+**Cases** — HMI-T04, HMI-T08, HMI-T09 and AI-T18. Follow the [binding sequence](../architecture/diagrams/#changing-a-dial-binding).
+
+1. Start tuning radio with the right dial. Record physical ID, session, sequence, active binding revision and confirmed frequency.
+2. While turning, bring navigation forward. Verify that pending steps finish on a still-valid tuning binding or are discarded after cancellation. Map zoom must remain unchanged.
+3. Confirm synchronized zoom feedback. Inject an old-revision event followed by one valid new gesture. Expect exactly one zoom operation from the new gesture.
+4. Reconnect the dial and replay an earlier session event. Verify rejection until the new session is synchronized. Repeat during a Nina-requested temporary binding and stop Nina.
+
+Keep the input trace, binding transitions, feedback receipts and observed service revisions together. A screenshot alone cannot establish that the wrong service received zero requests.
+
+## Call during assistant capture
+
+**Cases** — AUD-T16–T19, HMI-T11, AI-T14–T17. Use the [call sequence](../architecture/diagrams/#call-during-projection).
+
+1. Pause music manually. Start permitted projected assistant capture. Introduce a ringing call and record the capture lease and actual route closure.
+2. Run separate answer and decline cases. On answer confirm exclusive call capture. On decline verify no restored assistant capture. Repeat with a failed route transition and check for unintended output.
+3. End the call. Confirm the assistant stays closed until fresh user activation and a new grant. Verify that music remains paused.
+
+Record policy decisions and backend enforcement as separate events. Use synthetic call references. Omit audio samples, phone numbers and transcripts from shared evidence.
+
+## Vehicle data loss and write denial
+
+**Cases** — VEH-T02, VEH-T06, VEH-T07, VEH-T11–T15, AI-T11 and AI-T12.
+
+Start with an authorized observation. Expire it, disconnect the source and inject a late event. Check that the UI and Nina withdraw the value and that unknown speed never implies a stationary vehicle. Reconnect using a fresh session and snapshot.
+
+Exercise the application, Nina and rotary request paths against an instrumented read-only boundary with no live actuator path. Require explicit denial, zero outbound vehicle operations and no false confirmation. Verify any simulated change in a separate labeled environment.
+
+## Recording results
+
+Copy the [run record](run-record.md) for each target and scenario. Link evidence to an immutable build and state the actual result separately from the expectation. Preserve failed attempts when a rerun succeeds. Keep sensitive traces in approved storage and link only sanitized material here.

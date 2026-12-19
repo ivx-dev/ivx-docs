@@ -30,14 +30,18 @@ System Concept v0.6 governs scope. [Software Stack v0.3](design/IVX-SW/IVX_Softw
 
 ## Supporting documentation
 
-- [Architecture decisions](architecture/decisions/)
-- [Architecture diagrams](architecture/diagrams/)
-- [Interface specifications](architecture/interfaces/)
-- [Requirements](requirements/)
-- [Research](research/)
-- [Validation](validation/)
-- [Assets](assets/)
+| Start here | What you can find |
+|---|---|
+| [Architecture decisions](architecture/decisions/) | Which decisions are agreed, which remain proposals and where their original records live |
+| [Architecture diagrams](architecture/diagrams/) | How services interact, how a dial changes function and how a call interrupts projection |
+| [Interface specifications](architecture/interfaces/) | Who owns each contract, what crosses the boundary and when a client must discard state |
+| [Requirements](requirements/) | How the system goals map to subsystem principles and acceptance cases |
+| [Research](research/) | Evidence and open questions for AGL, Neptune 3 UI, Qt Automotive and smartphone projection |
+| [Validation](validation/) | Integration scenarios, expected observations and a reusable test record |
+| [Assets](assets/) | The cockpit reference image, its source documents and limits on its use |
 
-Formal design documents are maintained here; implementation repositories retain local technical documentation. Preserve document identifiers and revision history. Planned documents are not implementation commitments.
+For an end-to-end example, follow the [rotary binding decision](architecture/decisions/#contextual-dials) through the [handoff diagram](architecture/diagrams/#changing-a-dial-binding), [interface contract](architecture/interfaces/#rotary-input-and-feedback) and [validation procedure](validation/#changing-context-during-rotation).
+
+Formal design documents live here. Implementation repositories retain local technical documentation. Preserve document identifiers and revision history when revising a design. Planned documents are not implementation commitments.
 
 [Organization architecture](https://github.com/ivx-dev)
