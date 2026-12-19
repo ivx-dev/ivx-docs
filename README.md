@@ -35,6 +35,7 @@ System concept, subsystem designs, ADRs and specifications for Intelligent Vehic
 | [IVX-AI](design/IVX-AI/IVX_Intelligence_Architecture_v0.1.md) | 0.1 | Preliminary | High | Nina integration contract |
 | [IVX-PLT](design/IVX-PLT/IVX_Platform_and_Deployment_v0.1.md) | 0.1 | Reviewed preliminary; merged | High | HAL, board and OTA qualification |
 | [IVX-CON](design/IVX-CON/IVX_Connectivity_v0.1.md) | 0.1 | Reviewed preliminary; merged | High | Bluetooth and receiver qualification |
+| [IVX-INF](design/IVX-INF/IVX_Native_Infotainment_Architecture_v0.1.md) | 0.1 | Draft for review | High | Confirm native contracts and qualify FM, media and navigation providers |
 | [IVX-EXP](design/IVX-EXP/IVX_Experience_Orchestration_v0.1.md) | 0.1 | Initial architecture proposal | High | Review L8 policy, IPC contracts, dial synchronization and human-factors qualification |
 | [IVX-IMP](design/IVX-IMP/IVX_Implementation_Roadmap_v0.1.md) | 0.1 | Practical delivery plan for review | Medium | Confirm repository ownership, enable CI, implement host simulator, qualify boards and receivers |
 
@@ -42,14 +43,13 @@ System concept, subsystem designs, ADRs and specifications for Intelligent Vehic
 
 | Document | Revision | Status | Priority | Next deliverable |
 |---|---|---|---|---|
-| [IVX-INF — Native Infotainment Architecture](design/IVX-INF/) | — | Planned / placeholder | High | Provider selection and native domain services |
 | [IVX-API — Service & Interface Contracts](design/IVX-API/) | — | Planned / placeholder | High | Common typed IPC and operation semantics |
 | [IVX-SEC — Security & Privacy Architecture](design/IVX-SEC/) | — | Planned / placeholder | High | Trust, authorization and personal data |
 | [IVX-VAL — Integration & Validation Strategy](design/IVX-VAL/) | — | Planned / placeholder | Medium | Simulation, qualification and failure tests |
 
-Review EXP v0.1 alongside the upcoming INF design, with API and SEC contract work coordinated from the outset. VAL consolidates the acceptance strategy as contracts mature; IMP v0.1 supplies the proposed engineering sequence, repo layout, CI and test gates. High means next design/qualification work; Medium means subsequent consolidation, not optional scope. Priorities are planning proposals, not implementation commitments.
+Review EXP v0.1 alongside INF v0.1, with API and SEC contract work coordinated from the outset. VAL consolidates the acceptance strategy as contracts mature; IMP v0.1 supplies the proposed engineering sequence, repo layout, CI and test gates. High means next design/qualification work; Medium means subsequent consolidation, not optional scope. Priorities are planning proposals, not implementation commitments.
 
-All nine foundational documents and the new EXP v0.1 proposal are on main. PR #2 research and PR #3 platform/connectivity were merged; neither merge establishes runtime readiness. The consolidated architecture review and executable model updates remain outstanding.
+All nine foundational documents are on main. The merged research and design documents leave runtime qualification open. The consolidated architecture review and executable model updates remain outstanding.
 
 Previous Software Stack revisions: [v0.2](design/IVX-SW/IVX_Software_Stack_v0.2.docx), [v0.1](design/IVX-SW/archive/IVX_Software_Stack_v0.1.docx). Current [v0.3 Word version](design/IVX-SW/IVX_Software_Stack_v0.3.docx).
 
@@ -63,7 +63,7 @@ System Concept v0.6 governs scope. [Software Stack v0.3](design/IVX-SW/IVX_Softw
 | [Architecture diagrams](architecture/diagrams/) | How services interact, how a dial changes function and how a call interrupts projection |
 | [Interface specifications](architecture/interfaces/) | Who owns each contract, what crosses the boundary and when a client must discard state |
 | [Requirements](requirements/) | How the system goals map to subsystem principles and acceptance cases |
-| [Research](research/) | Evidence and open questions for AGL, Neptune 3 UI, Qt Automotive and smartphone projection |
+| [Research](research/) | Evidence and open questions for AGL, Neptune 3 UI, Godwit, native services, Qt Automotive and smartphone projection |
 | [Validation](validation/) | Integration scenarios, expected observations and a reusable test record |
 | [Assets](assets/) | The cockpit reference image, its source documents and limits on its use |
 

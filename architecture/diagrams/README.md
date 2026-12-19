@@ -6,6 +6,8 @@ These views connect the subsystem designs. They show logical ownership and propo
 
 ## Cockpit responsibilities
 
+[Native Infotainment §2](../../design/IVX-INF/IVX_Native_Infotainment_Architecture_v0.1.md#2-component-and-interface-ownership) expands the L5 service boundary. The [FM sequence](../../design/IVX-INF/IVX_Native_Infotainment_Architecture_v0.1.md#42-fm-radio) traces pending state, provider evidence and playback eligibility.
+
 ```mermaid
 flowchart TB
   Nina["L6 Nina"] -->|Presentation request| Exp["L8 Experience"]
