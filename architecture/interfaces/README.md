@@ -8,6 +8,7 @@ This register identifies the authoritative owner, consumers and failure behavior
 
 | Producer → consumer | Exchange | Boundary and source |
 |---|---|---|
+| L8 Experience ↔ L7 HMI, Nina and services | `ExperienceSnapshot`, `ActivityOffer`, `AttentionDecision`, `PresentationDecision`, `BindingDescriptor`, `BindingApplied` | [Experience v0.1 §12](../../design/IVX-EXP/IVX_Experience_Orchestration_v0.1.md#12-public-logical-interfaces-and-consistency-contract) defines proposed epoch, revision, admission, applied-ack and recovery semantics; final wire schema awaits IVX-API. |
 | Peripheral service ↔ L7 shell ↔ L8 Experience | Physical input, binding descriptor and synchronized feedback | [HMI §§6–7](../../design/IVX-HMI/IVX_HMI_Architecture_v0.2.md#7-context-binding-manager-cbm) assigns meaning to the active binding. A dial cannot invoke raw operations. |
 | Nina ↔ services | `CapabilityCatalog`, `ActionRequest`, `ActionOutcome` | [Intelligence §4](../../design/IVX-AI/IVX_Intelligence_Architecture_v0.1.md#4-nina-external-integration-contract) separates admission from authorization, dispatch and evidence of effect. |
 | Nina ↔ Experience and HMI | `PresentationRequest`, `InteractionResult`, `PersonaState` | L8 determines eligibility. L7 renders [native cards and isolated WebViews](../../design/IVX-AI/IVX_Intelligence_Architecture_v0.1.md#6-persona-native-cards-and-dual-webview-surfaces). Expired selections cannot trigger an action. |
