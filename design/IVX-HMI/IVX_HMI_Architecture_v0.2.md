@@ -1,0 +1,404 @@
+# IVX — Human–Machine Interface Architecture
+
+| Document control | Value |
+|---|---|
+| Identifier | IVX-HMI-001 |
+| Version | 0.2 |
+| Status | Foundational design accepted; detailed contracts proposed for implementation review |
+| Parent | IVX-SYS-001 System Concept & Reference Architecture v0.6 |
+| Related | IVX-DEV, IVX-SW, IVX-PLT, IVX-AI, IVX-AUD, IVX-CON, IVX-VEH |
+| Scope | Central infotainment, agentic interaction, contextual physical controls and optional supplementary displays |
+
+## 1. Product definition and purpose
+
+IVX provides a persistent, voice-first, agent-centric vehicle experience in which conversational intelligence, graphical interfaces and context-aware physical controls operate as complementary modalities of one interaction system. Nina is the primary intelligent interface, not an assistant bolted onto an application launcher. The user should be able to begin an interaction by speaking, continue it by touch or rotation, and return to conversation without losing the activity or its meaning.
+
+This document is the foundation for subsequent implementation specifications and coding-agent assignments. It defines intent, responsibilities, contracts, examples, failure behavior and validation targets. It is not a claim that the proposed software exists or has been validated. Normative SHALL statements define design requirements; illustrative values, wire formats, names and policies remain proposed until their detailed specifications are reviewed.
+
+IVX is voice-first, not voice-only. Conventional native functions must remain usable without Nina, network access where the function permits, or a connected phone. Persistent experience means continuity of permitted context and tasks, not permanent microphone capture, indefinite retention or unrestricted vehicle access.
+
+## 2. Foundational interaction principles
+
+| ID | Principle | Requirement |
+|---|---|---|
+| HMI-P01 | Agent-first | Nina SHALL be the primary intelligent interaction interface. |
+| HMI-P02 | Persistent experience | Permitted preferences, activity context and task state SHALL survive application switches and eligible vehicle sessions. |
+| HMI-P03 | Multimodal continuity | Voice, touch and rotary interaction SHALL operate on shared semantic state without forcing the user to restart a task. |
+| HMI-P04 | Eyes-free operation | Common operations SHALL be accessible through voice or tactile input with minimal visual demand. Eyes-free is a design objective, not a validated safety claim. |
+| HMI-P05 | Context-aware control | Rotary functions SHALL dynamically bind to the active interaction context. |
+| HMI-P06 | Synchronized feedback | Main display, dial displays, RGB feedback and spoken responses SHALL reflect consistent authoritative state. |
+| HMI-P07 | Predictability | Remapping SHALL be signaled, stable during manipulation and recoverable. |
+| HMI-P08 | User sovereignty | The user SHALL be able to interrupt, override, cancel or correct agent actions. |
+| HMI-P09 | Graceful degradation | Native infotainment SHALL remain available independently of Nina. |
+| HMI-P10 | Deterministic execution | Agent requests SHALL pass the same authorization and domain validation as other inputs. |
+| HMI-P11 | Attention economy | Presentation SHALL be proportionate to the task and applicable distraction policy. |
+| HMI-P12 | Privacy | Capture, retention and cross-session restoration SHALL respect explicit permissions and user/profile boundaries. |
+
+### 2.1 Engineering principles
+
+Reuse AGL UCB application/display infrastructure, Qt Quick/QML and eligible Neptune 3 UI components. Retain the existing HAL and Perotheia/Theia middleware. Prefer ordinary QML components over a new template engine; do not build a custom compositor without demonstrated need. Separate presentation, policy, domain logic and hardware transport. Use typed service contracts and observable state. Support Dragon Q6A and Raspberry Pi 4 development/validation through common interfaces and capability discovery, not assumed hardware parity. Treat CarPlay and Android Auto as mandatory first-class projection experiences. Keep safety-critical instrumentation and real-time vehicle control outside IVX.
+
+## 3. Interaction model and continuity
+
+An activity is a user-oriented task or experience, not necessarily a process or visible application. A conversation may continue while navigation remains visible and radio plays. A foreground application is one context source; it does not automatically own every input or the conversational floor.
+
+Distinguish personal memory (Nina), transient interaction state (Experience Orchestration), authoritative domain state (services), and presentation state (HMI). Persist only explicitly eligible context. Never restore stale microphone grants, authorization tokens, pending confirmations or physical input bindings blindly after restart. Revalidate restored tasks against current user, vehicle state, service availability and policy.
+
+Examples:
+- User says “play jazz”, then adjusts volume physically; Nina observes the actual volume and can understand “a little quieter”.
+- User requests a destination, reviews a structured card, selects it by touch and continues the conversation while navigation remains foreground.
+- User says “I'm cold”; Nina requests an authorized climate adjustment. A temporary dial binding permits further adjustment, and “put it back” refers to the previous confirmed value, not an invented value.
+- User interrupts a long spoken response to answer a call. Conversation state may be retained, but microphone ownership is revoked and must be reacquired legitimately.
+- On the next vehicle session, a permitted unfinished itinerary may be offered for continuation; an old confirmation is not automatically executed.
+- Switching from native radio to projection does not destroy Nina's personal context or force a new conversation.
+
+## 4. Logical architecture and responsibility boundaries
+
+```mermaid
+flowchart TD
+ U[User] --> V[Voice / Nina]
+ U --> T[Touch / QML]
+ U --> R[Rotary peripherals]
+ V --> E[Experience Orchestration L8]
+ T --> H[HMI Shell L7]
+ R --> P[Peripheral service]
+ P --> H
+ H <--> E
+ V --> S[Authorized domain services]
+ H --> S
+ S --> H
+ S --> V
+ E --> H
+ H --> A[AGL layout / Wayland compositor]
+ H --> P
+ P --> R
+```
+
+| Responsibility | Owner |
+|---|---|
+| Intent, personal context, agentic tasks, conversational floor | Nina / Metis / FSTTM, L6 |
+| Activity, attention, interaction and presentation policy | Experience Orchestrator, L8 |
+| Context binding selection, lifetime, priority | Context Binding Manager, logical L8 component |
+| Rendering, input routing, policy enforcement at presentation boundary | IVX HMI Shell, L7 |
+| Surface composition and application infrastructure | Selected AGL mechanisms |
+| Domain state, business rules and authorization | Infotainment and vehicle services |
+| Audio focus and microphone arbitration | Audio service, distinct resources |
+| Device discovery, USB protocol, feedback delivery | Host peripheral service |
+| Encoder/touch acquisition and local rendering | ESP32 dial firmware |
+| Process supervision and deployed package updates | Assigned systemd/AGL/Theia lifecycle owners; Perotheia package deployment |
+
+These are logical responsibilities, not mandated process boundaries. Assign exactly one restart/supervision authority per process in the platform specification. Experience policy must survive Nina loss. Service-level authorization remains independent of presentation grants. A visual focus grant never implies microphone, audio, conversational floor or vehicle command authority.
+
+## 5. Cockpit presentation and applications
+
+The approved device uses an upper 7.9-inch 1280 × 400 landscape capacitive touchscreen and a lower enclosure with two Elecrow CrowPanel ESP32 1.28-inch 240 × 240 rotary displays and central 6+1 microphone array. Dragon Q6A is the primary target; Pi 4 is a development/validation target. No additional climate display is required.
+
+The asymmetric main display has a primary application region on the left and Nina presence on the right, with logical system controls, notifications and modal overlays. Exact pixel allocations, styling and animation are deferred. Nina presence communicates availability, interaction state and relevant contextual cards; it must not imply listening when capture is inactive. Native mode retains conventional controls; projection may occupy the primary region only if the receiver permits it, otherwise use an approved full-screen viewport. When Nina is unavailable, show an honest degraded state and preserve native navigation between applications.
+
+Application categories: native (navigation, media, radio, phone, climate, vehicle, settings), intelligent (Nina presence, tasks, cards), projected (CarPlay, Android Auto), system (launcher, notifications, connectivity, diagnostics). Applications request logical roles rather than physical connectors.
+
+Native application structure: QML View → observable Presentation Model → typed Service Client → authoritative Domain Service. QML must not implement vehicle bus logic, Bluetooth protocol, audio arbitration or agentic reasoning. Desktop simulation substitutes service clients, not the domain contracts.
+
+## 5.1 Accepted hybrid persona and interaction presentation
+
+Nina SHALL be persistently visible by default in an independently managed persona panel, with explicit user minimization and restoration. Minimizing or hiding the persona does not terminate the agent, cancel tasks, erase conversation or confer microphone permission. The primary panel hosts navigation, native applications and agentic interaction surfaces. Panel allocation is dynamic; expanding selection/action cards may occupy the primary panel subject to attention and projection constraints. Restore the previous valid activity after a temporary presentation ends.
+
+Reuse the existing Nina persona web frontend (HTML/JavaScript, rotating JPEG images and existing inputs) rather than rewriting it in QML for the initial design. Embed it in a controlled WebView. Native Qt Quick/QML is the default for agentic cards, selections, confirmations, navigation controls, task progress and other HMI interactions. Both panels have web-rendering capability: the persona WebView is persistent logically, while a separate primary-panel content WebView is available on demand for web resources or appropriate web-based presentation. Qt WebEngineView is a candidate, not a verified platform dependency.
+
+| Surface | Responsibility | Lifecycle |
+|---|---|---|
+| Persona WebView | Existing Nina visual identity and expressions | Independent of foreground activity; user-minimizable |
+| Native QML interaction | Typed cards, expanding details, selection and actions | Activity-scoped |
+| Content WebView | Web resources and appropriate web content | On demand, activity-scoped |
+
+Separate trusted persona content from potentially untrusted external content using isolated profiles and restricted bridges. External content must not access privileged Nina or vehicle interfaces. Validate navigation, permissions and native bridge messages. Persona rendering failure must not stop Nina or native applications; show a truthful fallback. Verify engine availability, licensing, GPU acceleration, memory, resizing and crash recovery on both targets. Exact geometry and resource budgets remain open.
+
+Example: Nina offers three destinations while navigation is active. Native cards show the options, expand selected details and expose permitted actions. Voice, touch and rotary selection produce the same semantic result; selection is not itself authorization to execute. The previous navigation activity is restored after dismissal. A web resource may instead be displayed in the primary WebView without replacing the persona.
+
+## 5.2 Nina as an independent agentic subsystem
+
+Treat Nina as a black box at the IVX integration boundary. Her internal architecture includes the semantic core/world, Metis rules and the Pi agentic framework core loop, which may assist in discerning actions, alongside intentions/actions, memory and conversational management. This is a conceptual inventory, not a mandated execution topology. IVX must not depend on which internal reasoning mechanism produces a request.
+
+The external contract covers observations, capability discovery, typed action requests, correlated execution results (confirmed/rejected/unconfirmed), semantic presentation requests, modality-independent interaction events, persona state and lifecycle/health. Experience Orchestration determines presentation policy; HMI renders and enforces it; domain services independently authorize execution. Nina may request presentation but does not directly control layout or execute arbitrary QML. Native operation remains independent of Nina.
+
+Potential Nina refactoring is limited initially to embedding/resizing the existing persona, separating presentation from runtime lifecycle, exposing semantic presentation and interaction events, and integrating capability discovery and correlated results. The actual refactoring scope requires inspection of Nina; detailed external contracts belong in IVX-AI. Preserve Nina as a general-purpose agent rather than making its reasoning architecture automotive-specific.
+
+## 6. Context-aware multimodal feedback and physical interaction
+
+The design is inspired by Škoda Smart Dials and the open-source TrailCurrent Godwit implementation. Three complementary mechanisms are foundational:
+
+1. Dynamic remapping: the active context selects a semantic dial function, rather than forcing nested touchscreen navigation.
+2. Synchronized signifiers: round display icon, label, value, units and background match the active main UI; addressable RGB rings provide peripheral magnitude, temperature or status cues.
+3. Hybrid touch and tactile cycling: center touch/press selects a sub-mode in the same order as the main UI; bezel rotation adjusts the selected value.
+
+The selected Elecrow hardware's center touchscreen is described by the project owner as the press/click input rather than a mechanical bezel switch. Godwit documentation may describe a push switch; verify the exact purchased hardware and firmware behavior before defining event mappings. Do not assume mechanical press support. Provide adequate touch targets, debounce and accidental-touch rejection. RGB hardware support and brightness behavior also require bench validation.
+
+### 6.1 Proposed binding matrix
+
+| Context | Left dial | Right dial |
+|---|---|---|
+| Home | Master volume | Cabin temperature |
+| Navigation | Master volume | Map zoom |
+| Radio / SDR | Master volume | Frequency or preset |
+| Media | Master volume | Track / browsing |
+| Climate | Driver climate | Passenger climate |
+| Phone | Call volume | Permitted call/contact selection |
+| Ambient lighting | Master volume | Brightness / colour |
+| Settings | Master volume | Selection / adjustment |
+| Nina task | Master volume | Relevant temporary task control |
+| Projection | Master volume | Receiver-supported input only |
+
+The matrix supersedes fixed climate/audio assignments as a design direction; individual bindings remain proposed. Volume is normally predictable on the left, with explicit exceptions such as dual-zone climate. Define an accessible route back to volume in those contexts. Never assume unavailable vehicle features: capability discovery governs available modes.
+
+### 6.2 Detailed scenarios
+
+**Navigation:** right dial zooms the active map without pinch gestures. Left retains volume. Main map and dial feedback update together. If navigation is not available, show unavailable rather than sending an unrelated command. A route maneuver may provide optional peripheral feedback, never mandatory guidance or safety signaling.
+
+**Radio:** right dial tunes FM frequency or cycles presets, with mode explicitly indicated. Tuning step and band come from the radio service and regional configuration. Display requested tuning as pending until confirmed; on failure restore confirmed frequency. Left remains master volume.
+
+**Dual-zone climate:** each dial controls its corresponding zone. Center touch cycles temperature, fan, airflow and seat/zone options in the exact displayed order, omitting unsupported capabilities. Temperature uses cool-to-warm cues plus numeric value and units. Fan uses magnitude; airflow uses a semantic icon; seat heating uses discrete levels. Changes to one zone must not accidentally affect the other. If only a single zone exists, adapt the available controls.
+
+**Lighting:** brightness and colour are distinct modes; center touch changes mode and rotation adjusts it. A rainbow or colour cycle is permitted only where supported. This is a future/optional vehicle comfort integration, not a commitment to implement RV power systems.
+
+**Energy and system status:** Godwit demonstrates green/red circuit and energy status feedback. IVX may adopt supplementary status patterns where data exists. Never present unverified data as healthy or substitute RGB for mandatory warnings.
+
+**Agentic adjustment:** Nina interprets “I'm cold”, requests an authorized setpoint change, waits for confirmation and offers temporary dial control. Rotation changes the same domain value; Nina observes it. “Undo” is evaluated against current state and permission. If the vehicle gateway is read-only, Nina must explain that adjustment is unavailable; simulation may demonstrate the flow without commanding a real vehicle.
+
+**Context switch mid-rotation:** user is tuning radio when navigation becomes foreground. Hold the existing binding for the active gesture, then apply the new binding after a defined idle boundary and updated signifiers. If the old capability becomes invalid, stop accepting its events immediately rather than redirecting them.
+
+**Incoming call:** capture preemption is independent of dial arbitration. Call controls may be presented according to policy; a locked or active dial is not silently repurposed. After call completion restore a valid previous/default binding. Do not silently reactivate projected assistant capture.
+
+## 7. Context Binding Manager (CBM)
+
+CBM is a logical component of Experience Orchestration, not necessarily a separate executable. It selects bindings from foreground activity, user selection, conversation, vehicle context and capability availability. HMI enforces the binding and peripheral service transports it. Firmware reports physical events and renders descriptors; it does not decide which domain capability to invoke.
+
+### 7.1 Proposed semantic contract
+
+| Field | Meaning |
+|---|---|
+| controlId | Stable left/right identity |
+| contextId | Activity or conversation reference |
+| capability | Typed operation reference, not arbitrary executable code |
+| target | Zone, stream or resource identifier |
+| value / stateRevision | Confirmed service value and version |
+| range / step / enum | Valid adjustment constraints |
+| visual | Icon, label, units, graphic token |
+| rgb | Approved pattern, magnitude and brightness |
+| subModes | Ordered supported parameters |
+| priority / owner | Arbitration metadata |
+| lifetime / expiry | Temporary or persistent binding |
+| bindingRevision / sessionId | Stale event protection |
+| restoration | Valid previous binding or default |
+
+Illustrative logical payload (not the USB wire protocol):
+
+```json
+{
+  "controlId": "right",
+  "contextId": "climate-adjustment",
+  "capability": "climate.setTemperature",
+  "target": "passenger",
+  "value": 23,
+  "range": {"min": 16, "max": 30, "step": 0.5},
+  "visual": {"label": "Passenger", "unit": "°C", "icon": "temperature"},
+  "rgb": {"pattern": "thermal"},
+  "bindingRevision": 42,
+  "sessionId": "example-session",
+  "lifetime": "temporary",
+  "restoration": "previous-valid"
+}
+```
+
+Illustrative event: controlId=right, sessionId=example-session, bindingRevision=42, sequence=107, kind=rotate, delta=+1. Reject unknown session, duplicate sequence, stale revision, invalid delta or unavailable capability. Translate to a typed domain request, validate authorization and bounds, then publish confirmed state. Relative events must not be blindly replayed after reconnect. Define coalescing and rate limits without losing final user intent.
+
+### 7.2 Arbitration and lifecycle
+
+Initial priority proposal, highest first: explicit user lock/selection; active telephone interaction; ongoing direct manipulation; user-initiated conversational adjustment; foreground activity; default. This is a binding preference order, not an authorization hierarchy. Active gestures require stability; invalidation or explicit cancellation overrides stability. Call capture preemption is unconditional with respect to these dial preferences.
+
+Proposed lifecycle: Unbound → Offered → Applied → Active → Suspended/Expired → Restored or Unbound. A new revision is activated only after feedback delivery is confirmed or an equivalent synchronization mechanism is proven. During uncertain transitions reject or quarantine input rather than applying it to the wrong function. Temporary bindings expire on task completion, cancellation, timeout, profile change, service loss or policy invalidation. Restoration revalidates the previous context. Unsolicited background activity must not seize controls.
+
+On USB disconnect mark the dial unavailable; invalidate its session. On reconnect perform discovery, capability negotiation and full state resynchronization before accepting input. On host restart do not replay stale commands. On Nina crash remove Nina-owned temporary requests and retain valid native bindings. On Experience service loss use a defined conservative native fallback, not stale agent grants. On firmware mismatch disable unsupported functions and report diagnostics.
+
+## 8. Feedback, attention and accessibility
+
+Feedback channels share semantic state but need not repeat every event. Spoken confirmation should be concise and context-appropriate; do not speak every encoder detent. Display pending, confirmed, denied and unavailable states distinctly. RGB is supplementary: never rely on colour alone for important information. Proposed vocabulary: thermal blue-to-warm gradient; audio magnitude; navigation supplementary directional cue; system availability; Nina interaction state. Avoid distracting flashing, excessive brightness and confusion with instrument-cluster telltales. Provide day/night brightness policy and accessible labels. Listening indicators must derive from actual capture state.
+
+Example: a service rejects a temperature change. Dial and main screen revert to the confirmed setpoint, show a brief unavailable/denied indication, and Nina explains only if relevant. Never announce success merely because a request was sent.
+
+## 9. Agentic presentation and structured cards
+
+Nina requests semantic cards rather than arbitrary executable QML. Card types include destination, communication confirmation, vehicle observation, task progress, media suggestion, clarification and error. The HMI validates schemas, Experience evaluates presentation policy, and the domain service authorizes any action independently.
+
+A card contract should carry type/schema version, authenticated source, activity ID, content, provenance/freshness, priority, expiry, action identifiers and confirmation requirements. Action labels are presentation only; capability and typed arguments are validated against a registry. Reject unknown schemas, unsupported actions and stale cards. No arbitrary scripts, URLs as commands, or direct bus access.
+
+Examples: destination card offers Start/Cancel; outgoing call card identifies recipient and requires applicable confirmation; cabin temperature card shows observed value and freshness; itinerary progress card supports cancellation; unavailable service card offers retry only when valid. A confirmation expires when its target changes or its context becomes invalid. A card must not outlive its authority.
+
+## 10. Projection, audio and independent resources
+
+CarPlay and Android Auto are mandatory; wired USB first and wireless target remain proposed sequencing. Receiver service owns sessions, decode, input transport and audio/mic routing; HMI owns permitted presentation. Embedded alongside Nina is preferred only when receiver/certification permits. Full-screen fallback must preserve an approved exit path and restore native activity after disconnect. Do not overlay arbitrary content on a restricted projection surface or inject unsupported rotary events.
+
+Keep activity, visual attention, touch/rotary focus, audio focus, microphone capture, FSTTM conversational floor and vehicle authorization distinct. Use the six agreed audio focus primitives (GAIN, GAIN_TRANSIENT, GAIN_TRANSIENT_MAY_DUCK, LOSS, LOSS_TRANSIENT, LOSS_TRANSIENT_CAN_DUCK). Navigation prompts may duck media; telephony preempts capture; projected assistant capture requires renewed activation after interruption. Nina spoken output may resume only after focus, policy and intent re-evaluation. Manual pause remains authoritative. Prevent competing assistant capture and acoustic feedback. Detailed audio rules belong in IVX-AUD.
+
+## 11. Display roles and vehicle boundary
+
+Logical roles: MAIN_CONSOLE, AUXILIARY, REMOTE_NAVIGATION, PASSENGER (future). External DRIVER_CLUSTER and HEAD_UP_DISPLAY are not IVX-owned safety surfaces. AGL UHMI / Remote Virtio GPU are candidates for supplementary remote navigation, subject to technical verification. The independent cluster owns final composition and must continue if IVX crashes, updates or disconnects. Mandatory speed, telltales and warnings remain outside IVX. Rotary displays are managed peripherals, not Wayland outputs.
+
+Vehicle access uses existing HAL, KUKSA/VSS, FlexRay gateway and deterministic capability authorization. Start with read-only real vehicle integration and simulated writes. No safety-critical control or ADAS is introduced. Cabin camera, external camera belt, gaze and gesture are deferred context sources, not initial implementation requirements.
+
+## 12. Technology and reuse strategy
+
+| Technology/reference | Disposition |
+|---|---|
+| AGL UCB / Yocto / Linux / Wayland | Reuse selected upstream release and downstream meta-ivx layers |
+| Qt Core, Quick, QML, Controls | Primary UI technology |
+| Qt Multimedia | Evaluate against AGL/PipeWire services |
+| AGL compositor, layout, application management | Reuse; reconcile lifecycle ownership with Theia |
+| Neptune 3 UI | Extract eligible controls, cards, lists, dialogs, media/climate patterns and templates |
+| Qt Interface Framework | Evaluate against existing HAL/service interfaces |
+| Qt Application Manager | Evaluate only if AGL insufficient |
+| Qt Quick 3D / Surrounding Reality | Deferred/reference |
+| Qt Safe Renderer | Outside scope |
+| TrailCurrent Godwit | Rotary firmware, protocol, host integration and simulator reference |
+| Škoda Smart Dials | Industrial interaction reference |
+| Nina / Metis | Persistent intelligence |
+| Perotheia / Theia | AUTOSAR-inspired middleware; package-based OTA, not A/B |
+
+Godwit is MIT-licensed per prior repository inspection; preserve notices for reused code and audit dependencies. It is an experimental, substantially agent-developed project; review and test independently. Investigate dial-common, dial-left, dial-right, dial-common/docs/protocol.md, hmi/src/dials.cpp, hmi/src/knobs.*, hmi/qml/Simulator.qml and os/boards/dragon-q6a. These are candidate paths from prior inspection, not a pinned reuse inventory. Evaluate vendor-defined USB HID and CDC diagnostics. Do not copy its direct EGLFS architecture into the agreed AGL/Wayland design. Verify exact upstream revision, license and dependency compatibility before extraction. Neptune similarly requires per-file license and Qt-version audit.
+
+## 13. QML and repository organization
+
+Proposed modules: IVX.Theme (tokens), IVX.Controls (basic controls), IVX.Components (cards/lists/media), IVX.Layouts (layout primitives), IVX.Templates (ordinary reusable pages), IVX.Models (observable presentation state), IVX.Intelligence (Nina presence/cards). Use standard QML composition, not a proprietary template language.
+
+```qml
+import QtQuick
+import IVX.Controls
+import IVX.Templates
+ApplicationPage {
+    title: qsTr("Radio")
+    RadioStationList {
+        model: radioModel.stations
+        onStationSelected: stationId => radioModel.tune(stationId)
+    }
+}
+```
+
+Illustrative API only. Proposed ivx-hmi structure: shell/{layouts,activities,notifications,displays,input}; modules/{IVX.Theme,IVX.Controls,IVX.Components,IVX.Layouts,IVX.Templates,IVX.Models,IVX.Intelligence}; apps/{launcher,navigation,media,radio,phone,climate,vehicle,settings,nina,projection}; integration/{agl,experience,services,peripherals}; simulation; assets; examples; tests; LICENSES; CMakeLists.txt and presets.
+
+Experience policy belongs in ivx-experience, firmware in ivx-firmware, domain implementations in corresponding service repositories, and platform integration in meta-ivx/meta-ivx-bsp and ivx-platform. These are planned ownership boundaries, not claims that all repositories exist.
+
+## 14. Implementation decomposition for coding agents
+
+| Work package | Deliverable | Dependencies / acceptance |
+|---|---|---|
+| HMI-WP01 | AGL/Qt/Neptune reuse inventory | Pinned versions, license audit, REUSE/ADAPT/REPLACE/DEVELOP decisions |
+| HMI-WP02 | Godwit rotary investigation | Pinned source, protocol and hardware capability matrix, bench test plan |
+| HMI-WP03 | Desktop shell | 1280×400 logical regions, switching, Nina unavailable fallback |
+| HMI-WP04 | QML component library | Reusable controls/templates, theme, component tests |
+| HMI-WP05 | Simulated domain models | Typed operations, confirmed/pending/denied state, deterministic fixtures |
+| HMI-WP06 | Context Binding Manager | Arbitration, revisions, lifetime, restoration, unit tests |
+| HMI-WP07 | Peripheral service and firmware | Discovery, event/feedback transport, reconnect, diagnostics |
+| HMI-WP08 | Native application skeletons | Radio/media/climate/phone/settings using shared models |
+| HMI-WP09 | Nina and structured cards | Cross-modal continuity, schema validation, cancellation, degraded operation |
+| HMI-WP10 | AGL integration | Actual compositor/layout/lifecycle integration on both targets |
+| HMI-WP11 | Projection and audio integration | Receiver capability gates, focus and capture tests |
+| HMI-WP12 | Auxiliary display and validation | Optional remote navigation isolation, end-to-end evidence |
+
+Start WP01/WP02 and desktop simulation in parallel. Minimum executable prototype: asymmetric shell, launcher, Nina placeholder, media/radio/climate skeletons, reusable controls, simulated service APIs, application switching and unavailable fallback. No dependency on live Nina, FlexRay or projection for this prototype. Projection feasibility starts early despite later integration. Each agent task must identify requirements, allowed files, dependencies, interface contracts, tests, licensing and non-goals; no invented hardware support or unreviewed framework replacement.
+
+## 15. Validation and acceptance scenarios
+
+All tests below are planned, not executed. Separate invariant contract tests from target-specific graphics, decode, touch, USB, audio, SDR, networking, suspend and inference tests. Record results for Q6A and Pi 4 without requiring identical performance.
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| HMI-T01 | Voice starts media; dial adjusts volume; voice follows up | Shared confirmed state and context |
+| HMI-T02 | Native radio with Nina stopped | Native operation continues |
+| HMI-T03 | Navigation to radio switch | Right dial remaps with synchronized signifiers |
+| HMI-T04 | Switch during active rotation | No detent applied to unintended capability |
+| HMI-T05 | Dual-zone mode cycling | Correct zone and same order as main UI |
+| HMI-T06 | Unsupported climate mode | Omitted or explicitly unavailable |
+| HMI-T07 | Agent temporary binding expires | Valid previous/default binding restored |
+| HMI-T08 | Stale/duplicate event | Rejected, no duplicate adjustment |
+| HMI-T09 | USB unplug/reconnect | New session and full resync before input |
+| HMI-T10 | Domain denies command | No false success; confirmed state retained |
+| HMI-T11 | Call interrupts assistant | Capture revoked; no silent reactivation |
+| HMI-T12 | Manual pause before interruption | Playback remains paused |
+| HMI-T13 | Projection viewport unsupported | Approved full-screen fallback |
+| HMI-T14 | Projection disconnect | Native activity restored |
+| HMI-T15 | Invalid/expired agent card | Rejected; no capability execution |
+| HMI-T16 | Nina crash during temporary binding | Native fallback and stale grant cleanup |
+| HMI-T17 | Experience crash/restart | Conservative fallback; revalidated state |
+| HMI-T18 | Profile change / vehicle restart | No cross-profile leakage or stale confirmation |
+| HMI-T19 | Cluster link lost / IVX restart | Independent cluster unaffected |
+| HMI-T20 | RGB unavailable or colour not distinguishable | Labels/value still convey meaning |
+| HMI-T21 | Real vehicle read-only mode | Writes denied; simulation clearly separated |
+| HMI-T22 | Package update interrupts HMI | Quiesce, recover, revalidate bindings and state |
+| HMI-T23 | Network unavailable | Offline-capable native functions remain usable |
+| HMI-T24 | Dial touch bounce / rapid rotation | Debounced input, bounded rate, correct final value |
+| HMI-T25 | Service state changes externally | All modalities converge on authoritative state |
+
+Measure input-to-feedback latency, synchronization delay, dropped/duplicate events, recovery time, CPU/memory and usability on each target. Numeric thresholds, distraction assessment method and test hardware matrix are to be established in detailed design; no safety certification is implied.
+
+Additional planned acceptance scenarios:
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| HMI-T26 | Minimize and restore persona during conversation | Agent and task continuity preserved |
+| HMI-T27 | Persona WebView crashes | Native HMI and agent remain independent; honest fallback |
+| HMI-T28 | External WebView attempts privileged bridge access | Denied |
+| HMI-T29 | Expand/select card by voice, touch or rotary | Equivalent semantic result; authorization remains independent |
+| HMI-T30 | Temporary card dismissed | Previous valid activity restored |
+| HMI-T31 | Nina internal reasoning mechanism changes | External contract remains compatible |
+
+## 16. Architecture decision register
+
+| ADR | Decision | Status |
+|---|---|---|
+| HMI-ADR-001 | Qt Quick/QML | Agreed |
+| 002 | Selective Neptune reuse | Agreed |
+| 003 | AGL compositor/layout reuse | Agreed |
+| 004 | Separate HMI and Experience responsibilities | Foundational direction |
+| 005 | Shared semantic operations | Foundational direction |
+| 006 | Structured agentic cards | Proposed contract |
+| 007 | Logical display roles | Foundational direction |
+| 008 | Context switching with explicit signifiers | Supersedes fixed-only mapping |
+| 009 | Desktop simulation | Proposed |
+| 010 | Common QML modules | Proposed |
+| 011 | Native operation independent of Nina | Agreed |
+| 012 | Receiver-independent presentation | Proposed |
+| 013 | Godwit reference | Agreed |
+| 014 | Voice-first agent-centric interaction | Agreed |
+| 015 | Persistent cross-modal continuity | Agreed |
+| 016 | Dynamic context-aware rotary binding | Agreed |
+| 017 | Synchronized multimodal feedback | Agreed |
+| 018 | CBM within Experience | Proposed detailed design |
+| 019 | Firmware independent of domain semantics | Proposed detailed design |
+| 020 | Temporary agent-driven bindings | Proposed detailed design |
+| 021 | Predictable ownership/restoration | Foundational direction |
+| HMI-ADR-022 | Persistent user-minimizable persona panel | Agreed |
+| HMI-ADR-023 | Reuse existing persona through embedded WebView | Agreed |
+| HMI-ADR-024 | Native QML agentic cards and action selection | Agreed |
+| HMI-ADR-025 | Independent on-demand content WebView | Agreed |
+| HMI-ADR-026 | Semantic presentation independent of renderer | Agreed |
+| HMI-ADR-027 | Dynamic panels and expanding cards | Agreed |
+| HMI-ADR-028 | Separate persona, content and native interaction lifecycles | Agreed |
+| HMI-ADR-029 | Nina black-box integration; internal reasoning independently evolves | Agreed |
+
+## 17. Open design and verification items
+
+Select AGL release and confirm Q6A BSP; audit Neptune and Godwit at pinned revisions; verify Elecrow center touch/mechanical input and RGB capability; settle exact dial defaults, priority ties, gesture boundaries, timeout and brightness vocabulary; define IPC and schema versions; reconcile process supervision with Theia; define privacy/retention and profile restoration; validate projection receiver access, licensing and permitted viewport; define measurable latency/usability targets and applicable distraction requirements. Package-based OTA recovery and migration contracts belong in IVX-PLT. None of these are represented as completed integration.
+
+## 18. References
+
+- [AGL Unified Code Base](https://www.automotivelinux.org/software/unified-code-base/)
+- [Qt Automotive](https://www.qt.io/development/qt-in-automotive)
+- [Neptune 3 UI](https://github.com/qtproject/qt-apps-neptune3-ui)
+- [TrailCurrent Godwit](https://github.com/trailcurrentoss/TrailCurrentGodwit)
+- Škoda Smart Dials — interaction inspiration supplied by project owner.
+- [Nina](https://github.com/nina-ai-dev/nina-live), [Metis](https://github.com/metis-lang-dev), [Perotheia](https://github.com/perotheia)
+- [Qt Surrounding Reality](https://www.qt.io/qt-surrounding-reality-hmi-template)
+- [Apple MFi](https://mfi.apple.com/), [Android for Cars](https://developer.android.com/training/cars) (not a receiver SDK).
+
+Revision 0.1 consolidates the accepted HMI philosophy and earlier logical architecture proposals. Detailed contracts and examples are deliberately included to support later decomposition; they must not be mistaken for implemented or validated features.
+
+Revision 0.2 records the accepted hybrid WebView/QML presentation design and Nina black-box integration boundary. No implementation or platform validation is implied.
