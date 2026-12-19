@@ -36,6 +36,7 @@ System concept, subsystem designs, ADRs and specifications for Intelligent Vehic
 | [IVX-PLT](design/IVX-PLT/IVX_Platform_and_Deployment_v0.1.md) | 0.1 | Reviewed preliminary; merged | High | HAL, board and OTA qualification |
 | [IVX-CON](design/IVX-CON/IVX_Connectivity_v0.1.md) | 0.1 | Reviewed preliminary; merged | High | Bluetooth and receiver qualification |
 | [IVX-EXP](design/IVX-EXP/IVX_Experience_Orchestration_v0.1.md) | 0.1 | Initial architecture proposal | High | Review L8 policy, IPC contracts, dial synchronization and human-factors qualification |
+| [IVX-API](design/IVX-API/IVX_Service_and_Interface_Contracts_v0.1.md) | 0.1 | Draft for review | High | Confirm typed ports, compatibility, security context and delivery limits |
 | [IVX-IMP](design/IVX-IMP/IVX_Implementation_Roadmap_v0.1.md) | 0.1 | Practical delivery plan for review | Medium | Confirm repository ownership, enable CI, implement host simulator, qualify boards and receivers |
 
 ## Planned specifications — work queue
@@ -43,7 +44,6 @@ System concept, subsystem designs, ADRs and specifications for Intelligent Vehic
 | Document | Revision | Status | Priority | Next deliverable |
 |---|---|---|---|---|
 | [IVX-INF — Native Infotainment Architecture](design/IVX-INF/) | — | Planned / placeholder | High | Provider selection and native domain services |
-| [IVX-API — Service & Interface Contracts](design/IVX-API/) | — | Planned / placeholder | High | Common typed IPC and operation semantics |
 | [IVX-SEC — Security & Privacy Architecture](design/IVX-SEC/) | — | Planned / placeholder | High | Trust, authorization and personal data |
 | [IVX-VAL — Integration & Validation Strategy](design/IVX-VAL/) | — | Planned / placeholder | Medium | Simulation, qualification and failure tests |
 

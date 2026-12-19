@@ -1,0 +1,64 @@
+enum Control 0=CONTROL_UNKNOWN 1=LEFT 2=RIGHT
+enum Mode 0=MODE_UNKNOWN 1=FM_STEP 2=MAP_ZOOM
+enum Phase 0=PHASE_UNKNOWN 1=ADMITTED 2=DISPATCHED 3=ACKNOWLEDGED 4=DENIED 5=REJECTED 6=CANCELED 7=TIMED_OUT 8=UNCONFIRMED 9=CONFIRMED
+enum Reason 0=REASON_UNKNOWN 1=OK 2=STALE 3=FORBIDDEN 4=UNAVAILABLE 5=INVALID 6=CONFLICT 7=BUSY 8=EXPIRED 9=LOST 10=FAILED 11=UNSUPPORTED 12=CANCELED_BY_OWNER 13=NOT_FOUND
+message BindingApplied 0xa593 1=control/.system.ivxapi.Control 2=device_session/uint64 3=experience_epoch/uint64 4=binding_revision/uint64 5=reason/.system.ivxapi.Reason
+message BindingDecision 0x6f42 1=control/.system.ivxapi.Control 2=device_session/uint64 3=experience_epoch/uint64 4=binding_revision/uint64 5=profile_session/uint64 6=activity/uint64 7=mode/.system.ivxapi.Mode 8=target/uint64 9=service_epoch/uint64 10=provider_session/uint64 11=state_revision/uint64 12=valid_until_ns/uint64 13=nina_session/uint64
+message DescribeRadio 0xeea9 1=major/uint32 2=max_minor/uint32 3=profile_session/uint64
+message FaceReceipt 0x01d4 1=control/.system.ivxapi.Control 2=device_session/uint64 3=experience_epoch/uint64 4=binding_revision/uint64 5=through_sequence/uint64 6=reason/.system.ivxapi.Reason
+message FaceRequest 0x0e51 1=control/.system.ivxapi.Control 2=device_session/uint64 3=experience_epoch/uint64 4=binding_revision/uint64 5=mode/.system.ivxapi.Mode 6=state_revision/uint64
+message RadioChange 0x1eee 1=service_epoch/uint64 2=provider_session/uint64 3=profile_session/uint64 4=target/uint64 5=base_revision/uint64 6=state_revision/uint64 7=stream_sequence/uint64 8=frequency_hz/uint32 9=observed_ns/uint64 10=valid_until_ns/uint64
+message RadioInvalidated 0x4fed 1=service_epoch/uint64 2=provider_session/uint64 3=profile_session/uint64 4=target/uint64 5=reason/.system.ivxapi.Reason
+message RadioOffer 0x12da 1=reason/.system.ivxapi.Reason 2=major/uint32 3=minor/uint32 4=service_epoch/uint64 5=provider_session/uint64 6=profile_session/uint64 7=catalog_revision/uint64 8=target/uint64 9=min_hz/uint32 10=max_hz/uint32 11=step_hz/uint32 12=valid_until_ns/uint64 13=can_step/bool
+message RadioSnapshot 0x2e18 1=reason/.system.ivxapi.Reason 2=service_epoch/uint64 3=provider_session/uint64 4=profile_session/uint64 5=target/uint64 6=state_revision/uint64 7=stream_sequence/uint64 8=frequency_hz/uint32 9=observed_ns/uint64 10=valid_until_ns/uint64
+message RawTurn 0x284c 1=control/.system.ivxapi.Control 2=device_session/uint64 3=sequence/uint64 4=detents/int32 5=received_ns/uint64
+message ReadOutcome 0x8331 1=service_epoch/uint64 2=provider_session/uint64 3=profile_session/uint64 4=target/uint64 5=request_id/uint64
+message ReadRadio 0x47a4 1=service_epoch/uint64 2=provider_session/uint64 3=profile_session/uint64 4=target/uint64
+message TuneOutcome 0x91b1 1=request_id/uint64 2=service_epoch/uint64 3=provider_session/uint64 4=profile_session/uint64 5=target/uint64 6=outcome_revision/uint64 7=phase/.system.ivxapi.Phase 8=reason/.system.ivxapi.Reason 9=effect_revision/uint64 10=evidence_id/uint64
+message TuneStep 0x3071 1=request_id/uint64 2=service_epoch/uint64 3=provider_session/uint64 4=profile_session/uint64 5=target/uint64 6=expected_state_revision/uint64 7=deadline_ns/uint64 8=detents/int32 9=control/.system.ivxapi.Control 10=device_session/uint64 11=sequence/uint64 12=experience_epoch/uint64 13=binding_revision/uint64 14=catalog_revision/uint64
+message ZoomStep 0xadda 1=activity/uint64 2=target/uint64 3=device_session/uint64 4=control/.system.ivxapi.Control 5=sequence/uint64 6=detents/int32 7=experience_epoch/uint64 8=binding_revision/uint64 9=profile_session/uint64 10=valid_until_ns/uint64
+owner camera MapCamera
+owner host PeripheralHost
+owner policy Experience
+owner radio Radio
+owner shell Shell
+package system.ivxapi NativeControls
+port Experience.applied in senderReceiver Applied BindingApplied
+port Experience.grant out senderReceiver Decisions BindingDecision
+port MapCamera.zoom in senderReceiver Zooming ZoomStep
+port PeripheralHost.face in senderReceiver Feedback FaceRequest
+port PeripheralHost.input out senderReceiver Physical RawTurn
+port PeripheralHost.receipt out senderReceiver Receipts FaceReceipt
+port Radio.change out senderReceiver Changes RadioChange
+port Radio.describe out clientServer Catalog DescribeRadio RadioOffer
+port Radio.lookup out clientServer OutcomeQuery ReadOutcome TuneOutcome
+port Radio.lost out senderReceiver Loss RadioInvalidated
+port Radio.outcome out senderReceiver Outcomes TuneOutcome
+port Radio.read out clientServer Snapshot ReadRadio RadioSnapshot
+port Radio.tune in senderReceiver Tuning TuneStep
+port Shell.applied out senderReceiver Applied BindingApplied
+port Shell.change in senderReceiver Changes RadioChange
+port Shell.decision in senderReceiver Decisions BindingDecision
+port Shell.describe in clientServer Catalog DescribeRadio RadioOffer
+port Shell.face out senderReceiver Feedback FaceRequest
+port Shell.input in senderReceiver Physical RawTurn
+port Shell.lookup in clientServer OutcomeQuery ReadOutcome TuneOutcome
+port Shell.lost in senderReceiver Loss RadioInvalidated
+port Shell.outcome in senderReceiver Outcomes TuneOutcome
+port Shell.read in clientServer Snapshot ReadRadio RadioSnapshot
+port Shell.receipt in senderReceiver Receipts FaceReceipt
+port Shell.tune out senderReceiver Tuning TuneStep
+port Shell.zoom out senderReceiver Zooming ZoomStep
+route host.input shell.input Physical RawTurn
+route host.receipt shell.receipt Receipts FaceReceipt
+route policy.grant shell.decision Decisions BindingDecision
+route radio.change shell.change Changes RadioChange
+route radio.lost shell.lost Loss RadioInvalidated
+route radio.outcome shell.outcome Outcomes TuneOutcome
+route shell.applied policy.applied Applied BindingApplied
+route shell.describe radio.describe Catalog DescribeRadio RadioOffer
+route shell.face host.face Feedback FaceRequest
+route shell.lookup radio.lookup OutcomeQuery ReadOutcome TuneOutcome
+route shell.read radio.read Snapshot ReadRadio RadioSnapshot
+route shell.tune radio.tune Tuning TuneStep
+route shell.zoom camera.zoom Zooming ZoomStep

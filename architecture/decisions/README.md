@@ -8,6 +8,7 @@
 
 | Register | Records | Review focus |
 |---|---|---|
+| [Service contracts v0.1 §11](../../design/IVX-API/IVX_Service_and_Interface_Contracts_v0.1.md#11-decision-and-revision-register) | API-ADR-001–005 | Proposed protocol bindings, discovery, lifecycle, evidence and compatibility |
 | [Experience v0.1 §17](../../design/IVX-EXP/IVX_Experience_Orchestration_v0.1.md#17-architecture-decision-register) | EXP-ADR-001–021 | Deterministic L8, activity lifecycle, attention, CBM, synchronized binding and recovery; details proposed for review |
 | [HMI v0.2 §16](../../design/IVX-HMI/IVX_HMI_Architecture_v0.2.md#16-architecture-decision-register) | HMI-ADR-001–029 | Activity, dynamic controls, native presentation, persona and content isolation |
 | [Audio v0.1 §17](../../design/IVX-AUD/IVX_Audio_Architecture_v0.1.md#17-architecture-decision-register) | AUD-ADR-001–017 | Playback, capture, interruption policy and backend enforcement |

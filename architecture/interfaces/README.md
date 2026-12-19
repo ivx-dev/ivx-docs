@@ -4,6 +4,8 @@
 
 This register identifies the authoritative owner, consumers and failure behavior for each logical exchange. Names and fields below follow the cited design revisions. They remain proposals until the owning teams agree on schema versions, transport, compatibility and timing.
 
+Review [IVX-API v0.1](../../design/IVX-API/IVX_Service_and_Interface_Contracts_v0.1.md) for shared semantics and the [executable Artheia profile](v0.1/) for the radio-to-map handoff.
+
 ## Contract register
 
 | Producer → consumer | Exchange | Boundary and source |
@@ -48,4 +50,4 @@ For a signal such as cabin air temperature, preserve the [observation envelope](
 
 ## Open integration work
 
-The [platform and connectivity drafts in PR #3](https://github.com/ivx-dev/ivx-docs/pull/3) propose more detailed lifecycle and phone exchanges. Before freezing a binding, identify the actual HAL or service revision, security principal, supported schema versions, ordering scope, clock, timeouts, retry rules and behavior under loss. Test both producer and consumer against the same examples. Keep transport-specific code and generated bindings with the implementation.
+[Platform](../../design/IVX-PLT/) and [Connectivity](../../design/IVX-CON/) define lifecycle and phone exchanges. Before freezing a binding, identify the actual HAL or service revision, security principal, supported schema versions, ordering scope, clock, timeouts, retry rules and behavior under loss. Test both producer and consumer against the same examples. Keep transport-specific code and generated bindings with the implementation.
