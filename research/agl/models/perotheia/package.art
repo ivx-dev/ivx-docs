@@ -89,6 +89,144 @@ message AvailabilityReply {
     bool right_present
 }
 
+// Logical projections at the Nina boundary. Zero never admits a request.
+enum HoldReason {
+    UNDECIDED = 0
+    ASK_PERSON = 1
+    BLOCKED = 2
+}
+
+enum DispatchStatus {
+    NO_RECEIPT = 0
+    ACCEPTED = 1
+    REJECTED = 2
+}
+
+enum RequestResult {
+    UNKNOWN_RESULT = 0
+    NEEDS_ANSWER = 1
+    REFUSED = 2
+    UNCONFIRMED = 3
+    CONFIRMED_LOWER = 4
+}
+
+message AmbientSample {
+    float celsius
+    uint64 received_monotonic_ns
+    uint64 sequence
+    uint64 session
+    SampleQuality quality
+    Origin source
+}
+
+message CabinReading {
+    float celsius
+    uint64 received_monotonic_ns
+    uint64 sequence
+    uint64 session
+    SampleQuality quality
+    Origin source
+    uint64 vehicle_ref
+}
+
+message QuieterRequest {
+    uint64 request_id
+    uint64 actor_ref
+    uint64 player_id
+    uint64 session
+    uint64 deadline_monotonic_ns
+}
+
+message MusicObservation {
+    uint64 player_id
+    uint64 session
+    uint64 revision
+    uint32 percent
+    SampleQuality quality
+    uint64 received_monotonic_ns
+}
+
+message QuieterFrame {
+    uint64 request_id
+    uint64 actor_ref
+    uint64 player_id
+    uint64 session
+    uint64 deadline_monotonic_ns
+    uint64 world_revision
+    uint64 expected_audio_revision
+    uint32 observed_percent
+    SampleQuality music_quality
+}
+
+message Withheld {
+    uint64 request_id
+    uint64 session
+    HoldReason reason
+}
+
+message AdmittedQuieter {
+    uint64 request_id
+    uint64 actor_ref
+    uint64 player_id
+    uint64 session
+    uint64 deadline_monotonic_ns
+    uint64 world_revision
+    uint64 expected_audio_revision
+    uint32 observed_percent
+}
+
+message RecordedLowerMusic {
+    uint64 request_id
+    uint64 actor_ref
+    uint64 player_id
+    uint64 session
+    uint64 deadline_monotonic_ns
+    uint64 world_revision
+    uint64 expected_audio_revision
+    uint64 command_id
+    uint32 observed_percent
+}
+
+// Strictly below confirmed player level, never mute.
+message LowerMusic {
+    uint64 request_id
+    uint64 actor_ref
+    uint64 player_id
+    uint64 session
+    uint64 deadline_monotonic_ns
+    uint64 world_revision
+    uint64 expected_audio_revision
+    uint64 command_id
+    uint32 target_percent
+}
+
+message AudioReceipt {
+    uint64 command_id
+    uint64 player_id
+    uint64 session
+    DispatchStatus status
+    // Zero until the service can associate a revision with this command.
+    uint64 effect_revision
+}
+
+message QuieterOutcome {
+    uint64 request_id
+    uint64 session
+    RequestResult result
+}
+
+interface senderReceiver AmbientFeed { data AmbientSample item }
+interface senderReceiver CabinReadings { data CabinReading item }
+interface senderReceiver MusicWishes { data QuieterRequest item }
+interface senderReceiver MusicObservations { data MusicObservation item }
+interface senderReceiver DecisionFrames { data QuieterFrame item }
+interface senderReceiver NonDispatch { data Withheld item }
+interface senderReceiver MusicAdmissions { data AdmittedQuieter item }
+interface senderReceiver RecordedCommands { data RecordedLowerMusic item }
+interface senderReceiver MusicRequests { data LowerMusic item }
+interface senderReceiver ServiceReceipts { data AudioReceipt item }
+interface senderReceiver MusicOutcomes { data QuieterOutcome item }
+
 interface senderReceiver SpeedFeed { data SpeedObservation sample }
 interface senderReceiver PresenceFeed { data RotaryPresence presence }
 interface senderReceiver AudioSteps { data AudioStep step }
@@ -105,6 +243,7 @@ node atomic VehicleObserver {
     tipc type=0xd0495601 instance=0
     ports {
         sender samples provides SpeedFeed
+        sender cabin provides AmbientFeed
     }
 }
 
@@ -137,6 +276,9 @@ node atomic AudioAuthority {
     ports {
         receiver adjust requires VolumeRequests
         sender confirmed provides VolumeFeedback
+        sender music provides MusicObservations
+        receiver lower requires MusicRequests
+        sender receipt provides ServiceReceipts
     }
 }
 
@@ -152,5 +294,59 @@ node atomic NativeClient {
     tipc type=0xd0495606 instance=0
     ports {
         client status requires Availability
+    }
+}
+
+node atomic VehiclePlugin {
+    tipc type=0xd0495607 instance=0
+    ports {
+        receiver ambient requires AmbientFeed
+        sender reading provides CabinReadings
+    }
+}
+
+node atomic NinaClient {
+    tipc type=0xd0495608 instance=0
+    ports {
+        sender request provides MusicWishes
+        receiver result requires MusicOutcomes
+    }
+}
+
+node atomic SemanticWorld {
+    tipc type=0xd0495609 instance=0
+    ports {
+        receiver temperature requires CabinReadings
+        receiver request requires MusicWishes
+        receiver music requires MusicObservations
+        sender consider provides DecisionFrames
+        receiver withheld requires NonDispatch
+        receiver report requires ServiceReceipts
+        sender outcome provides MusicOutcomes
+    }
+}
+
+node atomic MetisDirector {
+    tipc type=0xd049560a instance=0
+    ports {
+        receiver frame requires DecisionFrames
+        sender hold provides NonDispatch
+        sender release provides MusicAdmissions
+    }
+}
+
+node atomic CommandJournal {
+    tipc type=0xd049560b instance=0
+    ports {
+        receiver admit requires MusicAdmissions
+        sender recorded provides RecordedCommands
+    }
+}
+
+node atomic MusicBinding {
+    tipc type=0xd049560c instance=0
+    ports {
+        receiver command requires RecordedCommands
+        sender lower provides MusicRequests
     }
 }

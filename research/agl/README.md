@@ -4,11 +4,14 @@
 
 **Use standards to define responsibilities and interoperability. Use Artheia to define IVX components, ownership and legal connections.** Time-sensitive paths use typed actor messages and the existing Theia transport where a process boundary requires it. The model introduces no SOAP layer or service-per-process rule.
 
+**Review the changes in meaning at each boundary.** The existing FlexRay gateway feeds KUKSA. IVX starts with a VSS value, adds evidence about the sample, then binds it to a scoped Nina reading. Metis judges a requested action against the resulting world. The owning service reports what actually changed. The [worked example](models/nina/README.md) traces both directions using existing vocabulary. Vehicle ontology design stays open.
+
 The platform has three separate responsibilities. **Vehicle and peripheral abstraction** distinguishes observations, physical input and authorized operations. **AGL UCB** supplies operating system and infotainment facilities. **Perotheia/Theia** describes managed processes, their interfaces, health and package lifecycle. The native console must remain usable when the vehicle feed or Nina is unavailable.
 
 | Start here | Architectural decision to review |
 | --- | --- |
 | [Layer map and interface ownership](models/README.md) | Map the seven architectural bands to L0–L9 and trace calls across owners. |
+| [Signal, meaning and action](models/nina/README.md) | Where does the meaning change, which data survives each step and which upstream contracts can we reuse? |
 | [1. Vehicle and peripheral abstraction](models/vehicle.md) | Which facts belong in KUKSA/VSS, which events stay local and who may request changes? |
 | [2. AGL UCB foundation](models/agl.md) | Which upstream services provide each platform contract and where does the HMI attach? |
 | [3. Perotheia model](models/perotheia/README.md) | How do typed ports, execution, supervision and updates relate to AGL units? Includes a static Artheia example. |
@@ -24,7 +27,7 @@ The models are proposals for IVX-PLT v0.1. The source investigation below checks
 | Can we start with a real image? | The downloaded Pi 4 WIC matched the published SHA-256. Its filesystem identifies Vimba 22.0.1. The manifest contains 4,150 packages from 415 recipes. | Use its service configuration as a reference. Boot, graphics acceleration and touch remain untested. |
 | Can the cockpit use the existing display stack? | Qt 6.12.0, Wayland, AGL compositor and launch services are present. Both HDMI outputs request 90° rotation. The launcher requires the demo homescreen. | Verify a 1280 × 400 logical surface and touch mapping. Coordinate replacement of the demo shell with the HMI team. |
 | Can we use the same build on Q6A? | AGL has no Q6A template in this release. Radxa has a Wrynose machine with a separate firmware mixin, kernel and EFI assumptions. | Test metadata and boot independently. Sharing the Yocto series makes integration plausible. It does not establish a working AGL BSP. |
-| Is the native stack complete? | The demo dialer reaches disabled Qt wrapper methods. Radio has an RTL-SDR path. Mixer and HVAC use KUKSA. | Keep telephone and contacts open. Keep the vehicle disconnected and all signal experiments simulated. |
+| Is the native stack complete? | The demo dialer reaches disabled Qt wrapper methods. Radio has an RTL-SDR path. Mixer and HVAC use KUKSA. | Keep telephone and contacts open. Use simulated observations for bench checks. A demo writer has no authority on the live broker. |
 | Can Theia run unchanged? | The Pi release uses RPM. Theia targets a Debian Pi sysroot and uses TIPC. The inspected module lists contain no TIPC entry. | Verify kernel support and ABI before integration. Keep the first native cockpit independent of Theia and Nina. |
 
 ## Release comparison

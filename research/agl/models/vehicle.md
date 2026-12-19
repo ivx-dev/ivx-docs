@@ -2,14 +2,16 @@
 
 [Layer map](README.md) · [AGL providers](agl.md) · [Perotheia example](perotheia/README.md)
 
-**Proposed boundary.** KUKSA Databroker distributes authorized vehicle state using VSS semantics. The peripheral service owns local device sessions. A capability gateway evaluates requests for vehicle operations. A rotary step is a transient event and cannot safely be recovered by rereading the latest vehicle value.
+**IVX begins at KUKSA.** The existing FlexRay gateway already feeds the broker. Its bus mapping, decoding and transport belong upstream. KUKSA Databroker distributes authorized vehicle state using VSS semantics. The peripheral service owns local device sessions. A capability gateway evaluates requests for vehicle operations. A rotary step is a transient event and cannot safely be recovered by rereading the latest vehicle value.
 
 ```mermaid
 flowchart LR
   Sim["Simulator"] --> VSS["KUKSA Databroker and VSS"]
-  FR["Read-only FlexRay gateway"] --> Map["Signal mapping and quality"] --> VSS
+  FR["Existing gateway · upstream"] --> VSS
   VSS -->|Get or Subscribe| State["Authorized observation adapter"]
-  State -->|Value, source, age, quality| Client["Native or Nina client"]
+  State -->|Speed and validity| Client["Native client"]
+  State -->|Ambient sample| Port["Nina vehicle port"]
+  Port -->|Scoped reading| World["Semantic world"]
   Device["ESP32 and USB endpoints"] --> HAL["Existing HAL and peripheral service"]
   HAL -->|Presence and steps| Input["Input router"]
   Input --> Service["Owning IVX service"]
@@ -26,7 +28,8 @@ The installed [AGL overlay recipe](https://git.automotivelinux.org/AGL/meta-agl-
 
 | Exact path | VSS type and unit | IVX interpretation |
 | --- | --- | --- |
-| Vehicle.Speed | sensor, float, km/h | Context observation. The demo DBC interval of 100 ms is unrelated to the future FlexRay freshness limit. |
+| Vehicle.Speed | sensor, float, km/h | Native context observation. Set freshness from the actual provider contract. |
+| Vehicle.Cabin.HVAC.AmbientAirTemperature | sensor, float, Celsius | Measured cabin air. [Example read-only projection](nina/README.md) into a scoped Nina reading. |
 | Vehicle.Powertrain.Transmission.CurrentGear | sensor, int8 | Preserve signed value. Validate vehicle-specific interpretation before use. |
 | Vehicle.Cabin.SteeringWheel.Switches.VolumeUp | sensor, boolean | A steering wheel observation. Never synthesize this value from an ESP32 step. |
 | Vehicle.Cabin.Infotainment.Media.Volume | actuator, uint8, 0–100 percent | Possible view of confirmed media gain. The audio service owns local gain. Prevent feedback loops between VSS and the mixer. |
@@ -47,4 +50,4 @@ The [broker recipe](https://git.automotivelinux.org/AGL/meta-agl/tree/meta-agl-k
 
 **Time and authority.** Use a local monotonic clock for expiry and retain the original timestamp separately. Reject untrusted or stale source data even when newly received. IVX-VEH must set freshness per mapping. A source change resets the session and requires an authorized snapshot. Use separate simulation and live provenance. No automatic replay of operations after recovery.
 
-**Open binding.** The current FlexRay gateway needs a signal dictionary, scaling, validity rules, host transport and source owner. CAN examples in AGL do not establish this mapping. SOME/IP and ara::com are candidates for separately approved service adapters. Diagnostics use privileged management interfaces, never an unrestricted vehicle API. The existing HAL revision and ESP32 transport remain open.
+**Open binding.** Confirm which paths the live broker exposes, its VSS release, read grants, source identity, timestamp semantics and per-signal validity window. Keep broker metadata in the adapter and publish only the evidence each consumer needs. The HAL revision and ESP32 transport remain open.

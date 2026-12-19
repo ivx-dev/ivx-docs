@@ -46,8 +46,9 @@ These are proposals for the Vimba 22.0.1 **Qt Pi 4** snapshot. A package version
 | gpsd 3.27.5, GeoClue 2.8.1 · SW | ADAPT | Test fix acquisition, loss and recovery via gpsd.socket and the location service. No dedicated GNSS hardware is assumed. |
 | ondemandnavi, MapLibre Native Qt 4.0, Qt Location · SW | UNRESOLVED | Navigation demo and rendering libraries are present. Identify routing, tile rights, storage and offline behavior separately. |
 | KUKSA Databroker 0.7.1, kuksa-client 0.6.0, vss-agl 6.0 · VEH | ADAPT | Use authorized, simulated reads. Check exact VSS paths, quality and stale data. Replace demo credentials for connected use. |
-| kuksa-can-provider 0.4.4, agl-dbc, agl-vss-helper · VEH | REPLACE | Keep as isolated demo references only. CAN examples cannot supply the specified FlexRay mapping. |
-| FlexRay observation adapter and capability enforcement · VEH | DEVELOP | Confirm gateway transport, versioned signal mapping, freshness and zero writes. Actuation remains disabled. |
+| kuksa-can-provider 0.4.4, agl-dbc, agl-vss-helper · VEH | REPLACE | Omit the demo provider in the vehicle profile. The existing gateway already populates KUKSA. |
+| KUKSA observation boundary · VEH | ADAPT | Bind permitted observed values to typed ports, retain provenance and expire stale state. Upstream bus integration stays outside IVX. |
+| [Nina world and domain ports](models/nina/README.md) · L6 | ADAPT | Reuse Nina’s port vocabulary, world and director. Scope the sensor binding and validate service feedback. These are external project dependencies, outside the image inventory. |
 | agl-service-hvac 2.0 · VEH | ADAPT | Restrict the example to simulated data. The implementation sets VSS values. It cannot be treated as an inherently read-only client. |
 | dashboard, hvac, mediaplayer, messaging, phone, radio, settings · HMI | REPLACE | Demo presentations provide smoke tests. Native UI decisions remain with IVX-HMI. Preserve useful service contracts independently. |
 | camera-gstreamer and demo camera entry · PLT | REPLACE | Omit the demo entry and camera payload from the proposed cockpit selection. No replacement camera feature. |

@@ -6,7 +6,7 @@
 
 ## Concrete model
 
-The two Artheia files describe a bounded part of the cockpit. The model accepts vehicle speed and two distinct peripheral inputs. It permits a local audio request, represents a live comfort request as unavailable and exposes a read-only availability query. It contains no generic bus operation, arbitrary signal setter or diagnostics control port.
+The two Artheia files describe a bounded part of the cockpit. The diagram below shows the native paths. The [second view](../nina/README.md) follows the ambient sample and the optional Nina request through the same composition. The model accepts vehicle speed and two distinct peripheral inputs. It permits a local audio request, represents a live comfort request as unavailable and exposes a read-only availability query. It contains no generic bus operation, arbitrary signal setter or diagnostics control port.
 
 ```mermaid
 flowchart LR
@@ -23,17 +23,19 @@ flowchart LR
 
 | Constraint | How the model expresses it | Remaining runtime duty |
 | --- | --- | --- |
-| Vehicle observation only | VehicleObserver has one sender port and no command receiver. | Authenticate publishers and subscribers. Check provenance, expiry and permissions. Restrict real broker grants independently. |
+| Vehicle observation only | VehicleObserver has two sender ports and no command receiver. | Authenticate publishers and subscribers. Check provenance, expiry and permissions. Restrict real broker grants independently. |
 | Separate physical roles | AudioStep and ComfortStep use distinct types and interfaces. Swapped wiring fails generation. | Verify physical identity, bind current mode, establish presence and reject duplicate or expired steps. |
 | Local volume authority | Only AudioAuthority emits MediaVolumeState. An absolute state cannot be connected to the signed-delta port. | Confirm backend gain, enforce 0–100 percent, order feedback by revision and handle missing audio. |
-| No live actuation | ReadOnlyComfort has only the typed ComfortUnavailable output. It cannot emit a successful command in this model. | Enforce zero bus writes outside the model. Simulation must stay explicitly separate. |
+| No live actuation | ReadOnlyComfort has only the typed ComfortUnavailable output. It cannot emit a successful command in this model. | Restrict broker credentials to observed values. Simulation must stay explicitly separate. |
+| Scoped reading | VehiclePlugin adds vehicle identity to a typed sample. It has no command output. | Verify that discovery binds this source to this vehicle and isolates it from home data. |
+| Delegation | Only MetisDirector can send AdmittedQuieter. Only CommandJournal can send RecordedLowerMusic. AudioReceipt and MusicObservation use different ports. | Consume a valid admission once, append before dispatch, recheck policy and correlate the actual effect. |
 | Bounded native query | ReadAvailability returns speed quality and separate presence flags. It cannot carry an arbitrary command. | Enforce client authorization and timeout. A missing reply means unavailable. |
 
 The initial mode is left comfort and right audio. A new mode needs explicit ports and review. Session and sequence are scoped to a producer and role. Reserve zero for uninitialized session and sequence. A fresh session invalidates prior events and feedback. Treat unknown origin or default quality as unavailable. Timestamps and deadlines use one host monotonic clock. A later cross-host binding must normalize clocks explicitly.
 
 ## Execution and management
 
-Theia's [system model](https://github.com/perotheia/theia/blob/60e029ec796c860c53fffa669fd1106943b3a189/system/system.art) separates node, composition and cluster. A node is a thread with typed ports. A composition is a process. A cluster bundles compositions for distribution. The single study composition makes interface connections explicit without selecting the final deployment. NativeClient represents the client side of a contract. It does not embed the QML application into the supervisor.
+Theia's [system model](https://github.com/perotheia/theia/blob/60e029ec796c860c53fffa669fd1106943b3a189/system/system.art) separates node, composition and cluster. A node is a thread with typed ports. A composition is a process. A cluster bundles compositions for distribution. The single study composition makes interface connections explicit without selecting the final deployment. The Nina nodes describe obligations at integration boundaries. They do not select a process layout or require a second world, log or director. NativeClient represents the client side of a contract. It does not embed the QML application into the supervisor.
 
 Use [actor mailboxes](https://github.com/perotheia/theia/blob/60e029ec796c860c53fffa669fd1106943b3a189/platform/runtime/include/GenServer.hh) for local exchanges and the existing [Theia TIPC multiplexer](https://github.com/perotheia/theia/blob/60e029ec796c860c53fffa669fd1106943b3a189/platform/runtime/include/TipcMux.hh) for required process crossings. Keep timing-sensitive data distinct from operator management. No deterministic deadline or target TIPC availability is inferred from a valid model. Theia's [Com bridge](https://github.com/perotheia/theia/blob/60e029ec796c860c53fffa669fd1106943b3a189/services/com/README.md) exposes management views externally. It does not establish a vehicle SOME/IP or ara::com provider.
 
@@ -62,4 +64,4 @@ protoc -I "$out/schema" --descriptor_set_out="$out/model.pb" "$out/schema/"*.pro
 python3 check_model.py "$out/graph.json"
 ```
 
-The model contains six nodes, 18 ports and nine connections. The check compares declared owners, port directions and all permitted connections. It rejected four altered graphs with an extra vehicle input, a missing connection, an incorrect sender or a substituted comfort success message. A separate negative test swapping the left input to the audio interface failed with an interface mismatch. These are structural checks. They do not prove actor behavior, scheduling, physical wiring, authentication, latency or failover.
+The model contains 12 nodes, 40 ports and 20 connections. The check compares declared owners, port directions and all permitted connections. It rejected four altered graphs with an extra vehicle input, a missing connection, an incorrect sender or a substituted comfort success message. A separate negative test swapping the left input to the audio interface failed with an interface mismatch. These are structural checks. They do not prove actor behavior, scheduling, physical wiring, authentication, latency or failover.

@@ -1,0 +1,32 @@
+% Finite review case, one player, one tick. No device or host calls.
+% Each key stands for an immutable request, actor, player, session and revision.
+catalog ivx_delegation 1.
+layers (dyn).
+stages (act).
+namespace evidence produce (dyn).
+type ticket {a b}.
+pred now : evidence.
+pred pending(ticket) : evidence.
+pred admitted(ticket) : evidence.
+pred current(ticket) : evidence.
+pred dispatched(ticket) : evidence.
+pred waiting(ticket) : evidence.
+pred accepted(ticket) : evidence.
+pred lower_observed(ticket) : evidence.
+pred confirmed(ticket) : evidence.
+
+stage act {
+  %% I spend the request and its permission once for {T}.
+  lower_music [dyn] : pending(T) * admitted(T) * $current(T) * now -o dispatched(T) * waiting(T).
+  %% The service accepted {T} and its new level was observed.
+  confirm [dyn] : waiting(T) * accepted(T) * $lower_observed(T) -o confirmed(T).
+}
+
+% First tick. Admission can issue one command. Its effect remains unknown.
+#init now 1
+#init pending(a) 1
+#init current(a) 1
+#init admitted(a) 1
+#steps 5
+#query dispatched(a)
+#query confirmed(a)

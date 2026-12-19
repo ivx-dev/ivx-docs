@@ -14,6 +14,12 @@ OWNERS = {
     "audio": "AudioAuthority",
     "comfort": "ReadOnlyComfort",
     "native_ui": "NativeClient",
+    "vehicle_port": "VehiclePlugin",
+    "person": "NinaClient",
+    "world": "SemanticWorld",
+    "director": "MetisDirector",
+    "journal": "CommandJournal",
+    "music_port": "MusicBinding",
 }
 
 # Source port, destination port, interface, permitted messages.
@@ -27,6 +33,17 @@ ROUTES = [
     ("audio.confirmed", "rotary.audio_display", "VolumeFeedback", ("MediaVolumeState",)),
     ("comfort.denied", "rotary.comfort_display", "ComfortFeedback", ("ComfortUnavailable",)),
     ("native_ui.status", "interaction.status", "Availability", ("AvailabilityQuery", "AvailabilityReply")),
+    ("vehicle.cabin", "vehicle_port.ambient", "AmbientFeed", ("AmbientSample",)),
+    ("vehicle_port.reading", "world.temperature", "CabinReadings", ("CabinReading",)),
+    ("person.request", "world.request", "MusicWishes", ("QuieterRequest",)),
+    ("audio.music", "world.music", "MusicObservations", ("MusicObservation",)),
+    ("world.consider", "director.frame", "DecisionFrames", ("QuieterFrame",)),
+    ("director.hold", "world.withheld", "NonDispatch", ("Withheld",)),
+    ("director.release", "journal.admit", "MusicAdmissions", ("AdmittedQuieter",)),
+    ("journal.recorded", "music_port.command", "RecordedCommands", ("RecordedLowerMusic",)),
+    ("music_port.lower", "audio.lower", "MusicRequests", ("LowerMusic",)),
+    ("audio.receipt", "world.report", "ServiceReceipts", ("AudioReceipt",)),
+    ("world.outcome", "person.result", "MusicOutcomes", ("QuieterOutcome",)),
 ]
 
 

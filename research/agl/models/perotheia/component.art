@@ -8,6 +8,12 @@ composition CockpitBoundary {
     prototype AudioAuthority audio
     prototype ReadOnlyComfort comfort
     prototype NativeClient native_ui
+    prototype VehiclePlugin vehicle_port
+    prototype NinaClient person
+    prototype SemanticWorld world
+    prototype MetisDirector director
+    prototype CommandJournal journal
+    prototype MusicBinding music_port
 
     connect vehicle.samples to interaction.speed
     connect rotary.presence to interaction.presence
@@ -18,6 +24,18 @@ composition CockpitBoundary {
     connect audio.confirmed to rotary.audio_display
     connect comfort.denied to rotary.comfort_display
     connect native_ui.status to interaction.status
+
+    connect vehicle.cabin to vehicle_port.ambient
+    connect vehicle_port.reading to world.temperature
+    connect person.request to world.request
+    connect audio.music to world.music
+    connect world.consider to director.frame
+    connect director.hold to world.withheld
+    connect director.release to journal.admit
+    connect journal.recorded to music_port.command
+    connect music_port.lower to audio.lower
+    connect audio.receipt to world.report
+    connect world.outcome to person.result
 }
 
 cluster ReviewBundle {

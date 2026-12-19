@@ -1,0 +1,6 @@
+% Example sensor binding. All meaning comes from Nina's existing vocabulary.
+% "here" requires an isolated vehicle context before any live binding.
+catalog ivx_reading_port 1.
+include "ontology/port/terms.llp".
+type ivx_sensor < sensor {cabin_air_c}.
+reads_as(cabin_air_c, temperature, here).
