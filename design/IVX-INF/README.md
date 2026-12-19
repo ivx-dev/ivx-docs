@@ -1,6 +1,6 @@
 # IVX-INF — Native Infotainment Architecture
 
-**[IVX-INF-001 v0.1 — Native Infotainment Architecture](IVX_Native_Infotainment_Architecture_v0.1.md)** is a high-priority draft for review. The proposed implementation owner is `ivx-infotainment`.
+**[IVX-INF-001 v0.1 — Native Infotainment Architecture](IVX_Native_Infotainment_Architecture_v0.1.md)** is a reviewed draft baseline. The proposed implementation owner is `ivx-infotainment`.
 
 The design defines native navigation, FM radio, media, phone and personal data, climate observations, settings and notifications. It traces one preset selection from a native card to a confirmed tuner state. Provider selection and target qualification remain open.
 

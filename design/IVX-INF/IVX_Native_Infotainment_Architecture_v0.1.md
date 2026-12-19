@@ -4,7 +4,7 @@
 |---|---|
 | Identifier | IVX-INF-001 |
 | Version | 0.1 · 20 December 2026 |
-| Status | Draft for architecture review · provider and target qualification pending |
+| Status | Reviewed draft baseline · provider and target qualification pending |
 | Parent | [IVX-SYS-001 v0.6](../../system/IVX-SYS-001/) · [IVX-SW v0.3 §§2–8](../IVX-SW/IVX_Software_Stack_v0.3.md) |
 | Implementation | `ivx-infotainment` proposed for native L5 services and their provider contracts |
 | Evidence | [Neptune 3 UI · N1–N6](../../research/neptune3/) · [Godwit · G1–G8 and host runs](../../research/godwit/) · [AGL component inventory](../../research/agl/components.md) |
@@ -79,6 +79,8 @@ Subscribe with a snapshot cursor or buffer changes while obtaining the snapshot.
 3. Serialize competing changes per resource. Recheck permission, expected revision, capability and deadline immediately before the provider call. If the operation requires focus or confirmation, wait only within its lifetime. Reject a conflicting request as busy or stale. Never silently route it to a new target.
 4. Publish `ADMITTED → DISPATCHED → ACKNOWLEDGED` where observable. A provider may supply effect evidence before an acknowledgement. Only a matching operation, session, target and post-dispatch observation can yield `CONFIRMED`. A value seen earlier or an unrelated actor reaching the same value proves no causal link.
 5. Reject before dispatch with a reason such as `DENIED`, `STALE`, `UNAVAILABLE` or `TIMED_OUT`. A proven negative provider result yields `REJECTED`. After possible dispatch with no proof of outcome, return `UNCONFIRMED` and refresh. Record cancellation only if suppression is known. A late observation may refresh current state without changing the terminal outcome or replaying the action.
+
+**Loss and expiry.** Check service epoch and provider session before applying a loss to that provider, independently of any command. A timer must match the pending operation, profile and timer generation before it can advance the model clock or change state. Discard delayed events from previous scopes. After an uncertain retune, withdraw the old confirmed station until a fresh, verified snapshot arrives. Require the current epoch, provider and profile, a newer revision and an unexpired sample taken after the uncertainty boundary. A snapshot can change the observed frequency while leaving the old outcome `UNCONFIRMED`.
 
 **Provider replacement.** Stop admission, detach old subscriptions, invalidate the old generation, release affected leases and discard pending UI targets. A newly discovered provider gets a fresh session. Publish its capabilities and snapshot before accepting input. If two providers claim the same device, hold competing control until ownership is resolved. Preserve unrelated resources.
 
@@ -220,6 +222,8 @@ The card host resolves source identity from the authenticated channel. Bind each
 
 4. The model shows 100.9 MHz confirmed and 101.1 MHz pending. Acknowledgement leaves revision 29 intact. Matching evidence advances the confirmed value to 101.1 MHz at revision 30. The [executable fixture](../../research/infotainment/) checks selection after reordering and rejects changed scope. A client seeing an event gap refreshes before re-enabling controls. On Nina loss remove its cards and temporary bindings. Retain the native tuner state and any valid native controls.
 
+**Selection lifecycle.** A visible choice is consumed only when the owner admits the operation or returns its existing admitted record. While waiting, prevent a second submission. On `BUSY` let the user retry explicitly if the same presentation and scope remain eligible. On stale state or permission denial dismiss the card and require a fresh eligible presentation. On ambiguous delivery, query the existing request before offering another action. Never convert a selection or a retry into evidence of an effect.
+
 ## 6. Implementation map and decisions
 
 Follow the [IVX-IMP v0.1 roadmap](../IVX-IMP/IVX_Implementation_Roadmap_v0.1.md). M1 can run in-memory fakes in the `ivx` integration harness before the proposed service repository exists. M2 and IMP-WP11 introduce real radio and media adapters. M3 adds the actual Nina client and M4 qualifies phone and read-only vehicle integration.
@@ -253,7 +257,7 @@ All IVX cases are planned. Use a controllable clock, scoped synthetic identities
 |---|---|---|---|
 | INF-T01 | INF-01 | Stop Nina, disconnect phone and network, open Radio and local Media | Both native controls remain accessible. Available local sources work. Zero remote requests or substituted demo data. |
 | INF-T02 | INF-02 | Send one tune twice, then reuse the ID with different arguments and submit a stale revision | One dispatch, duplicate returns the recorded status, conflicting and stale requests cause zero further calls. |
-| INF-T03 | INF-03, INF-04 | Acknowledge, expire, then deliver late matching evidence and a prior-session event | Zero false confirmations or retries. Old-session event has no effect. Refresh current state separately. |
+| INF-T03 | INF-03, INF-04 | Acknowledge, expire, then deliver late matching evidence and a prior-session event | Old loss and unrelated timers change nothing. A valid late snapshot can restore the displayed station with zero retries and no change to the terminal outcome. |
 | INF-T04 | INF-03, INF-04 | Reject a retune, then unplug during a second tune and reconnect | No premature success. Pending display clears, old metadata disappears, new session takes a snapshot before input. |
 | INF-T05 | INF-02, INF-04, INF-05 | Reorder choices, expand, collapse, change profile and select the expired card | Stable selection across layout changes, zero hidden actionable controls, zero stale or duplicate dispatches. |
 | INF-T06 | INF-05 | Begin FM rotation, switch to map and deliver duplicated or old detents | No zoom from the tuning gesture. Only a synchronized new binding permits zoom. Check main and dial feedback against the same revision. |
@@ -271,4 +275,4 @@ All IVX cases are planned. Use a controllable clock, scoped synthetic identities
 
 | Revision | Date | Change |
 |---|---|---|
-| 0.1 | 20 December 2026 | Initial draft for review. Defines native service ownership, card integration, candidate origins, an FM contract example and acceptance cases. |
+| 0.1 | 20 December 2026 | Reviewed draft baseline. Fences provider and timer events and separates card admission from refreshed state. Defines native service ownership, card integration, candidate origins, an FM contract example and acceptance cases. |
