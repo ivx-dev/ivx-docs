@@ -43,8 +43,8 @@ System concept, subsystem designs, ADRs and specifications for Intelligent Vehic
 | Document | Revision | Status | Priority | Review / next gate |
 |---|---|---|---|---|
 | [IVX-INF — Native Infotainment](https://github.com/ivx-dev/ivx-docs/pull/5) | 0.1 | **Draft PR #5**; architecture review findings pending | High | Fix radio model stale-event handling, resolve inline review, qualify providers |
-| [IVX-SEC — Security & Privacy](design/IVX-SEC/IVX_Security_and_Privacy_Architecture_v0.1.md) | 0.1 | **Draft proposal on PR (SEC/VAL)** | High | Approve identity, data policy and OS/backend enforcement gates |
-| [IVX-VAL — Integration & Validation](design/IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.1.md) | 0.1 | **Draft proposal on PR (SEC/VAL)** | Medium | Approve evidence tiers, CI gating and per-owner acceptance mapping |
+| [IVX-SEC — Security & Privacy](design/IVX-SEC/IVX_Security_and_Privacy_Architecture_v0.1.md) | 0.1 | **[Draft PR #6](https://github.com/ivx-dev/ivx-docs/pull/6)** | High | Approve identity, data policy and OS/backend enforcement gates |
+| [IVX-VAL — Integration & Validation](design/IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.1.md) | 0.1 | **[Draft PR #6](https://github.com/ivx-dev/ivx-docs/pull/6)** | Medium | Approve evidence tiers, CI gating and per-owner acceptance mapping |
 
 Links to SEC/VAL above resolve on the **review branch** and after merging; these files are not on main until their PR is merged. Treat IVX-INF as draft until PR #5 is resolved; its proposed FM test results do not qualify hardware.
 
