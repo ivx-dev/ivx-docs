@@ -1,0 +1,262 @@
+# IVX — Vehicle Integration Architecture
+
+| Document control | Value |
+|---|---|
+| Identifier | IVX-VEH-001 |
+| Version | 0.1 |
+| Status | Preliminary design; safety and interface contracts for review |
+| Parent | [IVX-SW-001 v0.3](../IVX-SW/IVX_Software_Stack_v0.3.md) §§2, 4, 5, 8, 9–10; IVX-SYS-001 v0.6 |
+| Related | [IVX-HMI-001 v0.2](../IVX-HMI/IVX_HMI_Architecture_v0.2.md), [IVX-AUD-001 v0.1](../IVX-AUD/IVX_Audio_Architecture_v0.1.md), IVX-PLT, IVX-AI, IVX-DEV |
+| Intended implementation home | `ivx-vehicle` (planned) |
+| Targets | Q6A product prototype; Raspberry Pi 4 development and validation |
+
+## 1. Scope, authority and starting point
+
+IVX is a soft-real-time infotainment and personal-assistant platform, not the vehicle's safety-critical controller. The existing external **FlexRay gateway already decodes vehicle communications and populates KUKSA Databroker**. IVX does not replace that gateway, own FlexRay bus scheduling, assume any arbitrary OEM signal database or require raw bus access by applications. Read-only integration is the initial deliverable. Actuation, if ever approved, requires an explicit separately reviewed capability and a suitable external adapter.
+
+The initial vehicle function is **reliable, authorized observation**: describe what is measured, where it came from, how fresh it is, whether it is valid, and which applications may use it. It is not to convert a read into an implicit command. Native media, radio, phone and the HMI shell remain operational when vehicle connectivity is absent. Independent instrument cluster composition, speedometer, mandatory telltales, external vehicle warnings and ADAS/control remain outside IVX.
+
+This is a proposed contract architecture. It does not assert that a real vehicle's signal catalog, gateway version, VSS release, authentication scheme or installed HAL interface has been inspected.
+
+## 2. Foundational vehicle principles
+
+| ID | Requirement |
+|---|---|
+| VEH-P01 | Reuse the existing gateway; IVX starts at KUKSA/VSS, not raw FlexRay frames. |
+| VEH-P02 | Live integration SHALL be read-only until specific capabilities pass an additional approval gate. |
+| VEH-P03 | Every observed value SHALL have explicit type, unit, source identity, validity and freshness semantics. |
+| VEH-P04 | Missing, stale, unauthorized, malformed and unknown data SHALL not be treated as valid or as zero. |
+| VEH-P05 | Clients SHALL receive only granted signals, with least-privilege subscriptions and data minimization. |
+| VEH-P06 | UI, Nina and rotary input SHALL use semantic service operations; none gains raw bus write access. |
+| VEH-P07 | A request, transport acknowledgement and independently observed effect SHALL be separate evidence. |
+| VEH-P08 | Vehicle command authorization SHALL be deterministic, state-aware and independent of agent reasoning. |
+| VEH-P09 | Vehicle feed failure SHALL not prevent native infotainment and calling. |
+| VEH-P10 | Simulated data SHALL be visibly distinguishable from live data and never promoted silently. |
+| VEH-P11 | Independent cluster and mandatory functions SHALL survive loss, restart and update of IVX. |
+| VEH-P12 | Existing HAL and AGL/Perotheia boundaries SHALL be retained; do not create an unverified parallel HAL. |
+| VEH-P13 | Q6A and Pi 4 SHALL conform to common contracts while reporting target-specific availability. |
+| VEH-P14 | Reconnect and recovery SHALL invalidate sessions and reject replay, duplicate commands and stale observations. |
+| VEH-P15 | No hard-real-time performance, homologation or formal AUTOSAR conformance is claimed for IVX. |
+
+## 3. Layer ownership and system context
+
+L0: existing HAL/BSP and gateway interface. L1: AGL UCB and Linux networking/security. L2: Perotheia/Theia execution, state, health, diagnostics, persistency and package transactions for assigned workers. L3: KUKSA/VSS, vehicle observation and *future* capability gateway. L5: native climate/vehicle/settings service clients consume observations and permitted operations. L6: Nina consumes scoped observations and requests typed capabilities. L7: HMI presents measured and unavailable state. L8: Experience governs attention, activity and driving-context presentation, independently of Nina. L9: vehicle and comfort apps. Do not equate these logical boundaries with one daemon per layer.
+
+```mermaid
+flowchart LR
+  G[Existing FlexRay gateway] --> K[KUKSA Databroker / VSS]
+  SIM[Explicit simulator] -. lab only .-> K
+  K --> O[IVX Vehicle Observation Adapter]
+  O --> Q[Authenticated read and subscription API]
+  Q --> UI[Native Vehicle / Climate HMI]
+  Q --> X[L8 Experience policy]
+  Q --> N[Nina vehicle observation adapter]
+  UI --> C[Typed capability gateway]
+  N --> C
+  C --> D{Read-only / permitted?}
+  D -->|No| DENY[Denied / unavailable; zero dispatch]
+  D -. future approved operation .-> A[Approved external operation adapter]
+  A -. observed result .-> O
+```
+
+The gateway is an upstream dependency. The capability gateway is not a gateway to arbitrary CAN/FlexRay writes. Native applications may own local infotainment state (e.g. audio volume), which is controlled by its domain service and not by a VSS write. The physical ESP32 dial peripheral is an HMI input source, **not** a synthetic vehicle signal.
+
+## 4. Observation pipeline and schema boundaries
+
+**Gateway → KUKSA:** Bus-specific mapping, frame decoding and acquisition remain external. KUKSA exposes signals through its versioned VSS catalog and approved client protocol. A VSS path names a value; it does not prove that the underlying provider exists, data is current, or a request is authorized.
+
+**KUKSA → Vehicle Observer:** Maintain an allowlist of paths and read grants. Validate full path, data kind (actual value versus actuator target), VSS type, units, source and trust configuration. Preserve actual source timestamp if supplied, add local receive time and a monotonic session/sequence. Expiry is evaluated against the source's supported time semantics; newly delivered old data is still stale. All value consumers see the same measured versus requested distinction.
+
+**Observer → consumers:** Publish a typed `VehicleObservation` envelope and update stream. Consumers identify a logical signal, not a bus identifier. Unknown, unsupported, denied, disconnected and stale are explicit states. A vehicle speed observation may inform conservative interaction policy; unknown speed must **never** imply parked or safe-to-interact.
+
+**Consumer → service:** UI and Nina can request future typed vehicle capabilities, but the live default always denies writes. Requests are not silently redirected to a simulator. Simulation requires an explicit environment/identity and provenance label.
+
+### 4.1 Illustrative observation schema (not a frozen wire format)
+
+```json
+{
+  "schemaVersion": 1,
+  "logicalSignal": "cabin.ambient_temperature",
+  "vssPath": "Vehicle.Cabin.HVAC.AmbientAirTemperature",
+  "kind": "observed_value",
+  "value": 26.5,
+  "unit": "Celsius",
+  "quality": "VALID",
+  "provenance": "read-only-gateway",
+  "sourceId": "vehicle-gateway-1",
+  "sourceTimestamp": "example-timestamp",
+  "receivedMonotonicNs": 1234567000,
+  "vehicleSession": "session-7",
+  "sequence": 42,
+  "validUntilMonotonicNs": 2234567000
+}
+```
+
+The example path reflects a possible VSS catalog; validate it against the deployed catalog and actual gateway. The source timestamp format and illustrative expiry are placeholders. Do not invent a timestamp or quality guarantee if upstream does not provide it. A measured cabin temperature does **not** represent the requested HVAC setpoint.
+
+### 4.2 Candidate signals, not an installed mapping
+
+| Signal / example VSS concept | Consumption | Open validation |
+|---|---|---|
+| Vehicle speed | Conservative presentation/availability decisions | Source trust, units, validity, stale timeout |
+| Transmission gear | Optional context | OEM interpretation, unknown/neutral states |
+| Ambient cabin temperature | Vehicle readout and scoped Nina observation | Sensor availability, source validity |
+| Driver/passenger temperature setpoint | Readback of existing configured target, if available | Distinguish target from measured effect; read-only |
+| Fan speed | Readback only | Physical percentage versus UI levels |
+| Vehicle power/energy | Optional status | Whether present on actual vehicle |
+| Steering-wheel media keys | Input only if actual mapped interface exists | Never synthesize from ESP32 detents |
+| Media volume | Local audio service state | Do not create a VSS/mixer feedback loop |
+
+Build an actual vehicle signal matrix with exact VSS revision/path, provider, type/unit, read grant, age limit, mapping evidence, default state and responsible owner. No mapping is accepted solely because a VSS catalog defines it.
+
+## 5. State, identity, authorization and privacy
+
+Separate **vehicle identity**, **user identity**, **device identity** and **service identity**. An authenticated KUKSA connection alone does not grant blanket signal access. Profiles may read only granted signals, and Nina receives a minimized scoped projection rather than the entire telemetry feed. Do not mix cabin measurements into Nina's home context or another vehicle's world.
+
+Proposed statuses: `VALID`, `STALE`, `UNAVAILABLE`, `DENIED`, `INVALID`, `UNKNOWN`. On startup, use UNKNOWN until an authorized snapshot is obtained. On gateway disconnect or permission loss, invalidate current values and notify subscribers. On reconnect establish a new session and revalidate the path catalog, identity and grants before accepting updates. Drop out-of-order sequences within the session; do not replay operations. If the gateway cannot provide sequence numbers, the adapter must define its own ordering and clearly document the weaker guarantees.
+
+State persistence is intentionally limited. Store configuration and grants according to IVX-PLT policy; never restore a stale sensor reading as current, an ephemeral operation grant or a pending command. Logging should avoid location traces, contact-linked telemetry and unnecessary vehicle history. Exact retention, user consent and deletion policy are owned across IVX-VEH/IVX-AI and require review.
+
+## 6. Capability gateway: read-only now, extensible later
+
+A future capability is a **named, typed and scoped operation**, such as `comfort.setTemperature(zone, setpoint)` if supported and approved. It is not a string containing a bus path or raw frame. Every operation requires authenticated caller, target/resource identity, request ID, expiry, parameter schema, authorization, valid context and a specific backend. Recheck all mutable preconditions at execution. Disallow unknown operations by default.
+
+Illustrative request:
+
+```json
+{
+  "requestId": "req-93",
+  "capability": "comfort.setTemperature",
+  "target": "driver",
+  "arguments": {"celsius": 23},
+  "expectedStateRevision": 18,
+  "deadlineMonotonicNs": 9999999999
+}
+```
+
+**Current live result:** `UNAVAILABLE_READ_ONLY` or `DENIED`; exactly zero outbound control operations. A simulator can demonstrate the UI flow only when explicitly selected. A granted operation in any future phase must still distinguish `ACCEPTED` (request admitted), `DISPATCHED`, `ACKNOWLEDGED`, `CONFIRMED` (observed intended effect), `REJECTED`, `UNCONFIRMED` and `TIMED_OUT`. An echo of a target is not evidence that the measured value changed. Do not automatically retry potentially non-idempotent operations after reconnect.
+
+**Future actuation entry gate:** explicit scope change, approved capability inventory, source and safety assessment, external controller authority model, operation-specific permissions, confirmation semantics, simulator-to-vehicle test plan and reviewed failure behavior. This document does not approve any vehicle actuation.
+
+## 7. End-to-end examples and negative paths
+
+### 7.1 “Nina, how warm is it inside?”
+
+1. Gateway publishes an actual cabin temperature to KUKSA.
+2. Observer accepts an allowlisted fresh value and emits an observation.
+3. Nina vehicle adapter associates the value with the current vehicle-scoped subject and permitted sensor.
+4. Nina may respond conversationally: measured temperature is 26.5 °C (if the source remains valid).
+5. If stale, denied or absent, Nina says current vehicle data is unavailable; she must not invent a temperature, infer one from a remembered value or report a climate setpoint as measured ambient temperature.
+
+### 7.2 “I'm cold — make it warmer”
+
+Nina interprets user preference and may offer a climate card; it does not gain a write grant. Under current live read-only integration, a vehicle command returns unavailable, with zero dispatch. A test simulator may accept a typed setpoint change, return a pending state and confirm simulated state distinctly. The HMI and rotary dials must not falsely show the simulated change as applied in the real vehicle.
+
+### 7.3 Rotary climate manipulation
+
+Physical detents/touch arrive via the **peripheral service** and HMI Context Binding Manager, not KUKSA. The binding is dynamic: in climate context both dials may target driver/passenger zone; in navigation the right dial may zoom; in radio it may tune. The service validates the currently bound semantic operation. Live vehicle climate remains read-only. Keep raw detents, contextual binding revision and service-level permission separate.
+
+### 7.4 Vehicle signal freezes while the HMI is open
+
+A stale signal transitions to STALE/UNAVAILABLE even if its numerical value is unchanged. The UI displays unavailable rather than holding a plausible-looking live reading. Nina's semantic projection is invalidated. If speed freshness is lost, driving-context policy uses its conservative unknown-state branch, not “parked”.
+
+### 7.5 Disconnect and vehicle change
+
+Disconnect gateway, revoke read grant, then reconnect under a different vehicle/profile. The old session, values, subscription grants, Nina subject mapping and pending confirmation are invalidated. Fresh authorized discovery and snapshot are required. The system does not automatically resubmit previous commands.
+
+### 7.6 Optional cluster navigation
+
+Navigation service may send **supplementary** route/maneuver information to a receiving independent cluster. That receiving system owns placement, expiry/removal and final composition; IVX cannot draw over mandatory speed/telltales. When IVX crashes, updates or disconnects, optional content disappears or is marked unavailable while the cluster continues its mandatory functions. Interface and transport are open.
+
+## 8. Proposed public interfaces
+
+| Interface | Owner | Methods/events (provisional) |
+|---|---|---|
+| `VehicleCatalog` | IVX-VEH | List available/authorized paths, units, metadata and source validity |
+| `VehicleState` | IVX-VEH | ReadSnapshot, Subscribe, Unsubscribe; ObservationUpdated, ObservationExpired, SourceChanged |
+| `VehicleCapability` | IVX-VEH | ListPermittedCapabilities, RequestOperation; OperationDenied/Accepted/Confirmed/Unconfirmed |
+| `VehicleHealth` | IVX-VEH/PLT | SourceStatus, ConnectionLost, RecoveryState, MappingVersion |
+| `VehicleContextProjection` | IVX-VEH → IVX-AI/L8 | Grant-scoped typed observations and explicit invalidations |
+| `RemoteGuidance` | Navigation/CON/HMI, not core vehicle observation | Optional guidance publication with expiry to independent cluster |
+
+Choose concrete transport from existing KUKSA protocol, HAL and Perotheia communication evidence. Do not implement multiple transport façades without an identified consumer. Schema versioning must define forward/backward compatibility, unknown enum treatment and unit conversion. Use source-authoritative types and a single normalization point.
+
+## 9. Deployment and security
+
+Use AGL UCB and the existing HAL. Q6A and Pi 4 share service contracts but not assumed physical hardware capabilities. Assign one supervisor per process in IVX-PLT; Perotheia/Theia coordinates signed package updates and compatible recovery. Vehicle services lose all transient permissions on restart. Read-only real data and simulation must use distinct identities, credentials, endpoints and visual labels.
+
+Credentials must be provisioned per device and role; never ship AGL demo credentials or certificates into a connected vehicle. Verify broker access control independently of application checks. Restrict process privileges and device access. Audit denied and allowed operations without recording full private trajectories. Security reviews must include forged samples, revoked subscriptions, stale authorization, session impersonation and cross-profile data leakage.
+
+## 10. Repository decomposition and implementation work packages
+
+Proposed `ivx-vehicle` organization: `contracts/`, `catalog/`, `observers/kuksa/`, `policy/`, `adapters/simulation/`, `context/`, `tests/{unit,contract,integration,failure}/`, `examples/`, `docs/`. Do not add a new bus-decoding project. Preserve the existing gateway and avoid an alternative HAL.
+
+| WP | Proposed deliverable | Acceptance evidence |
+|---|---|---|
+| VEH-WP01 | Actual gateway/KUKSA/VSS inventory | Exact source revisions, VSS paths, clients, trust, permissions and endpoint evidence |
+| VEH-WP02 | Read-only observation contract | Typed envelope, units, quality, expiry and provenance tests |
+| VEH-WP03 | Simulator and replay fixtures | Explicit simulated provenance, deterministic disconnected/reordered data |
+| VEH-WP04 | Vehicle identity and access policy | Allowlist, revocation, per-profile scoping, denied tests |
+| VEH-WP05 | Native and Nina projection adapters | Same valid state, no cross-domain contamination |
+| VEH-WP06 | Capability gateway read-only stub | All writes denied; prove zero dispatch |
+| VEH-WP07 | HMI context and rotary integration | Dynamic control binding, correct unavailable feedback |
+| VEH-WP08 | Independent cluster supplementary guidance contract | Receiving cluster timeout/removal and crash isolation |
+| VEH-WP09 | Target integration | Pi 4/Q6A contract tests, device capabilities and release evidence |
+| VEH-WP10 | Fault, security and recovery validation | Gateway loss, stale data, profile switch, invalid permissions and update |
+
+## 11. Proposed acceptance tests
+
+All tests are **unexecuted**; the table supplies expectations, not evidence.
+
+| ID | Scenario | Expected behavior |
+|---|---|---|
+| VEH-T01 | Fresh authorized temperature | Correct type, unit, quality, provenance |
+| VEH-T02 | Sensor value frozen past freshness | STALE/UNAVAILABLE; no silent old-value display |
+| VEH-T03 | Signal missing at startup | UNKNOWN/UNAVAILABLE, never numeric zero |
+| VEH-T04 | Wrong unit, type or VSS path | Rejected or explicitly unsupported |
+| VEH-T05 | Out-of-order/duplicate session events | No regression or duplication |
+| VEH-T06 | Gateway disconnect | All affected observations invalidated; native services continue |
+| VEH-T07 | Reconnect | New session and authorized snapshot |
+| VEH-T08 | Cross-vehicle/profile switch | No leaked values or permissions |
+| VEH-T09 | Unauthorized subscription | Denied |
+| VEH-T10 | Actual temperature versus setpoint | Never conflated |
+| VEH-T11 | Read-only write attempt from app | Zero dispatch; explicit denial |
+| VEH-T12 | Read-only write attempt from Nina | Zero dispatch; explicit denial |
+| VEH-T13 | Simulation mode | Clearly indicated; no path to live gateway |
+| VEH-T14 | Stale speed | Conservative unknown driving-context state |
+| VEH-T15 | Rotary climate adjustment in read-only mode | No vehicle write or false confirmation |
+| VEH-T16 | Service restart | No old grants, pending operations or current sensor assumptions |
+| VEH-T17 | Cluster loses IVX navigation | Mandatory cluster instrumentation unaffected |
+| VEH-T18 | Update interrupts vehicle adapter | Safe invalidation and revalidated reconnect |
+| VEH-T19 | Malformed/forged observation | Rejected and audit event |
+| VEH-T20 | Q6A/Pi 4 contract suite | Same API semantics; hardware results recorded separately |
+| VEH-T21 | Nina unavailable | Native climate/vehicle observation UI remains independent |
+| VEH-T22 | One downstream observer is slow | Bounded queues; no stale state silently accepted |
+
+## 12. Architecture decisions
+
+| ADR | Decision | Status |
+|---|---|---|
+| VEH-ADR-001 | Existing FlexRay gateway and KUKSA are authoritative upstream | Agreed |
+| VEH-ADR-002 | Live read-only first | Agreed |
+| VEH-ADR-003 | VSS-based normalized typed observations | Agreed direction |
+| VEH-ADR-004 | Source freshness/quality and invalidation are mandatory | Agreed direction |
+| VEH-ADR-005 | Typed capability gateway with zero writes initially | Agreed direction |
+| VEH-ADR-006 | Distinguish dispatch, receipt and observed confirmation | Proposed detailed contract |
+| VEH-ADR-007 | Simulated/live provenance isolation | Proposed |
+| VEH-ADR-008 | Nina vehicle context scoped by vehicle/profile | Proposed |
+| VEH-ADR-009 | Dynamic rotary binding owned by HMI/Experience | Agreed (HMI v0.2) |
+| VEH-ADR-010 | Independent cluster retains safety-critical composition | Agreed |
+| VEH-ADR-011 | Reuse HAL and platform lifecycle without duplicate owners | Agreed |
+| VEH-ADR-012 | Future actuation requires independent approval | Agreed scope boundary |
+| VEH-ADR-013 | Common Pi4/Q6A contract, separate capabilities | Agreed |
+
+## 13. Open questions and traceability
+
+Open: exact live VSS version and mapping, current FlexRay gateway contract, real KUKSA credentials/ACLs, source timestamps and freshness limits, vehicle identity discovery, trusted clock semantics, approved future operations, existing HAL API, optional cluster transport, logging/retention, selected AGL release and Q6A BSP. No live-vehicle command or safety-case claim can be made from this document.
+
+**Software Stack anchors:** [SW §§2, 8](../IVX-SW/IVX_Software_Stack_v0.3.md) (L3 and read-only access); SW §4 (main console/peripherals/cluster); SW §5 (native and Nina semantic service operations); SW §9 (inventory); SW §10/T7 (vehicle and cluster acceptance). [HMI v0.2 §§6–7](../IVX-HMI/IVX_HMI_Architecture_v0.2.md) overrides the earlier SW fixed-dial defaults with contextual binding. Review this discrepancy at the next SW revision.
+
+**Research:** PR #2 contains a draft AGL/Perotheia/vehicle model on a research branch, not an accepted baseline: [IVX-PLT research PR](https://github.com/ivx-dev/ivx-docs/pull/2). Its fixed-role Artheia rotary example is a fixture, not the desired production contract. No unmerged research evidence is treated as accepted behavior.
+
+**Revision 0.1:** Establishes read-only observations, policy boundary and the validation/decomposition path. Does not assert completed integration, exact live mappings or formal conformance.
