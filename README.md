@@ -35,21 +35,21 @@ System concept, subsystem designs, ADRs and specifications for Intelligent Vehic
 | [IVX-AI](design/IVX-AI/IVX_Intelligence_Architecture_v0.1.md) | 0.1 | Preliminary | High | Nina integration contract |
 | [IVX-PLT](design/IVX-PLT/IVX_Platform_and_Deployment_v0.1.md) | 0.1 | Reviewed preliminary; merged | High | HAL, board and OTA qualification |
 | [IVX-CON](design/IVX-CON/IVX_Connectivity_v0.1.md) | 0.1 | Reviewed preliminary; merged | High | Bluetooth and receiver qualification |
+| [IVX-EXP](design/IVX-EXP/IVX_Experience_Orchestration_v0.1.md) | 0.1 | Initial architecture proposal | High | Review L8 policy, IPC contracts, dial synchronization and human-factors qualification |
 
 ## Planned specifications — work queue
 
 | Document | Revision | Status | Priority | Next deliverable |
 |---|---|---|---|---|
 | [IVX-INF — Native Infotainment Architecture](design/IVX-INF/) | — | Planned / placeholder | High | Provider selection and native domain services |
-| [IVX-EXP — Experience Orchestration](design/IVX-EXP/) | — | Planned / placeholder | High | L8 activity, attention and contextual binding contracts |
 | [IVX-API — Service & Interface Contracts](design/IVX-API/) | — | Planned / placeholder | High | Common typed IPC and operation semantics |
 | [IVX-SEC — Security & Privacy Architecture](design/IVX-SEC/) | — | Planned / placeholder | High | Trust, authorization and personal data |
 | [IVX-VAL — Integration & Validation Strategy](design/IVX-VAL/) | — | Planned / placeholder | Medium | Simulation, qualification and failure tests |
 | [IVX-IMP — Implementation Roadmap](design/IVX-IMP/) | — | Planned / placeholder | Medium | Dependencies, milestones and work packages |
 
-Start INF and EXP in parallel, with API and SEC contract work coordinated from the outset. VAL and IMP consolidate acceptance and delivery planning as the contracts mature. High means next design/qualification work; Medium means subsequent consolidation, not optional scope. Priorities are planning proposals, not implementation commitments.
+Review EXP v0.1 alongside the upcoming INF design, with API and SEC contract work coordinated from the outset. VAL and IMP consolidate acceptance and delivery planning as the contracts mature. High means next design/qualification work; Medium means subsequent consolidation, not optional scope. Priorities are planning proposals, not implementation commitments.
 
-All nine foundational documents are on main. PR #2 research and PR #3 platform/connectivity were merged; neither merge establishes runtime readiness. The consolidated architecture review and executable model updates remain outstanding.
+All nine foundational documents and the new EXP v0.1 proposal are on main. PR #2 research and PR #3 platform/connectivity were merged; neither merge establishes runtime readiness. The consolidated architecture review and executable model updates remain outstanding.
 
 Previous Software Stack revisions: [v0.2](design/IVX-SW/IVX_Software_Stack_v0.2.docx), [v0.1](design/IVX-SW/archive/IVX_Software_Stack_v0.1.docx). Current [v0.3 Word version](design/IVX-SW/IVX_Software_Stack_v0.3.docx).
 
