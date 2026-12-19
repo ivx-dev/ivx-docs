@@ -1,19 +1,23 @@
 # IVX-EXP — Experience Orchestration
 
-**Status:** Planned — specification not yet written.
+**Current specification:** [IVX-EXP-001 v0.1 — Experience Orchestration Architecture](IVX_Experience_Orchestration_v0.1.md)
 
-**Priority:** High
+**Status:** Initial architecture proposal for design review; no implementation or validation claimed.
 
-**Implementation ownership:** ivx-experience (proposed).
+**Priority:** High.
 
-## Scope
+**Implementation:** `ivx-experience` for deterministic L8 coordination, attention, activity, presentation and logical Context Binding Manager (CBM); `ivx-hmi` for QML/WebView rendering, physical input and feedback; services remain authoritative for actions.
 
-L8 activity lifecycle, attention, contextual bindings and multimodal continuity independent of Nina.
+The specification defines 19 sections, 21 architecture decisions, 14 work packages and 46 planned scenarios. It covers Nina-independent native operation, activity restoration, bounded temporary cards, synchronized dynamic rotary controls, calls and projection, privacy/vehicle context, failure cleanup and typed contract proposals.
 
-## Starting point
+## Architectural anchors
 
-Use [Software Stack v0.3](../IVX-SW/IVX_Software_Stack_v0.3.md) and the [documentation baseline](../../README.md). Reconcile related subsystem designs, identify unresolved decisions, define contracts and measurable acceptance criteria. Record evidence separately from proposals.
+- [Software Stack v0.3](../IVX-SW/IVX_Software_Stack_v0.3.md) defines L8 independent of L6 and L7.
+- [HMI Architecture v0.2](../IVX-HMI/IVX_HMI_Architecture_v0.2.md) establishes the voice-first hybrid UI and dynamic control binding.
+- [Intelligence Architecture v0.1](../IVX-AI/IVX_Intelligence_Architecture_v0.1.md) maintains Nina as a separate black-box runtime.
+- [Audio Architecture v0.1](../IVX-AUD/IVX_Audio_Architecture_v0.1.md) owns playback focus and microphone capture.
+- [Platform v0.1](../IVX-PLT/IVX_Platform_and_Deployment_v0.1.md), [Connectivity v0.1](../IVX-CON/IVX_Connectivity_v0.1.md) and [Vehicle v0.1](../IVX-VEH/IVX_Vehicle_Integration_v0.1.md) define hardware, phone and observation boundaries.
 
-## Deliverable
+## Next review decisions
 
-Initial versioned architecture specification v0.1 for review. No implementation or validation is claimed.
+Approve policy ordering and activity recovery; define the cross-repository IPC and security envelope with IVX-API/SEC; prove the actual dial input/feedback synchronization barrier, define human-factors constraints and establish measurable target-specific acceptance thresholds. All numerical timing, licensing and device details remain subject to qualification.
