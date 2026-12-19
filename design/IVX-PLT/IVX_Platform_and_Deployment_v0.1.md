@@ -4,7 +4,7 @@
 |---|---|
 | Identifier | IVX-PLT-001 |
 | Version | 0.1 · 19 December 2026 |
-| Status | Draft for design review · no target validation claimed |
+| Status | Reviewed preliminary design · no target validation claimed |
 | Parent | [IVX-SYS-001 v0.6](../../system/IVX-SYS-001/) |
 | Related | [Device v0.3](../IVX-DEV/) · [Software Stack v0.3](../IVX-SW/IVX_Software_Stack_v0.3.md) · [HMI v0.2](../IVX-HMI/IVX_HMI_Architecture_v0.2.md) · [Audio v0.1](../IVX-AUD/IVX_Audio_Architecture_v0.1.md) · [Connectivity v0.1](../IVX-CON/IVX_Connectivity_v0.1.md) |
 | Implementation | `ivx-platform`, `meta-ivx`, `meta-ivx-bsp` |
@@ -191,3 +191,7 @@ The [research model checks](https://github.com/ivx-dev/ivx-docs/blob/018260e7a78
 | PLT-W05 · Package recovery | `ivx-platform` with release engineering | Interruption results for both migration strategies and a separate board repair procedure |
 
 Start W01 and W02 in parallel. Use fake devices for W03 while the source and hardware are identified. Release selection, HAL revision, TIPC support, restart budgets, power constraints, trust provisioning and boot repair remain open until their evidence is reviewed.
+
+## Review disposition
+
+Pi 4 is a development reference, Q6A the primary product target. Identical capability/error contracts do not imply identical feature availability or performance. HAL source and owner identification is a prerequisite to binding; do not create a parallel HAL. The package recovery design is a qualification contract, not evidence of working OTA. Production activation requires power-loss tests, signed payload verification and compatible data recovery; no A/B or base OS rollback is assumed.
