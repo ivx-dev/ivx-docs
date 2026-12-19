@@ -15,20 +15,43 @@ System concept, subsystem designs, ADRs and specifications for Intelligent Vehic
 | IVX-AUD | Audio Architecture | [design](design/IVX-AUD/) | ivx-audio |
 | IVX-VEH | Vehicle Integration | [design](design/IVX-VEH/) | ivx-vehicle |
 | IVX-AI | Intelligence Architecture | [design](design/IVX-AI/) | ivx-experience |
+| IVX-INF | Native Infotainment Architecture | [design](design/IVX-INF/) | ivx-infotainment (proposed) |
+| IVX-EXP | Experience Orchestration | [design](design/IVX-EXP/) | ivx-experience (proposed) |
+| IVX-API | Service & Interface Contracts | [design](design/IVX-API/) | Cross-repository (proposed) |
+| IVX-SEC | Security & Privacy Architecture | [design](design/IVX-SEC/) | Cross-repository (proposed) |
+| IVX-VAL | Integration & Validation Strategy | [design](design/IVX-VAL/) | Cross-repository (proposed) |
+| IVX-IMP | Implementation Roadmap | [design](design/IVX-IMP/) | Cross-repository (proposed) |
 
 ## Document baseline
 
-| Document | Revision | Status |
-|---|---|---|
-| [IVX_System_Concept_v0.6.docx](system/IVX-SYS-001/IVX_System_Concept_v0.6.docx) | 0.6 | Accepted concept baseline |
-| [IVX_Device_Design_v0.3.docx](design/IVX-DEV/IVX_Device_Design_v0.3.docx) | 0.3 | Existing design |
-| [IVX_Software_Stack_v0.3.docx](design/IVX-SW/IVX_Software_Stack_v0.3.docx) | 0.3 | Current working design |
-| [IVX-HMI-001 · HMI Architecture](design/IVX-HMI/IVX_HMI_Architecture_v0.2.md) | 0.2 | Foundational design accepted, detailed contracts proposed |
-| [IVX-AUD-001 · Audio Architecture](design/IVX-AUD/IVX_Audio_Architecture_v0.1.md) | 0.1 | Initial proposal for review |
-| [IVX-PLT-001 · Platform & Deployment](design/IVX-PLT/IVX_Platform_and_Deployment_v0.1.md) | 0.1 | Draft for design review |
-| [IVX-CON-001 · Connectivity](design/IVX-CON/IVX_Connectivity_v0.1.md) | 0.1 | Draft for design review |
-| [IVX_Software_Stack_v0.2.docx](design/IVX-SW/IVX_Software_Stack_v0.2.docx) | 0.2 | Previous revision |
-| [IVX_Software_Stack_v0.1.docx](design/IVX-SW/archive/IVX_Software_Stack_v0.1.docx) | 0.1 | Archived revision |
+| Document | Revision | Status | Priority | Remaining effort |
+|---|---|---|---|---|
+| [IVX-SYS](system/IVX-SYS-001/IVX_System_Concept_v0.6.docx) | 0.6 | Baseline | Medium | Reconcile later decisions |
+| [IVX-DEV](design/IVX-DEV/IVX_Device_Design_v0.3.docx) | 0.3 | Baseline | Medium | Physical validation |
+| [IVX-SW](design/IVX-SW/IVX_Software_Stack_v0.3.md) | 0.3 | Baseline | High | Cross-document alignment for v0.4 |
+| [IVX-HMI](design/IVX-HMI/IVX_HMI_Architecture_v0.2.md) | 0.2 | Design established | High | Detailed implementation contracts |
+| [IVX-AUD](design/IVX-AUD/IVX_Audio_Architecture_v0.1.md) | 0.1 | Preliminary | High | AGL research and acoustic validation |
+| [IVX-VEH](design/IVX-VEH/IVX_Vehicle_Integration_v0.1.md) | 0.1 | Preliminary | High | Actual gateway and VSS mapping |
+| [IVX-AI](design/IVX-AI/IVX_Intelligence_Architecture_v0.1.md) | 0.1 | Preliminary | High | Nina integration contract |
+| [IVX-PLT](design/IVX-PLT/IVX_Platform_and_Deployment_v0.1.md) | 0.1 | Reviewed preliminary; merged | High | HAL, board and OTA qualification |
+| [IVX-CON](design/IVX-CON/IVX_Connectivity_v0.1.md) | 0.1 | Reviewed preliminary; merged | High | Bluetooth and receiver qualification |
+
+## Planned specifications — work queue
+
+| Document | Revision | Status | Priority | Next deliverable |
+|---|---|---|---|---|
+| [IVX-INF — Native Infotainment Architecture](design/IVX-INF/) | — | Planned / placeholder | High | Provider selection and native domain services |
+| [IVX-EXP — Experience Orchestration](design/IVX-EXP/) | — | Planned / placeholder | High | L8 activity, attention and contextual binding contracts |
+| [IVX-API — Service & Interface Contracts](design/IVX-API/) | — | Planned / placeholder | High | Common typed IPC and operation semantics |
+| [IVX-SEC — Security & Privacy Architecture](design/IVX-SEC/) | — | Planned / placeholder | High | Trust, authorization and personal data |
+| [IVX-VAL — Integration & Validation Strategy](design/IVX-VAL/) | — | Planned / placeholder | Medium | Simulation, qualification and failure tests |
+| [IVX-IMP — Implementation Roadmap](design/IVX-IMP/) | — | Planned / placeholder | Medium | Dependencies, milestones and work packages |
+
+Start INF and EXP in parallel, with API and SEC contract work coordinated from the outset. VAL and IMP consolidate acceptance and delivery planning as the contracts mature. High means next design/qualification work; Medium means subsequent consolidation, not optional scope. Priorities are planning proposals, not implementation commitments.
+
+All nine foundational documents are on main. PR #2 research and PR #3 platform/connectivity were merged; neither merge establishes runtime readiness. The consolidated architecture review and executable model updates remain outstanding.
+
+Previous Software Stack revisions: [v0.2](design/IVX-SW/IVX_Software_Stack_v0.2.docx), [v0.1](design/IVX-SW/archive/IVX_Software_Stack_v0.1.docx). Current [v0.3 Word version](design/IVX-SW/IVX_Software_Stack_v0.3.docx).
 
 System Concept v0.6 governs scope. [Software Stack v0.3](design/IVX-SW/IVX_Software_Stack_v0.3.md) reconciles the software and device designs. The [consistency review](design/IVX-SW/consistency-review-v0.3.md) records the findings, decisions and remaining engineering work.
 
