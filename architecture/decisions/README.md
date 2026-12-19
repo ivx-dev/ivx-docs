@@ -8,6 +8,8 @@
 
 | Register | Records | Review focus |
 |---|---|---|
+| [Security v0.1 §12](../../design/IVX-SEC/IVX_Security_and_Privacy_Architecture_v0.1.md#12-architecture-decisions-and-open-qualification-gates) | SEC-ADR-001–012 | Identity, authorization, privacy, capture and release trust; draft |
+| [Validation v0.1 §11](../../design/IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.1.md#11-architecture-decision-register-and-open-items) | VAL-ADR-001–010 | Evidence tiers, deterministic testing, CI/acceptance; draft |
 | [Experience v0.1 §17](../../design/IVX-EXP/IVX_Experience_Orchestration_v0.1.md#17-architecture-decision-register) | EXP-ADR-001–021 | Deterministic L8, activity lifecycle, attention, CBM, synchronized binding and recovery; details proposed for review |
 | [HMI v0.2 §16](../../design/IVX-HMI/IVX_HMI_Architecture_v0.2.md#16-architecture-decision-register) | HMI-ADR-001–029 | Activity, dynamic controls, native presentation, persona and content isolation |
 | [Audio v0.1 §17](../../design/IVX-AUD/IVX_Audio_Architecture_v0.1.md#17-architecture-decision-register) | AUD-ADR-001–017 | Playback, capture, interruption policy and backend enforcement |
