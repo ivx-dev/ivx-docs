@@ -1,0 +1,156 @@
+// Review model. Addresses are local placeholders, never deployment allocations.
+// Field order is significant. Default enum values convey no permission or data.
+package system.ivxreview
+
+enum Origin {
+    ORIGIN_UNKNOWN = 0
+    SIMULATOR = 1
+    READ_ONLY_GATEWAY = 2
+}
+
+enum SampleQuality {
+    UNAVAILABLE = 0
+    VALID = 1
+    STALE = 2
+    INVALID = 3
+}
+
+enum RotaryRole {
+    UNKNOWN_ROLE = 0
+    LEFT_COMFORT = 1
+    RIGHT_AUDIO = 2
+}
+
+// Binding to Vehicle.Speed, FIELD_VALUE. No reverse vehicle port.
+message SpeedObservation {
+    float speed_kmh
+    uint64 received_monotonic_ns
+    uint64 sequence
+    uint64 session
+    SampleQuality quality
+    Origin source
+}
+
+// The signed input is a delta. A display update is an absolute confirmed value.
+// Distinct step types prevent a comfort output from binding to the audio input.
+message AudioStep {
+    int32 detents
+    uint64 session
+    uint64 sequence
+    uint64 received_monotonic_ns
+}
+
+message ComfortStep {
+    int32 detents
+    uint64 session
+    uint64 sequence
+    uint64 received_monotonic_ns
+}
+
+message RotaryPresence {
+    RotaryRole role
+    bool present
+    uint64 session
+    uint64 sequence
+}
+
+// These intents have no generic signal path, operation name or raw payload.
+message AdjustMediaVolume {
+    int32 detents
+    uint64 session
+    uint64 sequence
+    uint64 deadline_monotonic_ns
+}
+
+message ComfortIntent {
+    int32 detents
+    uint64 session
+    uint64 sequence
+    uint64 deadline_monotonic_ns
+}
+
+message MediaVolumeState {
+    uint32 percent
+    uint64 session
+    uint64 revision
+    SampleQuality quality
+}
+
+// A rejected live request cannot be represented here as an actuator success.
+message ComfortUnavailable {
+    uint64 session
+    uint64 sequence
+}
+
+message AvailabilityQuery { }
+message AvailabilityReply {
+    SampleQuality speed_quality
+    bool left_present
+    bool right_present
+}
+
+interface senderReceiver SpeedFeed { data SpeedObservation sample }
+interface senderReceiver PresenceFeed { data RotaryPresence presence }
+interface senderReceiver AudioSteps { data AudioStep step }
+interface senderReceiver ComfortSteps { data ComfortStep step }
+interface senderReceiver VolumeRequests { data AdjustMediaVolume adjust }
+interface senderReceiver ComfortRequests { data ComfortIntent request }
+interface senderReceiver VolumeFeedback { data MediaVolumeState state }
+interface senderReceiver ComfortFeedback { data ComfortUnavailable unavailable }
+interface clientServer Availability {
+    operation ReadAvailability(in request: AvailabilityQuery) returns AvailabilityReply
+}
+
+node atomic VehicleObserver {
+    tipc type=0xd0495601 instance=0
+    ports {
+        sender samples provides SpeedFeed
+    }
+}
+
+node atomic RotaryAdapter {
+    tipc type=0xd0495602 instance=0
+    ports {
+        sender presence provides PresenceFeed
+        sender right provides AudioSteps
+        sender left provides ComfortSteps
+        receiver audio_display requires VolumeFeedback
+        receiver comfort_display requires ComfortFeedback
+    }
+}
+
+node atomic InteractionBoundary {
+    tipc type=0xd0495603 instance=0
+    ports {
+        receiver speed requires SpeedFeed
+        receiver presence requires PresenceFeed
+        receiver right requires AudioSteps
+        receiver left requires ComfortSteps
+        sender volume provides VolumeRequests
+        sender comfort provides ComfortRequests
+        server status provides Availability
+    }
+}
+
+node atomic AudioAuthority {
+    tipc type=0xd0495604 instance=0
+    ports {
+        receiver adjust requires VolumeRequests
+        sender confirmed provides VolumeFeedback
+    }
+}
+
+node atomic ReadOnlyComfort {
+    tipc type=0xd0495605 instance=0
+    ports {
+        receiver request requires ComfortRequests
+        sender denied provides ComfortFeedback
+    }
+}
+
+node atomic NativeClient {
+    tipc type=0xd0495606 instance=0
+    ports {
+        client status requires Availability
+    }
+}

@@ -1,0 +1,25 @@
+// A single model composition, not a decision to move AGL daemons into Theia.
+package system.ivxreview
+
+composition CockpitBoundary {
+    prototype VehicleObserver vehicle
+    prototype RotaryAdapter rotary
+    prototype InteractionBoundary interaction
+    prototype AudioAuthority audio
+    prototype ReadOnlyComfort comfort
+    prototype NativeClient native_ui
+
+    connect vehicle.samples to interaction.speed
+    connect rotary.presence to interaction.presence
+    connect rotary.right to interaction.right
+    connect rotary.left to interaction.left
+    connect interaction.volume to audio.adjust
+    connect interaction.comfort to comfort.request
+    connect audio.confirmed to rotary.audio_display
+    connect comfort.denied to rotary.comfort_display
+    connect native_ui.status to interaction.status
+}
+
+cluster ReviewBundle {
+    composition CockpitBoundary cockpit
+}
