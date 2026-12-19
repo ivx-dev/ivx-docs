@@ -6,7 +6,7 @@
 | Version | 0.1 · 19 December 2026 |
 | Status | Draft for design review · no target validation claimed |
 | Parent | [IVX-SYS-001 v0.6](../../system/IVX-SYS-001/) |
-| Related | [Device v0.3](../IVX-DEV/) · [Software Stack v0.3](../IVX-SW/IVX_Software_Stack_v0.3.md) · [HMI v0.2](../IVX-HMI/IVX_HMI_Architecture_v0.2.md) · [Connectivity v0.1](../IVX-CON/IVX_Connectivity_v0.1.md) |
+| Related | [Device v0.3](../IVX-DEV/) · [Software Stack v0.3](../IVX-SW/IVX_Software_Stack_v0.3.md) · [HMI v0.2](../IVX-HMI/IVX_HMI_Architecture_v0.2.md) · [Audio v0.1](../IVX-AUD/IVX_Audio_Architecture_v0.1.md) · [Connectivity v0.1](../IVX-CON/IVX_Connectivity_v0.1.md) |
 | Implementation | `ivx-platform`, `meta-ivx`, `meta-ivx-bsp` |
 
 ## 1. Decisions and scope
@@ -92,6 +92,8 @@ Run one suite with a fake backend and then the Pi and Q6A backends. Compare disc
 | Feedback descriptor and receipt | Physical ID, session, binding revision, confirmed state revision, label, value, units and optional visual/RGB cues | Require matching application acknowledgement or proven equivalent synchronization. Never reflect a display update as input. |
 | Domain request and result | Authenticated caller, request ID, typed operation, target, expected revision, deadline and outcome | The owning service checks permissions and state. Acknowledgement alone leaves the effect unconfirmed. |
 
+**Audio handoff.** For the initial single cabin zone, publish the endpoints that can fulfill `CABIN_OUTPUT`, `CABIN_MIC`, `CALL_OUTPUT` and `CALL_MIC`. [IVX-AUD §12](../IVX-AUD/IVX_Audio_Architecture_v0.1.md#12-routing-telephony-and-projection) owns route policy. Verify Sipeed channel exposure and firmware processing before enabling host echo cancellation. On USB microphone loss or audio graph restart, invalidate obsolete handles and leases. Require policy reconciliation and confirmed backend enforcement before granting capture again. Never substitute an unapproved microphone.
+
 ### 4.1 Contextual rotary input
 
 [IVX-HMI-001 §§6–7](../IVX-HMI/IVX_HMI_Architecture_v0.2.md#7-context-binding-manager-cbm) governs binding. The left comfort and right audio defaults in IVX-SW §4 and fixed paths in [research PR #2](https://github.com/ivx-dev/ivx-docs/pull/2) are examples. Neither side has a permanent domain role.
@@ -170,7 +172,7 @@ All cases are planned. Record hardware, image and firmware revisions, starting s
 | PLT-T02 | Compare fake, Pi and Q6A capability suites | Matching errors, units and reconnect semantics plus distinct hardware reports | SW T1 |
 | PLT-T03 | Change activity mid-gesture, inject duplicate and old revisions, unplug and reconnect | No redirected step, new session and synchronized feedback before reuse | HMI-T03–09, T24 |
 | PLT-T04 | Stop Nina, L8, persona renderer and content renderer separately | Native controls remain usable, temporary claims disappear, privileged content access denied | HMI-T16–18, T26–28 |
-| PLT-T05 | Crash a managed worker, then repeat under an update hold | One restart owner, no stale grants and no premature restart | SW T1, HMI-T22 |
+| PLT-T05 | Restart PipeWire and WirePlumber separately. Crash a managed worker, then repeat under an update hold | One restart owner, no stale grants and no premature restart | SW T1, HMI-T22, AUD-T24–26, T31 |
 | PLT-T06 | Reject invalid artifact, missing dependency and insufficient recovery space | Old set stays active with recorded rejection | SW T6 |
 | PLT-T07 | Interrupt activation and migration separately for both recovery strategies, then fail health | Journal, package/data pair and first permitted write show recovery or safe isolation | SW T6 |
 | PLT-T08 | Suspend during projection, lose gateway and interrupt remote navigation | Reacquire grants explicitly, stale data unavailable, zero vehicle writes and independent cluster continuity | SW T4, T7 |

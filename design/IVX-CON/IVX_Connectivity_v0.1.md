@@ -6,7 +6,7 @@
 | Version | 0.1 · 19 December 2026 |
 | Status | Draft for design review · phone, board and receiver validation pending |
 | Parent | [IVX-SYS-001 v0.6](../../system/IVX-SYS-001/) |
-| Related | [Software Stack v0.3](../IVX-SW/IVX_Software_Stack_v0.3.md) · [HMI v0.2](../IVX-HMI/IVX_HMI_Architecture_v0.2.md) · [Platform & Deployment v0.1](../IVX-PLT/IVX_Platform_and_Deployment_v0.1.md) · [Audio](../IVX-AUD/) |
+| Related | [Software Stack v0.3](../IVX-SW/IVX_Software_Stack_v0.3.md) · [HMI v0.2](../IVX-HMI/IVX_HMI_Architecture_v0.2.md) · [Platform & Deployment v0.1](../IVX-PLT/IVX_Platform_and_Deployment_v0.1.md) · [Audio v0.1](../IVX-AUD/IVX_Audio_Architecture_v0.1.md) |
 | Implementation | `ivx-connectivity` |
 
 ## 1. Scope and decisions
@@ -95,7 +95,7 @@ The [pinned Pi research](https://github.com/ivx-dev/ivx-docs/blob/018260e7a78d59
 
 | Profile | IVX behavior | Required evidence and failure behavior |
 |---|---|---|
-| HFP | Hands-free incoming and outgoing calls, answer, reject and hang-up | Verify call identifiers, progress, hang-up reconciliation and duplex SCO audio. If call control works but audio fails, show the actual route and preserve handset recovery. |
+| HFP | Hands-free incoming and outgoing calls, answer, reject and hang-up | Verify call identifiers, progress, hang-up reconciliation and duplex SCO/eSCO audio. If call control works but audio fails, show the actual route and preserve handset recovery. |
 | A2DP | Receive phone media as a sink | Verify stream start, focus changes, route loss and reconnect. Do not start playback solely because a link returns. |
 | AVRCP | Control the selected phone player and receive supported metadata | Verify play, pause, skip, track change and player switch. Hide unsupported controls. Preserve A2DP when metadata is unavailable. |
 | PBAP | Read permitted contacts and history with separate scope where available | Verify grant, partial import, revocation during transfer and deletion. Keep basic HFP calling available on refusal. |
@@ -124,6 +124,8 @@ Evaluate each receiver against the same interface with a separate record of vend
 
 **Display contract.** Test an approved embedded viewport beside Nina on the 1280 × 400 console. If unavailable, test permitted full-screen projection with an approved native return. Check orientation, aspect, insets, clipped regions, corner and center touch, interrupted gestures and resize. No arbitrary overlays on restricted surfaces. Preserve Nina’s running context when the persona is minimized or hidden. External web content stays isolated from projection, credentials and native service bridges.
 
+**Audio stream negotiation.** Apply [IVX-AUD §12](../IVX-AUD/IVX_Audio_Architecture_v0.1.md#12-routing-telephony-and-projection) per receiver. Register distinct media, navigation, call and assistant roles only when exposed. For a combined stream, record which effects the receiver can enforce, select one attenuation owner and test for double ducking. If incompatible streams cannot be isolated, suspend the conflicting source. A playback grant cannot authorize capture. Verify backend enforcement of each revocation before admitting a competing stream.
+
 **One phone, several transports.** When USB projection and Bluetooth describe the same call, L5 Phone correlates the peer and call using verified provider evidence. Select one command route and one audio path according to the receiver contract. Suppress duplicate notifications and commands. If correlation is ambiguous, hold the competing control and refresh the phone snapshot. A transport switch cannot create a second call or terminate the original implicitly.
 
 ## 6. Interruption and recovery example
@@ -132,7 +134,7 @@ A projected assistant has capture while music is paused. An incoming call is obs
 
 1. L5 reconciles the ringing call and immediately asks IVX-AUD to revoke assistant capture. L8 may offer a call surface. An active dial gesture keeps its valid target until completion or cancellation.
 2. On answer, Phone issues one request over the selected route. Grant call capture exclusively after revocation is confirmed. If capture cannot be secured, expose the actual call state and unavailable local route.
-3. If USB disconnects, discard the projection generation and restore native input. Check whether a verified HFP call remains. Preserve it when supported. Never issue another answer or hang-up as a side effect of disconnect.
+3. If USB disconnects, discard the projection generation and restore native input. Revoke all projection leases. Check whether a verified HFP call remains. Preserve it when supported using new route and capture grants. Never issue another answer or hang-up as a side effect of disconnect.
 4. On hang-up or rejection release call claims. Both assistants need fresh capture authorization. The projected assistant also needs fresh user activation. A manual pause persists. Resume other playback or speech only after rechecking current intent, policy and focus.
 
 ```mermaid
@@ -179,11 +181,11 @@ Use platform-protected storage for approved bonds and credentials. Default to se
 |---|---|---|---|
 | CON-T01 | Pair, cancel, reconnect, introduce another phone, forget and switch profile | No takeover or leaked personal data. Old sessions ignored and automatic reconnect stopped after forget. | SW T3, HMI-T18 |
 | CON-T02 | Exercise incoming, outbound, rejected and ended calls with contact access denied | Correlated state, one command path and verified two-way audio. No retry on an uncertain dial. | SW T3 |
-| CON-T03 | Change tracks, interrupt streaming with guidance and a call, pause manually | Correct metadata, single active route and no unwanted resume | SW T3, HMI-T12 |
+| CON-T03 | Change tracks, interrupt streaming with guidance and a call, pause manually | Correct metadata, single active route and no unwanted resume | SW T3, HMI-T12, AUD-T29 |
 | CON-T04 | Revoke PBAP during sync, deny MAP and replay old callbacks | Cleared views, denied reads and continued basic calling | SW T3 |
-| CON-T05 | CarPlay over USB, then evaluate wireless separately | Receiver-specific approval record and complete §5 lifecycle including viewport and native return | SW T4, HMI-T13–14 |
-| CON-T06 | Android Auto over USB, then evaluate wireless separately | Independent approval record and complete §5 lifecycle including viewport and native return | SW T4, HMI-T13–14 |
-| CON-T07 | Ring during projected capture, answer or reject, lose USB mid-call | §6 trace with one call, exclusive capture and no silent assistant reopening | SW T5, HMI-T11 |
+| CON-T05 | CarPlay over USB, then evaluate wireless separately | Receiver-specific approval record and complete §5 lifecycle including viewport and native return | SW T4, HMI-T13–14, AUD-T28, T30 |
+| CON-T06 | Android Auto over USB, then evaluate wireless separately | Independent approval record and complete §5 lifecycle including viewport and native return | SW T4, HMI-T13–14, AUD-T28, T30 |
+| CON-T07 | Ring during projected capture, answer or reject, lose USB mid-call | §6 trace with one call, exclusive capture and no silent assistant reopening | SW T5, HMI-T11, AUD-T16–19 |
 | CON-T08 | Reuse an expired surface revision, inject an unsupported rotary event and crash the receiver | No misrouted input, leaked grant or stale video. Native controls recover. | HMI-T04, T08, T14 |
 | CON-T09 | Drop Wi-Fi, Ethernet and Nina independently during local use | Accurate link and feature availability. Native media and controls continue. | SW T2, HMI-T02, T23 |
 | CON-T10 | Suspend, restart or request an update during active sessions | Correct hold, release, reauthorization and fresh snapshots without replay | SW T1, T6, HMI-T22 |
