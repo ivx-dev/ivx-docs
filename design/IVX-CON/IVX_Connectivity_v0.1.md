@@ -4,7 +4,7 @@
 |---|---|
 | Identifier | IVX-CON-001 |
 | Version | 0.1 · 19 December 2026 |
-| Status | Draft for design review · phone, board and receiver validation pending |
+| Status | Reviewed preliminary design · phone, board and receiver validation pending |
 | Parent | [IVX-SYS-001 v0.6](../../system/IVX-SYS-001/) |
 | Related | [Software Stack v0.3](../IVX-SW/IVX_Software_Stack_v0.3.md) · [HMI v0.2](../IVX-HMI/IVX_HMI_Architecture_v0.2.md) · [Platform & Deployment v0.1](../IVX-PLT/IVX_Platform_and_Deployment_v0.1.md) · [Audio v0.1](../IVX-AUD/IVX_Audio_Architecture_v0.1.md) |
 | Implementation | `ivx-connectivity` |
@@ -135,7 +135,7 @@ A projected assistant has capture while music is paused. An incoming call is obs
 1. L5 reconciles the ringing call and immediately asks IVX-AUD to revoke assistant capture. L8 may offer a call surface. An active dial gesture keeps its valid target until completion or cancellation.
 2. On answer, Phone issues one request over the selected route. Grant call capture exclusively after revocation is confirmed. If capture cannot be secured, expose the actual call state and unavailable local route.
 3. If USB disconnects, discard the projection generation and restore native input. Revoke all projection leases. Check whether a verified HFP call remains. Preserve it when supported using new route and capture grants. Never issue another answer or hang-up as a side effect of disconnect.
-4. On hang-up or rejection release call claims. Both assistants need fresh capture authorization. The projected assistant also needs fresh user activation. A manual pause persists. Resume other playback or speech only after rechecking current intent, policy and focus.
+4. On hang-up or rejection release call claims. Both assistants need fresh capture authorization; conversational capture requires fresh user activation after call termination. Passive wake detection may resume only under the current privacy and capture policy. A manual pause persists. Resume other playback or speech only after rechecking current intent, policy and focus.
 
 ```mermaid
 sequenceDiagram
