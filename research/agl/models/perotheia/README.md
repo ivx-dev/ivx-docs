@@ -2,7 +2,7 @@
 
 [Layer map](../README.md) · [Vehicle abstraction](../vehicle.md) · [AGL foundation](../agl.md) · [Types and ports](package.art) · [Composition](component.art)
 
-**Design principle.** Perotheia realizes the Adaptive AUTOSAR responsibilities in the IVX architecture using Theia and its own Artheia language. Use the standard to identify responsibilities and external interoperability requirements. Define the actual system in typed messages, actors, ports, compositions and deployment constraints. There is no requirement to reproduce standard APIs internally, introduce SOAP, or turn each responsibility into a microservice. Formal conformance is outside this review.
+**Design principle.** Perotheia is AUTOSAR-inspired and addresses selected Adaptive AUTOSAR responsibilities in the IVX architecture using Theia and its own Artheia language. Use the standard to identify responsibilities and external interoperability requirements. Define the actual system in typed messages, actors, ports, compositions and deployment constraints. There is no requirement to reproduce standard APIs internally, introduce SOAP, or turn each responsibility into a microservice. Formal conformance is outside this review.
 
 ## Concrete model
 
@@ -24,14 +24,14 @@ flowchart LR
 | Constraint | How the model expresses it | Remaining runtime duty |
 | --- | --- | --- |
 | Vehicle observation only | VehicleObserver has two sender ports and no command receiver. | Authenticate publishers and subscribers. Check provenance, expiry and permissions. Restrict real broker grants independently. |
-| Separate physical roles | AudioStep and ComfortStep use distinct types and interfaces. Swapped wiring fails generation. | Verify physical identity, bind current mode, establish presence and reject duplicate or expired steps. |
+| Illustrative typed semantic routes | AudioStep and ComfortStep use distinct types and interfaces. Swapped wiring fails generation. | Verify physical identity, bind current mode, establish presence and reject duplicate or expired steps. |
 | Local volume authority | Only AudioAuthority emits MediaVolumeState. An absolute state cannot be connected to the signed-delta port. | Confirm backend gain, enforce 0–100 percent, order feedback by revision and handle missing audio. |
 | No live actuation | ReadOnlyComfort has only the typed ComfortUnavailable output. It cannot emit a successful command in this model. | Restrict broker credentials to observed values. Simulation must stay explicitly separate. |
 | Scoped reading | VehiclePlugin adds vehicle identity to a typed sample. It has no command output. | Verify that discovery binds this source to this vehicle and isolates it from home data. |
 | Delegation | Only MetisDirector can send AdmittedQuieter. Only CommandJournal can send RecordedLowerMusic. AudioReceipt and MusicObservation use different ports. | Consume a valid admission once, append before dispatch, recheck policy and correlate the actual effect. |
 | Bounded native query | ReadAvailability returns speed quality and separate presence flags. It cannot carry an arbitrary command. | Enforce client authorization and timeout. A missing reply means unavailable. |
 
-The initial mode is left comfort and right audio. A new mode needs explicit ports and review. Session and sequence are scoped to a producer and role. Reserve zero for uninitialized session and sequence. A fresh session invalidates prior events and feedback. Treat unknown origin or default quality as unavailable. Timestamps and deadlines use one host monotonic clock. A later cross-host binding must normalize clocks explicitly.
+The fixed left-comfort/right-audio routes are a deliberately bounded historical fixture, not the IVX peripheral contract. Production follows IVX-HMI v0.2 and IVX-PLT: stable physical left/right identity, generic gesture events and L8 binding revisions; typed semantic requests are emitted only after binding resolution. Do not implement the fixture's role-specific ingress as a HAL API. A replacement executable model and tests for mid-gesture remapping, stale bindings, reconnect and Nina loss are required before implementation. Session and sequence are scoped to a producer and role. Reserve zero for uninitialized session and sequence. A fresh session invalidates prior events and feedback. Treat unknown origin or default quality as unavailable. Timestamps and deadlines use one host monotonic clock. A later cross-host binding must normalize clocks explicitly.
 
 ## Execution and management
 
