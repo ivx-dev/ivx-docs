@@ -1,0 +1,33 @@
+# Board constraints on the platform model
+
+[Investigation](README.md) · [Reproducible image inspection](evidence/README.md)
+
+## Raspberry Pi 4 — published reference
+
+AGL's [Pi 4 setup template](https://git.automotivelinux.org/AGL/meta-agl/tree/templates/machine/raspberrypi4?id=ccb02d52238be73282b85e10099b3f4dd5b68467) maps the setup argument `raspberrypi4` to BitBake machine `raspberrypi4-64`. The [build configuration](https://download.automotivelinux.org/AGL/release/vimba/22.0.1/raspberrypi4/local.conf) confirms that mapping. The [Qt image recipe](https://git.automotivelinux.org/AGL/meta-agl-demo/tree/recipes-platform/images/agl-ivi-demo-qt.bb?id=d7e72dd3a7905254d1a2b0a0977686b99d919d13) extends the IVI base. A minimal local build with the same recipe can differ from the published CI image. Preserve its feature list and compare manifests.
+
+| Area | Observed offline in the Pi 4 WIC | Test on the board |
+| --- | --- | --- |
+| Boot | FAT boot partition, Pi 4 B DTB, U-Boot path, ext4 root, serial console at 115200, kernel 6.18.33-v8. | Record board revision, media ID, UART boot to userspace, kernel, release and failed units. Repeat after a cold start. |
+| GPU and display | Boot config selects the VC4 KMS overlay. VC4 appears in modules.builtin and V3D in modules.dep. Mesa 26.0.5 and libweston 15 are packaged. | Capture EDID and advertised modes, actual mode, rendering device and renderer. Identify software fallback. Require an unclipped 1280 × 400 native surface. |
+| Orientation | The shipped weston.ini points to weston.ini.default-no-activate. Both HDMI sections set rotate-90, consistent with the [Pi include](https://git.automotivelinux.org/AGL/meta-agl/tree/meta-agl-bsp/conf/include/agl_raspberrypi.inc?id=ccb02d52238be73282b85e10099b3f4dd5b68467). | Verify actual orientation before changing anything. Test four corners and center on the Waveshare panel. Correct any mismatch once in display/input configuration. Avoid a compensating QML rotation. |
+| Input and audio | HID multitouch and USB audio appear in modules.builtin. ALSA, PipeWire and WirePlumber are installed. | Record USB IDs, event mapping and reconnect. Enumerate channels and selected playback route. Seven apertures do not establish seven exposed channels. |
+| SDR and bus load | RTL2832 SDR and DVB USB RTL28xxU appear in modules.dep. The image includes rtl-sdr and the radio daemon. | Check which driver claims the receiver, FM tune and audio route, then simultaneous USB touch, capture and SDR. Log dropouts without assuming DAB+ or RDS. |
+
+## Radxa Dragon Q6A — source candidate only
+
+The inspected [AGL machine list](https://git.automotivelinux.org/AGL/meta-agl/tree/templates/machine?id=ccb02d52238be73282b85e10099b3f4dd5b68467) and [released image list](https://download.automotivelinux.org/AGL/release/vimba/22.0.1/) do not include Q6A. The inspected [Qualcomm Wrynose machine directory](https://github.com/qualcomm-linux/meta-qcom/tree/6495e805af873e408145db1538a67dcd950b1c55/conf/machine) includes other 6490 boards. Their boot and wiring assumptions cannot establish Radxa compatibility.
+
+| Check | Source finding | Next experiment after review |
+| --- | --- | --- |
+| Machine and boot | Radxa's [machine](https://github.com/radxa/meta-radxa-dragon/blob/bf84c2cc62a814eda9f03c1c2ccceb7c81fab127/conf/machine/radxa-dragon-q6a.conf) is `radxa-dragon-q6a`. Its [guide](https://github.com/radxa/meta-radxa-dragon/blob/bf84c2cc62a814eda9f03c1c2ccceb7c81fab127/README-Radxa-Dragon-Q6A.md) assumes working SPI NOR UEFI and an EFI system partition on removable media. | Record board, memory, firmware and boot media. Confirm an existing known-good boot on the 8 GB prototype. If the firmware prerequisite fails, stop and review separately. |
+| Layer collision | [Radxa](https://github.com/radxa/meta-radxa-dragon/blob/bf84c2cc62a814eda9f03c1c2ccceb7c81fab127/conf/layer.conf) and [Qualcomm](https://github.com/qualcomm-linux/meta-qcom/blob/6495e805af873e408145db1538a67dcd950b1c55/conf/layer.conf) both register the collection `qcom`. Radxa's layer requires `lts-linux-firmware-mixin`. The [AGL build manifest](https://download.automotivelinux.org/AGL/release/vimba/22.0.1/raspberrypi4/raspberrypi4_repo_default.xml) contains the Rust mixin only. | Test Radxa as the sole qcom provider. Resolve and pin a separate [Wrynose firmware mixin](https://github.com/radxa/meta-radxa-dragon/blob/bf84c2cc62a814eda9f03c1c2ccceb7c81fab127/ci/base.yml). Keep the existing Rust checkout intact. |
+| Distribution | Radxa's [Kas reference](https://github.com/radxa/meta-radxa-dragon/blob/bf84c2cc62a814eda9f03c1c2ccceb7c81fab127/ci/qcom-distro.yml) selects qcom-distro, other layers and proprietary multimedia targets. | Keep DISTRO=agl in an isolated metadata test. Check missing providers, unpinned repositories, EFI image tasks, audio dependencies and unintended update agents. Do not import the entire vendor configuration. |
+| Kernel and graphics | The [linux-qcom recipe](https://github.com/radxa/meta-radxa-dragon/blob/bf84c2cc62a814eda9f03c1c2ccceb7c81fab127/recipes-kernel/linux/linux-qcom_6.18.bb) defaults to 6.18.37 with a Q6A DTS patch. Machine DTB is `qcom/qcs6490-radxa-dragon-q6a.dtb`. | Verify actual provider, DTB, EFI partition, boot arguments, DRM connector, EGL/GBM and accelerated Qt Wayland. No Pi kernel or connector settings carry across. |
+| Firmware | The [package group](https://github.com/radxa/meta-radxa-dragon/blob/bf84c2cc62a814eda9f03c1c2ccceb7c81fab127/recipes-bsp/packagegroups/packagegroup-radxa-dragon-q6a.bb) references Adreno, AIC8800 USB, audio, compute and Hexagon components. It also recommends camera firmware. | Separate boot essentials from optional firmware. Trace fetch and redistribution conditions before sharing images. Verify actual wireless, USB, audio and thermal behavior. Exclude camera functionality and defer accelerator selection. |
+
+**Future metadata evidence.** After a separate implementation decision, collect `bitbake-layers show-layers`, `bitbake -p`, `bitbake-layers show-appends`, `bitbake -e virtual/kernel` and `bitbake -n agl-ivi-demo-qt`. Report unresolved providers, selected machine, distro, kernel, DTB, graphics and firmware. A clean parse precedes building a minimal boot image and then testing the Qt image. These commands have not been run.
+
+## Portability criteria
+
+The same service contracts must express discovery, units, errors, permission denial, missing capabilities and reconnect on both boards. Compare those outcomes independently of display modes, GPU, USB, radio, audio channels, power states, thermal limits and acceleration. A missing optional capability may satisfy the API contract while remaining unavailable on the device. Hardware evidence remains pending.

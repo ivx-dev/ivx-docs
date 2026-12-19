@@ -1,0 +1,18 @@
+# IVX study only. These rows join three existing model formats.
+observation:
+  path: Vehicle.Cabin.HVAC.AmbientAirTemperature
+  field: FIELD_VALUE
+  unit: Celsius
+  ingress: vehicle.cabin
+  projection: vehicle_port.reading
+  value: celsius
+  sensor: cabin_air_c
+  scope: vehicle_ref
+delegation:
+  domain: devices/music
+  verb: QUIETER
+  admission: director.release
+  recorded: journal.recorded
+  operation: music_port.lower
+  receipt: audio.receipt
+  observation: audio.music
