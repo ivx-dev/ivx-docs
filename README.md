@@ -20,10 +20,10 @@ System concept, subsystem designs, ADRs and specifications for Intelligent Vehic
 
 | Document | Revision | Status |
 |---|---|---|
-| IVX_System_Concept_v0.6.docx | 0.6 | Accepted concept baseline; binary import pending |
-| IVX_Device_Design_v0.3.docx | 0.3 | Existing design; binary import pending |
-| IVX_Software_Stack_v0.2.docx | 0.2 | Existing design; binary import pending |
-| IVX_Software_Stack_v0.1.docx | 0.1 | Archived revision; binary import pending |
+| [IVX_System_Concept_v0.6.docx](system/IVX-SYS-001/IVX_System_Concept_v0.6.docx) | 0.6 | Accepted concept baseline |
+| [IVX_Device_Design_v0.3.docx](design/IVX-DEV/IVX_Device_Design_v0.3.docx) | 0.3 | Existing design |
+| [IVX_Software_Stack_v0.2.docx](design/IVX-SW/IVX_Software_Stack_v0.2.docx) | 0.2 | Existing design |
+| [IVX_Software_Stack_v0.1.docx](design/IVX-SW/archive/IVX_Software_Stack_v0.1.docx) | 0.1 | Archived revision |
 
 Software Stack v0.2 predates the latest concept decisions. The system concept governs scope; subsystem designs will be reconciled during detailed engineering.
 
