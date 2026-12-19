@@ -1,0 +1,386 @@
+# IVX — Audio Architecture
+
+| Document control | Value |
+|---|---|
+| Identifier | IVX-AUD-001 |
+| Version | 0.1 |
+| Status | Initial architecture proposal for review |
+| Parent | IVX-SYS-001 v0.6 |
+| Related | IVX-HMI-001 v0.2, IVX-SW, IVX-PLT, IVX-CON, IVX-AI, IVX-VEH |
+| Scope | Infotainment playback, capture, focus, routing, acoustic processing and voice interaction |
+
+## 1. Purpose and design principles
+
+IVX is a persistent voice-first agentic experience, not a voice assistant with an attached music player. Nina is one client of a shared automotive audio platform. The platform must coordinate native media, SDR radio, web media, navigation, telephony, notifications, smartphone projection, Nina TTS, wake detection and ASR. Audio policy remains deterministic and operational without Nina. This document develops the supplied preliminary research into an implementation-oriented architecture; it does not claim that upstream components have been integrated or tested.
+
+| ID | Principle |
+|---|---|
+| AUD-P01 | Independent audio authority; clients never directly change another client's volume or capture permissions. |
+| AUD-P02 | Separate playback focus, capture permission, routing, mixing and conversational floor. |
+| AUD-P03 | Voice-first but not voice-dependent; native audio works when Nina fails. |
+| AUD-P04 | Preserve user intent, including manual pause, mute, volume and source changes. |
+| AUD-P05 | Focus is a revocable, bounded lease, not an indefinite lock. |
+| AUD-P06 | Authoritative policy is deterministic, authenticated and observable. |
+| AUD-P07 | Restore current valid policy, not stale snapshots. |
+| AUD-P08 | Maintain acoustic reference and bounded latency for full-duplex interaction. |
+| AUD-P09 | Capture is purpose-limited, consent-aware and revocable. |
+| AUD-P10 | Reuse AGL/PipeWire/WirePlumber and existing HAL; avoid parallel policy authorities. |
+| AUD-P11 | Hardware-independent contracts with target-specific capabilities. |
+| AUD-P12 | Safety-critical alerts and mandatory warning audio remain outside IVX ownership. |
+
+## 2. Scope and boundaries
+
+Initial system: one cabin playback zone, Sipeed 6+1 USB microphone array, Dragon Q6A primary target, Raspberry Pi 4 development/validation target. Exact output codec/amplifier, array channel layout, hardware DSP, sample rates and AEC support require bench verification. Do not assume ReSpeaker hardware or onboard AEC. Future multi-zone audio, passenger audio and additional microphones are extension points, not initial requirements.
+
+Independent vehicle safety systems retain responsibility for mandatory warnings, emergency audio and safety-critical parking alerts. IVX may receive approved supplementary advisory events, but cannot guarantee delivery of legally required alerts. A numerical priority of 100 does not establish a safety mechanism. Vehicle gateway starts read-only; audio policy cannot authorize vehicle writes.
+
+## 3. Logical architecture
+
+```mermaid
+flowchart TD
+  N[Nina voice adapter] --> F[IVX Audio Control Service]
+  M[Media / radio / web] --> F
+  G[Navigation / notifications] --> F
+  C[Telephony / projection] --> F
+  E[Experience Orchestration L8] --> F
+  F --> O[Output focus arbiter]
+  F --> I[Capture arbiter]
+  F --> P[Policy and reconciliation]
+  O --> P
+  I --> P
+  P --> W[WirePlumber / selected AGL integration]
+  W --> PW[PipeWire graph]
+  PW --> S[Output devices]
+  MIC[USB microphone array] --> PW
+  PW --> A[Acoustic processing / AEC]
+  A --> N
+  A --> C
+  PW -. playback reference .-> A
+```
+
+The diagram is logical, not a mandatory process or signal-flow topology. Audio samples flow through the media graph, not the policy daemon. Capture paths to Nina and telephony are conditional on grants.
+
+| Component | Responsibility |
+|---|---|
+| Audio Focus Manager | Playback arbitration, grants, revocation, interruption notifications |
+| Capture Manager | Purpose-specific microphone access and exclusivity |
+| Audio Policy Manager | Interaction matrix, attenuation, pause/resume eligibility, routing intent and reconciliation |
+| Audio Context Manager | Deterministic context projection from trusted service events and L8 requests |
+| PipeWire | Audio graph, processing, mixing and stream transport |
+| WirePlumber / AGL adapter | Device discovery, graph/session policy, enforcement of selected routing and stream controls |
+| Existing HAL | Hardware capabilities and target-specific device integration |
+| Nina | Voice intent, ASR/TTS coordination, FSTTM conversational floor |
+| Experience Orchestration | Activity and attention policy; no direct audio graph ownership |
+| HMI | Controls and confirmed state display; no independent audio arbitration |
+
+Proposed implementation home: ivx-audio. Logical managers may share one daemon initially. Prefer an IVX-wide name such as ivx-audio-manager rather than nina-audio-manager. Assign one authoritative policy writer per controlled graph property and one process supervisor. Inspect the selected AGL audio service and WirePlumber rules before implementing; reuse or adapt existing mechanisms where suitable rather than running competing managers.
+
+## 4. Independent resource domains
+
+Playback focus grants permission to produce sound under a defined policy. Capture grants permission to access a microphone stream for a specific purpose. Routing chooses endpoints. Mixing combines streams. FSTTM manages the conversational floor; visual attention and rotary focus belong to Experience/HMI. None implies another.
+
+A wake detector may remain active during media playback when privacy policy permits. ASR capture does not automatically pause playback; it may request a separate attenuation lease. TTS playback does not automatically authorize microphone access. A telephone call may own both playback and capture through separately tracked grants. Barge-in requires valid capture permission and conversational policy, not merely an output focus token.
+
+## 5. Android Automotive reference and IVX focus primitives
+
+AAOS is a functional reference, not a runtime dependency. Android audio focus concepts are adopted independently; the IVX implementation need not reproduce Android APIs or its exact enforcement behavior.
+
+| Primitive | Direction | IVX semantics |
+|---|---|---|
+| GAIN | Request / regain notification | Long-lived playback request or notification of restored eligibility |
+| GAIN_TRANSIENT | Request | Temporary playback that may suspend incompatible sources |
+| GAIN_TRANSIENT_MAY_DUCK | Request | Temporary playback permitting compatible sources to continue attenuated |
+| LOSS | Notification | Grant revoked; no automatic resumption |
+| LOSS_TRANSIENT | Notification | Temporarily suspended; may regain eligibility |
+| LOSS_TRANSIENT_CAN_DUCK | Notification | Continue under policy attenuation or pause if client requires |
+
+Grant outcomes are GRANTED, DELAYED (bounded queue), DENIED. Additional internal states include pending enforcement, active, suspended, expired and revoked. A grant is not evidence that a stream has started or that an acoustic effect occurred. The backend must confirm enforcement before incompatible audio is admitted.
+
+## 6. Playback roles and interaction policy
+
+Role and priority are assigned by trusted registration and policy, not caller-provided numbers. Proposed priorities are illustrative: active call 95, navigation 85, Nina/projected assistant speech 80, incoming ring 70, notification 40, media/radio/web 20, ambient 10. Supplementary advisory audio is a separately approved role. Capture uses its own policy, not this ordering. Pairwise interaction rules override numeric ordering; navigation can interrupt Nina even if an alternative priority configuration ranks Nina higher.
+
+| Incoming activity | Existing media | Existing Nina TTS | Existing navigation | Existing call |
+|---|---|---|---|---|
+| Nina TTS | Duck or pause speech-heavy media | Replace/queue within same session | Delay boundedly | Deny/defer |
+| Navigation prompt | Duck | Interrupt at safe boundary or cancel | Serialize, discard stale | Suppress/defer unless approved concurrent policy |
+| Incoming ring | Duck/pause | Suspend | Short bounded defer | Telephony owns call waiting |
+| Answered call | Pause | Suspend/cancel | Suppress/defer | Telephony session policy |
+| Notification | Brief duck or mix | Defer | Defer | Suppress |
+| New media source | Replace old foreground source | Wait/duck under current policy | Duck under current policy | Do not autoplay |
+
+Default policy: one foreground entertainment source across native radio, media, web and projected media. Short prompts have bounded validity; stale navigation announcements are discarded rather than replayed after a maneuver. No uncontrolled mixing of two speech assistants. Ringing and answered-call states are distinct. Incoming calls preempt projected assistant capture; answered calls acquire exclusive conversational microphone access. On decline or hang-up, projected assistant capture requires fresh user activation. Nina TTS may be reconsidered only if still relevant and authorized by current floor, focus and user intent.
+
+Example policy configuration (illustrative, not final schema):
+
+```yaml
+version: 1
+rules:
+  - incoming: nina_tts
+    existing: media
+    action: duck
+    gain: 0.15
+  - incoming: navigation
+    existing: media
+    action: duck
+    gain: 0.25
+  - incoming: navigation
+    existing: nina_tts
+    action: suspend
+  - incoming: telephone_active
+    existing: media
+    action: pause
+  - incoming: telephone_active
+    existing: nina_tts
+    action: suspend
+```
+
+Validate configuration for conflicts, missing role pairs, bounded queues and unauthorized overrides. Version policies; apply updates atomically and reconcile active leases. Semantic context may select among approved policies, never invent a new priority or bypass privacy.
+
+## 7. Ducking, volume and restoration
+
+Use independent user volume, role trim, mute and policy attenuation. For linear amplitude, effective gain = user gain × role trim × policy gain; attenuation dB = 20 log10(gain). A gain of 0.5 is approximately -6 dB, 0.25 is -12 dB, 0.2 is -14 dB, 0.1 is -20 dB. UI percentages need not map linearly to amplitude. Do not confuse 15% relative gain with setting the volume slider to 15%.
+
+Proposed overlap rule: strongest active attenuation wins (minimum gain), avoiding uncontrolled multiplicative stacking. Pause dominates duck. Remove only the ending lease's contribution, then recompute from all remaining constraints. Use bounded attack/release ramps to avoid clicks; tune gain and timing on real cabin hardware. Preserve headroom and avoid clipping when mixing.
+
+Example: user media gain 0.65; Nina requests 0.15 attenuation, effective gain 0.0975. Navigation adds 0.25; effective remains 0.0975. Nina ends, navigation remains, effective becomes 0.1625. User changes base gain to 0.40, effective becomes 0.10. Navigation ends, effective becomes 0.40, not the original 0.65.
+
+Track user playback intent separately from policy suspension. Resume only if the same source/session is still selected, user intent remains playing, content is valid and focus is granted. Manual pause, stop, mute, source replacement and disconnect must never be undone by lease release. For clients that cannot pause or acknowledge interruption, enforce graph mute/unlink or reject incompatible playback; do not pretend a paused transport exists.
+
+Master volume normally binds to the left dial; call volume and other contexts follow IVX-HMI-001 dynamic binding. Keep media, call and speech level preferences distinct where supported. Show confirmed base volume, not transient duck gain, on the dial. User mute and policy attenuation are independent; microphone mute is a separate control.
+
+## 8. Lease lifecycle and API
+
+```mermaid
+stateDiagram-v2
+  [*] --> Requested
+  Requested --> Pending: admitted
+  Requested --> Denied
+  Pending --> Active: enforcement confirmed
+  Pending --> Revoked: timeout / failure
+  Active --> Suspended: transient conflict
+  Suspended --> Pending: eligible again
+  Active --> Released
+  Active --> Revoked: expiry / disconnect
+  Suspended --> Revoked
+  Denied --> [*]
+  Released --> [*]
+  Revoked --> [*]
+```
+
+Lease fields: authenticated client identity, registered role, stream/session ID, resource domain, requested mode, zone, opaque token, service epoch, policy revision, monotonic expiry, interruption behavior and correlation ID. Priority is server-assigned. Long-lived media/calls renew while owner and stream are healthy; transient prompts have bounded duration and watchdog. Owner death, stream disappearance, expiry, logout and route invalidation trigger reconciliation. Release is idempotent. Reject stale epoch/token and cross-client release. Never persist live grants across daemon restart.
+
+Candidate local IPC: D-Bus or existing Perotheia communication contract after platform review. Illustrative operations: RegisterStream, RequestFocus, RenewFocus, ReleaseFocus, RequestCapture, ReleaseCapture, SetUserVolume, SetUserMute, ReportPlaybackIntent, GetSnapshot. Events: FocusGranted, FocusDenied, FocusLost, FocusRestored, CaptureRevoked, PolicyChanged, AudioDeviceChanged, StreamStateChanged. Events carry revision and correlation IDs; reconnecting clients obtain a full snapshot before applying deltas.
+
+```json
+{
+  "method": "RequestFocus",
+  "requestId": "tts-42",
+  "streamId": "registered-nina-tts",
+  "mode": "GAIN_TRANSIENT_MAY_DUCK",
+  "requestedDurationMs": 15000
+}
+```
+
+```json
+{
+  "status": "GRANTED",
+  "token": "opaque-example",
+  "epoch": 7,
+  "policyRevision": 18,
+  "effectiveRole": "nina_tts"
+}
+```
+
+Caller identity is derived from authenticated IPC, not JSON. Stream registration must bind to actual graph ownership. Grant notification follows successful policy enforcement. Client requests are serialized or otherwise made linearizable; delayed callbacks must not resurrect stale leases. The daemon must not process PCM or block the real-time audio thread.
+
+## 9. Capture policy and privacy
+
+| Capture purpose | Default policy |
+|---|---|
+| Wake detection | Local, low-privilege, only when enabled and privacy permits |
+| Nina ASR | User-initiated conversational session; bounded |
+| Barge-in detection | During Nina speech only under valid consent and AEC capability |
+| HFP/projected call | Exclusive conversational capture while active |
+| Projected assistant | Explicit activation; exclusive with Nina conversational capture |
+| Recording / web microphone | Denied by default; separate explicit permission |
+
+Wake detection is not unrestricted recording. Default during active calls: suspend Nina wake/ASR and other conversational capture to avoid call-content leakage; any future exception requires explicit privacy review. Hardware/software mute revokes capture and blocks regrant until user clears it. Display actual capture state, not inferred listening. No raw microphone or call audio in diagnostic logs. Define retention and network transmission in IVX-AI privacy policy. Web persona and content WebViews have no microphone permission by default; use the authorized Nina audio adapter instead.
+
+Enforce access at graph/session and OS permission boundaries, not only cooperative callbacks. If the selected AGL stack cannot isolate unauthorized clients, record a security blocker. Avoid direct ALSA bypass by untrusted applications. On policy failure revoke capture conservatively.
+
+## 10. Nina conversational integration
+
+Nina is a black-box agentic subsystem; semantic core, Metis rules and Pi agentic loop are internal. The audio service receives typed voice lifecycle requests and emits confirmed grants/revocations. It does not interpret language or decide conversational meaning. FSTTM remains separate from audio focus.
+
+| Phase | Capture | Output / media |
+|---|---|---|
+| Idle | Permitted wake detector | Normal media |
+| Wake detected | Request ASR grant | Optional listening attenuation |
+| Listening | ASR active | Duck as needed for intelligibility |
+| Thinking | Release ASR unless explicit follow-up session | Restore media when no other constraint |
+| Speaking | TTS output grant; permitted barge-in detector | Duck media |
+| Follow-up | New or renewed bounded ASR grant | Listening policy |
+| Finished | Release conversational grants | Reconcile media |
+
+Avoid rapid volume pumping between short listening/thinking/speaking phases; a bounded hold/hysteresis is a tuning candidate, not permanent ducking.
+
+Barge-in example: Nina speaks while music is ducked. User says stop. AEC-supported detector identifies user speech, Nina cancels TTS and releases its output lease. If the user continues speaking, ASR obtains a capture grant and optional listening attenuation; otherwise media returns to current base gain. Cancellation must stop buffered TTS as well as future generation. Do not restore music unconditionally while ASR still requires ducking. Reject self-triggering from TTS or projected assistant audio.
+
+Navigation interruption: Nina speech is suspended or canceled, navigation prompt plays, then Nina may request continuation if its content is still relevant and conversational floor allows it. Never replay a stale response solely because focus returns.
+
+## 11. Acoustic signal path and hardware
+
+```text
+Media / radio / TTS / navigation / call downlink
+        -> per-stream gain and policy attenuation
+        -> mixer / output processing -> speaker
+                    |
+                    +-> synchronized playback reference
+USB array -> channel selection / beamforming (if supported)
+          -> AEC -> noise suppression / gain control as validated
+          -> authorized wake / ASR / call capture endpoints
+```
+
+AEC reference must represent actual rendered audio including ducking and all relevant streams, with timing aligned to microphone capture. Exact reference tap depends on hardware DSP and graph topology. Avoid double AEC/AGC when array firmware or Bluetooth/phone path already processes audio. Measure USB clock drift, resampling, latency, echo tail, clipping, channel mapping and acoustic coupling. Validate array performance with music, road noise, ventilation and speaker playback. PipeWire echo-cancel modules and available DSP backends are candidates; verify build support and quality. Do not claim full-duplex barge-in until measured.
+
+## 12. Routing, telephony and projection
+
+WirePlumber/AGL integration selects authorized output and capture devices, manages hotplug and profiles. Maintain logical roles (CABIN_OUTPUT, CABIN_MIC, CALL_OUTPUT, CALL_MIC) mapped through HAL capability discovery. Initial single-zone design can later extend to per-zone focus without changing client semantics.
+
+Bluetooth A2DP sink handles phone media; AVRCP provides control/metadata; HFP hands-free handles call audio and SCO/eSCO transport. PBAP/MAP are connectivity services, not audio focus. Exact BlueZ/telephony backend and profile switching must be verified. Do not confuse A2DP media with HFP call audio. On call setup, coordinate profile/route transition and capture grant; if route fails, report failure and avoid leaking call audio to unintended devices. On hang-up restore eligible media route, not stale playback.
+
+CarPlay and Android Auto are mandatory projection experiences. Receiver adapters register distinct media, navigation, call and assistant roles when receiver contracts permit. If receiver exposes a composite stream, document limits and use receiver-supported focus/ducking controls; do not invent independent stream access. Prevent double attenuation between phone and host. Projection disconnect revokes all session grants. Wired-first/wireless-later remains proposed sequencing; receiver licensing and protocol access unresolved.
+
+Web media is registered as a controlled playback client, with autoplay restricted and capture denied by default. Native and projected sources follow the same policy. No direct privileged bridge from external WebView.
+
+## 13. Failure recovery and observability
+
+| Failure | Required behavior |
+|---|---|
+| TTS crashes / network fails | Revoke lease, remove its attenuation, reconcile |
+| Nina unavailable | Native media, radio, navigation and telephony remain usable |
+| Audio manager restarts | New epoch; revoke stale capture, reconstruct trusted stream inventory and current intent |
+| PipeWire/WirePlumber restarts | Invalidate backend state, re-register streams and reapply policy before admission |
+| USB microphone removed | Revoke capture, notify Nina/call service; no silent switch to unapproved mic |
+| Output device removed | Suspend affected streams; select approved fallback or report unavailable |
+| Call setup fails | Release pending grants, restore eligible media |
+| Policy update fails | Retain last validated policy or conservative fallback |
+| Package OTA | Quiesce, revoke grants, restart under assigned lifecycle owner, reconcile |
+
+Conservative fallback must not grant unauthorized capture or permit competing speech. Define a native playback recovery path rather than indefinite mute. Recovery is not a safety guarantee. Record structured events with monotonic time, role, pseudonymous session, policy revision, reason, requested/confirmed state and backend errors. Exclude audio samples, transcripts and unnecessary personal data. Use pw-top, pw-dump and WirePlumber diagnostics on test systems. Measure grant-to-enforcement delay, interruption latency, underruns, recovery, AEC quality and CPU/memory per target.
+
+## 14. Technology and implementation strategy
+
+| Candidate | Disposition |
+|---|---|
+| PipeWire | Adopt underlying graph where selected AGL release supports it |
+| WirePlumber | Reuse session/device policy; inspect AGL customization |
+| AGL audio services | Investigate actual release, APIs, roles and ownership before replacement |
+| Go | Preferred candidate for deterministic policy daemon, subject to IPC/backend integration |
+| C++ | Candidate for native PipeWire adapter or daemon where bindings require |
+| Rust | Alternative; evaluate toolchain and integration |
+| Perotheia/Theia | Existing middleware and package-based lifecycle; no A/B assumption |
+
+Do not choose language solely from preliminary preference. Keep policy core pure and independently testable, backend adapter replaceable, and graph processing outside daemon. A Go core with C/C++ adapter is a candidate, not a settled requirement. Verify license and build integration. Proposed repository structure: policy/, contracts/, adapters/{pipewire,agl,simulation}, clients/, tests/{unit,contract,integration,acoustic}, config/, docs/. Existing HAL and IPC must be inspected before public API freeze.
+
+## 15. Work packages for coding agents
+
+| ID | Deliverable | Acceptance gate |
+|---|---|---|
+| AUD-WP01 | Pinned AGL/PipeWire/WirePlumber inventory | Actual image packages, graph policy, ownership, licenses |
+| AUD-WP02 | Policy model and simulator | Exhaustive role-pair rules, deterministic lease/reconciliation tests |
+| AUD-WP03 | IPC and identity contract | Authenticated registration, epochs, revisions, idempotency |
+| AUD-WP04 | Backend adapter | Confirmed duck/pause/mute/routing, no competing policy writers |
+| AUD-WP05 | Native media/radio integration | User intent preserved; source switching |
+| AUD-WP06 | Capture arbitration | Enforced permission, privacy mute, reconnect |
+| AUD-WP07 | Array and AEC investigation | Measured channel layout, reference alignment, barge-in feasibility |
+| AUD-WP08 | Nina voice adapter | Wake/listen/think/speak, cancellation, degraded operation |
+| AUD-WP09 | Navigation and notifications | Bounded prompts, stale discard, overlap policy |
+| AUD-WP10 | Bluetooth and projection adapters | HFP/SCO, receiver role mapping, call preemption |
+| AUD-WP11 | HMI integration | Confirmed volume/mute/capture indicators, contextual dial bindings |
+| AUD-WP12 | Target and recovery validation | Pi 4/Q6A evidence, crash/hotplug/OTA tests |
+
+Start WP01, WP02 and WP07 feasibility in parallel. Minimum prototype: simulated policy core plus Pi 4 PipeWire test graph with media, TTS and navigation streams; verify overlapping attenuation and owner death before integrating Nina. Then capture and acoustic tests, native clients, phone/projection. No live vehicle dependency. Each coding assignment identifies allowed files, interfaces, test evidence, licensing and non-goals.
+
+## 16. Planned acceptance scenarios
+
+All tests are proposed, not executed. Separate invariant contract tests from target-specific acoustic and performance results.
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| AUD-T01 | Media starts | Normal authorized playback |
+| AUD-T02 | Nina TTS starts/ends | Duck and restore current base gain |
+| AUD-T03 | Navigation overlaps TTS | Defined speech interruption; no uncontrolled overlap |
+| AUD-T04 | Two duck leases end in either order | Remaining attenuation preserved |
+| AUD-T05 | User changes volume while ducked | New base volume restored |
+| AUD-T06 | User pauses during call | No automatic resume |
+| AUD-T07 | User changes source during interruption | Old source not resumed |
+| AUD-T08 | Wake detection during music | Permitted capture remains active |
+| AUD-T09 | Thinking phase | Listening attenuation released when eligible |
+| AUD-T10 | Barge-in | Buffered TTS canceled; valid ASR transition |
+| AUD-T11 | TTS self-echo | No unintended wake/command |
+| AUD-T12 | TTS process dies | Lease cleaned up |
+| AUD-T13 | Lease expires / duplicate release | Idempotent reconciliation |
+| AUD-T14 | Unauthorized client claims call role | Denied |
+| AUD-T15 | Stale token after restart | Rejected |
+| AUD-T16 | Incoming call during projected assistant | Capture revoked |
+| AUD-T17 | Hang-up / decline | No silent assistant capture restoration |
+| AUD-T18 | Answered call | Competing capture denied, media paused |
+| AUD-T19 | Call route fails | No unintended audio leakage |
+| AUD-T20 | Navigation prompt expires during call | Discard stale prompt |
+| AUD-T21 | USB mic unplug | Capture revoked and honest status |
+| AUD-T22 | Privacy mute | All affected capture blocked |
+| AUD-T23 | External WebView requests microphone | Denied by default |
+| AUD-T24 | PipeWire restart | Re-register and reconcile |
+| AUD-T25 | WirePlumber restart | No stale graph policy |
+| AUD-T26 | Audio daemon crash | Conservative capture state and native recovery |
+| AUD-T27 | Nina offline | Native audio remains usable |
+| AUD-T28 | Projection disconnect | Session grants removed |
+| AUD-T29 | HFP/A2DP transition | Correct route and eligible restoration |
+| AUD-T30 | Unsupported composite receiver stream | Documented fallback, no double duck |
+| AUD-T31 | Package update | Quiesce/recover without stale grants |
+| AUD-T32 | Invalid policy configuration | Rejected atomically |
+| AUD-T33 | Rapid focus requests | Deterministic result, bounded queues |
+| AUD-T34 | Simultaneous media and prompts | No clipping beyond validated limits |
+| AUD-T35 | Array under cabin noise | Recorded ASR/AEC/barge-in metrics |
+| AUD-T36 | Independent safety audio | IVX failure does not disable external mandatory warnings |
+
+Numeric latency, acoustic quality and resource thresholds remain to be established from bench measurements. Record exact board, image, package revisions, device configuration and test method. No automotive safety certification is implied.
+
+## 17. Architecture decision register
+
+| ADR | Decision | Status |
+|---|---|---|
+| AUD-ADR-001 | Independent IVX audio authority | Foundational direction |
+| AUD-ADR-002 | Six Android-inspired focus primitives | Previously agreed |
+| AUD-ADR-003 | Separate playback, capture and FSTTM floor | Foundational direction |
+| AUD-ADR-004 | PipeWire/WirePlumber reuse | Proposed integration |
+| AUD-ADR-005 | Revocable focus leases | Proposed |
+| AUD-ADR-006 | Pairwise deterministic interaction matrix | Proposed |
+| AUD-ADR-007 | Independent base gain and attenuation | Proposed |
+| AUD-ADR-008 | Minimum active duck gain; pause dominates | Proposed |
+| AUD-ADR-009 | Manual intent authoritative | Previously agreed |
+| AUD-ADR-010 | No silent projected assistant capture restoration | Previously agreed |
+| AUD-ADR-011 | Actual playback reference for AEC | Proposed |
+| AUD-ADR-012 | Nina black-box audio client | Foundational direction |
+| AUD-ADR-013 | Single-zone initial scope | Proposed |
+| AUD-ADR-014 | Go policy core candidate | Under review |
+| AUD-ADR-015 | Mandatory warning audio external | Consistent with system boundary |
+| AUD-ADR-016 | Trusted role registration and graph enforcement | Proposed |
+| AUD-ADR-017 | Semantic context cannot override deterministic policy | Foundational direction |
+
+## 18. Open items and references
+
+Open: selected AGL release and actual audio stack; existing HAL and Perotheia IPC; audio output hardware; Sipeed array firmware/channel/DSP capabilities; Bluetooth telephony backend; projection receiver access; acoustic tuning; capture isolation; language selection; exact gain/priority/ramp/timeout values; process supervision and recovery; privacy policy and measurable acceptance thresholds.
+
+References supplied in preliminary research and project discussions (not independently revalidated in this revision):
+- [Android AudioFocusRequest](https://developer.android.com/reference/android/media/AudioFocusRequest)
+- [Android Automotive audio focus](https://source.android.com/docs/automotive/audio/audio-focus)
+- [PipeWire audio architecture](https://pipewire.pages.freedesktop.org/pipewire/page_audio.html)
+- [PipeWire pw-top](https://pipewire.pages.freedesktop.org/pipewire/page_man_pw-top_1.html)
+- [WirePlumber documentation](https://pipewire.pages.freedesktop.org/wireplumber/)
+- [AGL UCB](https://www.automotivelinux.org/software/unified-code-base/)
+- [IVX HMI v0.2](../IVX-HMI/IVX_HMI_Architecture_v0.2.md)
+
+Revision 0.1 records the initial audio architecture and proposed contracts for subsequent engineering decomposition. No implementation or validation completion is claimed.
