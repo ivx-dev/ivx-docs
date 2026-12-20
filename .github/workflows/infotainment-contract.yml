@@ -1,0 +1,26 @@
+name: Infotainment contract
+on:
+  pull_request:
+    paths:
+      - 'design/IVX-INF/**'
+      - 'research/infotainment/**'
+      - '.github/workflows/infotainment-contract.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'design/IVX-INF/**'
+      - 'research/infotainment/**'
+      - '.github/workflows/infotainment-contract.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  fm-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: python3 research/infotainment/check_radio.py -v

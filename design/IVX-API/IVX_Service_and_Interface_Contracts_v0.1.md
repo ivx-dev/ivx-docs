@@ -165,7 +165,7 @@ stateDiagram-v2
 
 The cut requires an ordered host boundary that accounts for buffered events. If the device cannot prove it, demonstrate an equivalent flush, quiescence and feedback procedure before enabling a new target. If neither mechanism is available, keep affected input disabled. On reconnect start with fresh identity, value and binding. On Nina loss revoke her temporary offers, cards and active leases. Re-evaluate the eligible native binding and repeat application. Native touch controls remain available during remapping.
 
-For radio, the service resolves `radio.tuneStep` against the advertised plan and current revision. Preserve signed detents until the owner computes a checked target in integer Hz. A UI preview cannot commit it. An explicit preset recall or direct tune is a separate typed operation. The [native infotainment proposal](https://github.com/ivx-dev/ivx-docs/pull/5) defines provider evidence, including the distinction between tuned frequency, reception and playback. The bounded profile demonstrates the step path only.
+For radio, the service resolves `radio.tuneStep` against the advertised plan and current revision. Preserve signed detents until the owner computes a checked target in integer Hz. A UI preview cannot commit it. An explicit preset recall or direct tune is a separate typed operation. The [native infotainment design](../IVX-INF/IVX_Native_Infotainment_Architecture_v0.1.md) defines provider evidence, including the distinction between tuned frequency, reception and playback. The bounded profile demonstrates the step path only.
 
 ## 8. Cross-repository contracts
 

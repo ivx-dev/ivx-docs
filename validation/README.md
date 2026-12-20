@@ -58,3 +58,7 @@ Copy the [run record](run-record.md) for each target and scenario. Link evidence
 ## Experience Orchestration (planned)
 
 [IVX-EXP-001 §16](../design/IVX-EXP/IVX_Experience_Orchestration_v0.1.md#16-planned-acceptance-scenarios) adds EXP-T01–46 for activity/attention policy, binding sync and gesture races, agent presentation, phone and projected capture interruption, native fallback, recovery, driving-context invalidation and deterministic event ordering. All cases remain **planned** until a simulator or target run records the corresponding evidence tier.
+
+## Native Infotainment (planned)
+
+[IVX-INF-001 §7](../design/IVX-INF/IVX_Native_Infotainment_Architecture_v0.1.md#7-acceptance-cases) defines INF-T01–15. The [FM model](../research/infotainment/) checks a finite set of operation orders. The [Godwit runs](../research/godwit/#host-evidence) exercise upstream DSP and dial fixtures. IVX service, RF, physical control and board acceptance remain open.
