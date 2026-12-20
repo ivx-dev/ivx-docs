@@ -205,7 +205,7 @@ Begin with simulated signals, then connect a read-only FlexRay feed. Keep actuat
 
 ### Observation and command boundaries
 
-KUKSA/VSS is mandatory for vehicle-platform independence; Artheia is the internal IVX interface model. The IVX Vehicle Observer consumes authorized KUKSA gRPC observations and publishes typed TIPC events. Perotheia etcd manages persistent parameters separately from live telemetry. See [IVX-VEH](../IVX-VEH/).
+KUKSA/VSS is mandatory for vehicle-platform independence; Artheia is the internal IVX interface model. The IVX Vehicle Observer consumes authorized KUKSA gRPC observations and publishes typed events using local Theia mailboxes or generated RemoteCodec/Protobuf over AF_TIPC according to placement. Static deployment JSON is separate from mutable configuration through typed PER (etcd backend); neither stores current telemetry. See PLT-002 for durability and revision checks. See [IVX-VEH](../IVX-VEH/).
 
 | Path | Access contract |
 | --- | --- |
