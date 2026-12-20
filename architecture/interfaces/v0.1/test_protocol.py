@@ -49,7 +49,9 @@ class Dial:
         self.device = {**DIAL, **device}
         self.authority = AUTHORITY.copy()
         self.offer = self.active = self.deferred = None
-        self.last = self.revision = 0
+        self.last = self.revision = self.cut = 0
+        self.radio = Mirror()
+        self.radio.install(snapshot(), NOW)
         self.held = False
         self.nina = 8
 
@@ -94,7 +96,7 @@ class Dial:
         if ack.reason != pb.OK or ack.through_sequence < self.last or now >= self.offer.valid_until_ns:
             self.offer = None
             return
-        self.last = ack.through_sequence
+        self.last = self.cut = ack.through_sequence
         self.active, self.offer = self.offer, None
 
     def route(self, event, now=NOW):
@@ -118,8 +120,12 @@ class Dial:
                       detents=event.detents)
         if d.mode == pb.MAP_ZOOM:
             return wire(pb.ZoomStep(**common, activity=d.activity, valid_until_ns=d.valid_until_ns))
+        state = self.radio.current
+        if (state is None or now >= state.valid_until_ns or state.state_revision < d.state_revision
+                or not matches(d, SCOPE)):
+            return None
         return wire(pb.TuneStep(**common, request_id=next(self.ids),
-                                expected_state_revision=d.state_revision, deadline_ns=d.valid_until_ns))
+                                expected_state_revision=state.state_revision, deadline_ns=d.valid_until_ns))
 
 
 def request(ids):
@@ -203,12 +209,18 @@ def on_channel(hz):
 class Service:
     """One principal and fixed radio scope. Retained outcomes outlive active work."""
 
-    def __init__(self, capacity=4):
+    def __init__(self, capacity=4, dial=None):
         self.active = None
         self.records = {}
         self.capacity = capacity
         self.highest = self.calls = 0
-        self.bindings = {pb.RIGHT: 5, pb.LEFT: 6}
+        # Local trusted policy view. Incoming operations cannot register a dial.
+        if dial is None:
+            dial = Dial(count())
+            dial.propose(decision())
+            dial.apply(receipt())
+        self.bindings = {dial.device["control"]: dial}
+        self.consumed = {}  # One high-water mark per physical control.
         self.mirror = Mirror()
         self.mirror.install(snapshot(), NOW)
 
@@ -218,6 +230,7 @@ class Service:
         return wire(self.records[query.request_id][1])
 
     def submit(self, op, now=NOW, permitted=True):
+        self.expire(now)
         if not permitted:
             return pb.FORBIDDEN
         if not matches(op, AUTHORITY):
@@ -225,11 +238,18 @@ class Service:
         if op.request_id in self.records:
             prior, _ = self.records[op.request_id]
             return pb.OK if prior == op else pb.CONFLICT
-        if (op.request_id <= self.highest or op.experience_epoch != 18
-                or self.bindings.get(op.control) != op.device_session or op.binding_revision != 41):
-            return pb.STALE
         if op.deadline_ns <= now:
             return pb.EXPIRED
+        dial = self.bindings.get(op.control)
+        grant = dial.active if dial else None
+        previous_session, previous_sequence = self.consumed.get(op.control, (None, 0))
+        floor = previous_sequence if op.device_session == previous_session else 0
+        if (op.request_id <= self.highest or grant is None or grant.mode != pb.FM_STEP
+                or not matches(grant, AUTHORITY) or not matches(op, dial.device)
+                or op.binding_revision != grant.binding_revision
+                or op.deadline_ns > grant.valid_until_ns
+                or op.sequence <= max(dial.cut, floor)):
+            return pb.STALE
         if not op.sequence or not 0 < abs(op.detents) <= 8:
             return pb.INVALID
         state = self.mirror.state
@@ -243,13 +263,19 @@ class Service:
             return pb.BUSY
         self.active = wire(op)
         self.highest = op.request_id
+        self.consumed[op.control] = (op.device_session, op.sequence)
         self.records[op.request_id] = (self.active, pb.TuneOutcome(
             **SCOPE, request_id=op.request_id, reason=pb.OK, phase=pb.DISPATCHED,
             outcome_revision=1))
         self.calls += 1
         return pb.OK
 
+    def expire(self, now):
+        if self.active and now >= self.active.deadline_ns:
+            self.result(pb.UNCONFIRMED, self.active, now=now)
+
     def evict(self, now):
+        self.expire(now)
         # Synthetic reconciliation interval of 20 ns beyond each deadline.
         for key, (op, _) in list(self.records.items()):
             if op != self.active and now >= op.deadline_ns + 20:
@@ -361,14 +387,62 @@ class Protocol(unittest.TestCase):
         self.assertIsInstance(self.d.route(turn(14)), pb.TuneStep)
 
     def test_s02_revoke_temporary_then_reapply_native(self):
+        service = Service(dial=self.d)
+        self.d.apply(receipt())
         self.d.propose(decision(42, pb.MAP_ZOOM, nina_session=8))
         self.d.apply(receipt(42))
         self.assertIsInstance(self.d.route(turn(11)), pb.ZoomStep)
         self.d.lose_nina()
         self.assertIsNone(self.d.route(turn(12)))
+        self.assertEqual(service.submit(request(self.ids)), pb.STALE)
         self.d.propose(decision(43))
         self.d.apply(receipt(43, 12))
-        self.assertIsInstance(self.d.route(turn(13)), pb.TuneStep)
+        restored = self.d.route(turn(13))
+        stale = wire(restored)
+        stale.binding_revision = 41
+        self.assertEqual(service.submit(stale), pb.STALE)
+        self.assertEqual(service.submit(restored), pb.OK)
+        service.result(pb.CONFIRMED, restored, evidence_id=9, hz=101_100_000)
+        self.assertEqual((service.calls, lookup(service, restored).phase), (1, pb.CONFIRMED))
+
+    def test_two_gestures_one_binding(self):
+        self.d.apply(receipt())
+        service = Service(dial=self.d)
+        for i in range(2):
+            now = NOW + 2*i
+            op = self.d.route(turn(11+i, received_ns=now), now=now)
+            self.assertEqual((op.binding_revision, op.expected_state_revision), (41, 29+i))
+            self.assertEqual(service.submit(op, now), pb.OK)
+            service.result(pb.CONFIRMED, op, now+1, 8+i, 101_100_000+i*200_000)
+            self.assertEqual(lookup(service, op).effect_revision, 30+i)
+            self.d.release()
+            self.assertTrue(self.d.radio.install(service.mirror.current, now+1))
+            replay = wire(op)
+            replay.request_id = next(self.ids)
+            replay.expected_state_revision = 30+i
+            self.assertEqual(service.submit(replay, now+1), pb.STALE)
+        self.assertEqual(service.calls, 2)
+
+    def test_withdrawn_grant_and_missing_state(self):
+        self.d.apply(receipt())
+        service = Service(dial=self.d)
+        queued = self.d.route(turn(11))
+        self.d.radio.suspend(NOW)
+        self.assertIsNone(self.d.route(turn(12)))
+        self.d.invalidate(permission_revision=4)
+        self.assertEqual(service.submit(queued), pb.STALE)
+        self.assertEqual(service.calls, 0)
+
+    def test_missing_provider_callback(self):
+        service = Service()
+        op = request(self.ids)
+        self.assertEqual(service.submit(op), pb.OK)
+        service.expire(END)
+        self.assertIsNone(service.active)
+        self.assertIsNone(service.mirror.current)
+        self.assertEqual(lookup(service, op).phase, pb.UNCONFIRMED)
+        service.evict(END+20)
+        self.assertEqual(lookup(service, op).reason, pb.NOT_FOUND)
 
     def test_caller_and_stale_scope(self):
         service = Service()
@@ -408,6 +482,10 @@ class Protocol(unittest.TestCase):
         self.assertIsNone(service.mirror.current)
         later = request(self.ids)
         later.expected_state_revision, later.deadline_ns = 30, 300
+        self.d.propose(decision(42, valid_until_ns=300))
+        self.d.apply(receipt(42, 11), now=201)
+        service.bindings[pb.RIGHT] = self.d
+        later.binding_revision, later.sequence = 42, 12
         self.assertEqual(service.submit(later, now=201), pb.UNAVAILABLE)
         for sample in (snapshot(71, 30, now=END, provider_session=6),
                        snapshot(71, 30, now=END, profile_session=3),
@@ -428,10 +506,11 @@ class Protocol(unittest.TestCase):
         requests = []
         for i, (side, session) in enumerate(((pb.RIGHT, 5), (pb.LEFT, 6), (pb.RIGHT, 7))):
             device = dict(control=side, device_session=session)
-            service.bindings[side] = session
             dial = Dial(self.ids, **device)
             dial.propose(decision(state_revision=29+i, **device))
             dial.apply(receipt(**device))
+            service.bindings[side] = dial
+            self.assertTrue(dial.radio.install(service.mirror.current, NOW))
             op = dial.route(turn(11, **device))
             self.assertEqual(service.submit(op), pb.OK)
             service.result(pb.CONFIRMED, op, evidence_id=7+i, hz=101_100_000 + i*200_000)
@@ -448,16 +527,21 @@ class Protocol(unittest.TestCase):
         service = Service(capacity=1)
         first = request(self.ids)
         second = request(self.ids)
-        second.deadline_ns = 400
+        second.sequence = 12
         service.submit(first)
         self.assertEqual(service.submit(second), pb.BUSY)
         service.result(pb.CONFIRMED, first, now=150, evidence_id=8, hz=101_100_000)
+        self.d.propose(decision(42, valid_until_ns=400))
+        self.d.apply(receipt(42, 11), now=219)
+        service.bindings[pb.RIGHT] = self.d
+        second.binding_revision, second.deadline_ns = 42, 400
         second.expected_state_revision = 30
         service.evict(219)
         self.assertEqual(service.submit(second, now=219), pb.BUSY)
         self.assertEqual(lookup(service, first).phase, pb.CONFIRMED)
         service.evict(220)
         self.assertEqual(lookup(service, first).reason, pb.NOT_FOUND)
+        first.binding_revision, first.sequence = 42, 13
         first.deadline_ns = 400
         first.expected_state_revision = 30
         self.assertEqual(service.submit(first, now=220), pb.STALE)

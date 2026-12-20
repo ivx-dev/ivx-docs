@@ -35,7 +35,7 @@ The [Theia revision used in the original investigation](https://github.com/perot
 
 ## Host evidence and limits
 
-20 December 2026 · Artheia d210760, libprotoc 3.12.4. The graph contained 5 nodes, 26 ports, 13 connections, 15 message types and 4 enums. Fourteen synthetic tests exercise negotiation, typed message round trips, lookup, stale scopes, acknowledgement, gaps, one active gesture, Nina loss, duplicate operations and late effects. The fake clock starts at 100 ns and expires at 200 ns. The ±8 detent bound, synthetic band and time limits apply only to these traces.
+20 December 2026 · Artheia d210760, libprotoc 3.12.4. The graph contained 5 nodes, 26 ports, 13 connections, 15 message types and 4 enums. Seventeen synthetic tests exercise negotiation, typed message round trips, lookup, stale scopes, acknowledgement, gaps, one active gesture, Nina loss, duplicate operations and late effects. The fake clock starts at 100 ns. The initial grant expires at 200 ns. Recovery fixtures use fresh grants with later deadlines. The ±8 detent bound, synthetic band and time limits apply only to these traces.
 
 | Host rule | Regression check |
 |---|---|
@@ -43,6 +43,8 @@ The [Theia revision used in the original investigation](https://github.com/perot
 | One active slot and a bounded result table are independent. Retain records through the deadline plus a synthetic 20 ns. Preserve an admitted-ID high-water mark after eviction. | Distinct tunes complete sequentially. A full table returns busy. Lookup survives completion, eviction returns no record and an expired ID cannot be dispatched again. |
 | A mirror tracks the current sequence and revision. Gaps and conflicting duplicates suspend input. Uncertainty clears the current value until a fresh snapshot reconciles it. | Reject old, future and mismatched observations. A fresh snapshot allows a new request without modifying the previous terminal result. |
 | Provider, service, catalogue, permission and profile invalidation override held gestures. | Revoke active, pending and deferred bindings. Stale decisions and receipts cannot restore them. |
+
+For API-T06/07 the fake service reads a trusted local view of the applied dial grant. It checks the sequence cut and rejects a withdrawn revision even for a newly allocated ID. A separate radio mirror supplies the shell’s current expected state revision. Two consecutive gestures use revisions 29 and 30 under binding 41. The Nina recovery trace rejects 41 after restoring 43 and checks the confirmed outcome. A missing provider callback expires on an injected clock tick. The local checks do not qualify distributed grant propagation, callback scheduling or actual hardware.
 
 Two temporary negative variants were also checked. Wiring `shell.tune` to `camera.zoom` failed interface checking. Narrowing `TuneStep.request_id` to uint32 produced a lock mismatch. Neither variant is part of the accepted graph.
 
