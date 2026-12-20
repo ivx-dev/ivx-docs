@@ -195,7 +195,7 @@ These criteria are mandatory for G0 in addition to the existing VAL-G0 requireme
 
 The Godwit [simulator guide](https://github.com/trailcurrentoss/TrailCurrentGodwit/blob/main/hmi/docs/simulator.md) is a reference for desktop interaction and simulated inputs, not an authority for IVX architecture, build tooling or control policy. Full cockpit layout, native application surfaces and broader interactive scenarios belong to M1. If an upstream dependency prevents a mandatory M0 criterion from passing, record the blocker and stop the affected workstream rather than silently substituting another stack.
 
-M0 additionally requires [PLT-COM-T01–T07](../IVX-PLT/IVX_Communication_and_Process_Deployment_v0.1.md#6-build-deployment-and-m0-acceptance): native TIPC, simulated AGL gRPC adapter, native Qt smoke with fake presenter, exclusive lifecycle ownership, dependency audit and PER durability fault test. Both local and remote profiles must cover overlapping radio requests and uncertain outcomes. Actual Nina integration and board qualification remain separate evidence gates.
+M0 additionally requires [PLT-COM-T01–T07](../IVX-PLT/IVX_Communication_and_Process_Deployment_v0.1.md#6-build-deployment-and-m0-acceptance): native TIPC, simulated AGL gRPC adapter, native Qt smoke with fake presenter, exclusive lifecycle ownership, dependency audit and PER durability fault test. T01 demonstrates typed read/response and asynchronous event delivery; T02 is connectivity-only (typed read/response, timeout, disconnect and reconnect). Domain behavior remains in owning subsystem specifications; AC05 and existing golden scenarios remain unchanged. Actual Nina integration and board qualification remain separate evidence gates.
 
 ### 5.1 What we can start immediately
 
