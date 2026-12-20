@@ -1,6 +1,6 @@
 # IVX — System Concept & Reference Architecture
 
-Version 0.6 \| 19 December 2026 \| Concept baseline for review
+IVX-SYS-001 · Version 0.6 \| 19 December 2026 \| Concept baseline for review
 
 ![Approved cockpit concept render](../../assets/ivx-cockpit-concept-v0.6.png)
 
@@ -22,7 +22,7 @@ The main console combines native applications on the left with Nina on the right
 | Nina / Metis | Persistent context, conversation, agentic tasks and contextual presentation; local/cloud split to be designed. |
 | Phone integration | Bluetooth hands-free calling and media; Apple CarPlay and Android Auto are mandatory product capabilities. |
 | Displays | Main console; optional auxiliary displays; supplementary remote virtual navigation output. |
-| Vehicle integration | KUKSA/VSS and existing FlexRay gateway; authorized service operations only. |
+| Vehicle integration | Existing FlexRay gateway feeds KUKSA/VSS. Live vehicle access is read-only. Label simulations separately. |
 | Deferred | Cabin camera and external surround-camera belt; future visualization and perception integrations. |
 
 ### System boundary
@@ -38,7 +38,7 @@ Cameras are not required for initial acceptance. Preserve extension interfaces w
 | Component | Selected baseline |
 |---|---|
 | Main display | Waveshare 7.9-inch capacitive IPS, 1280 × 400 landscape; HDMI and USB touch. |
-| Rotary controls | 2 × Elecrow CrowPanel ESP32, 1.28-inch circular displays; left comfort, right audio/context. |
+| Rotary controls | 2 × Elecrow CrowPanel ESP32, 1.28-inch circular displays; stable left and right identities with [contextual bindings](../../design/IVX-HMI/). The pictured functions are illustrative. |
 | Microphones | Sipeed 6+1 USB array; one central and six peripheral apertures. |
 | Primary compute | Radxa Dragon Q6A, Qualcomm QCS6490; prototype 8 GB configuration. |
 | Second target | Raspberry Pi 4; common application interfaces, target-specific BSP. |
@@ -64,8 +64,8 @@ Previous device specification records €380.37 ordered subtotal and €427.06�
 | L6 Intelligence | Nina runtime, Metis, personal context, memory, agentic tasks, FSTTM |
 | L5 Infotainment | Audio focus, media, radio, navigation, telephony, contacts, messaging, notifications, voice, projection service |
 | L4 Connectivity | BlueZ, HFP, A2DP, AVRCP, PBAP, MAP, Wi-Fi, USB, Ethernet, CarPlay and Android Auto receivers |
-| L3 Vehicle abstraction | KUKSA Databroker, VSS, Vehicle API, capability gateway, FlexRay, SOME/IP, ara::com |
-| L2 Adaptive AUTOSAR | Perotheia/Theia: execution, communication, state, diagnostics, persistency, logging, health, package OTA |
+| L3 Vehicle abstraction | KUKSA Databroker, VSS, Vehicle API and capability gateway. Existing FlexRay mapping stays upstream. SOME/IP and ara::com are optional adapter references. |
+| L2 Perotheia/Theia | AUTOSAR-inspired execution, communication, state, diagnostics, persistency, logging, health and package OTA. Use existing interfaces and Artheia models. |
 | L1 Upstream platform | AGL UCB, Yocto/OpenEmbedded, Linux, systemd, Wayland, PipeWire, WirePlumber, security, networking |
 | L0 HAL / BSP | Existing hardware abstraction, Qualcomm and Raspberry Pi backends, graphics, audio, inference and peripherals |
 
@@ -101,7 +101,7 @@ CarPlay and Android Auto project supported phone applications into the IVX UI. B
 
 ### Audio focus and conversation
 
-Use AAOS-inspired AUDIOFOCUS_GAIN, AUDIOFOCUS_GAIN_TRANSIENT, AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK, AUDIOFOCUS_LOSS, AUDIOFOCUS_LOSS_TRANSIENT and AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK. A proposed focus service arbitrates media, radio, navigation, calls, Nina and phone assistants through PipeWire. Conversational floor (FSTTM) is separate from audio focus. Define interruption, ducking, restoration and microphone exclusivity policies. Validate Sipeed channel exposure, beamforming, localization, echo cancellation and barge-in.
+Use AAOS-inspired AUDIOFOCUS_GAIN, AUDIOFOCUS_GAIN_TRANSIENT, AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK, AUDIOFOCUS_LOSS, AUDIOFOCUS_LOSS_TRANSIENT and AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK. A proposed focus service arbitrates media, radio, navigation, calls, Nina and phone assistants through PipeWire. Conversational floor (FSTTM) is separate from audio focus. Follow [Audio](../../design/IVX-AUD/) and [Security §6](../../design/IVX-SEC/) for both assistants, call isolation and fresh activation. Validate Sipeed channel exposure, beamforming, localization, echo cancellation and barge-in.
 
 ### Vehicle and intelligence integration
 
@@ -118,9 +118,9 @@ KUKSA/VSS represents vehicle state; typed capabilities request operations. FlexR
 | Vehicle and display | Read-only/simulated VSS first; optional remote navigation cannot impair independent cluster. |
 | Future extensions | Auxiliary displays as available; cabin and external cameras deferred. |
 
-### Next detailed design documents
+### Subsystem authority
 
-IVX-DEV: device and electrical/mechanical integration (existing v0.3); IVX-SW: software stack and package inventory (existing v0.2, to be aligned); IVX-HMI: QML component library and layout; IVX-CON: Bluetooth and projection; IVX-AUD: audio focus and speech; IVX-VEH: vehicle interfaces and authorization; IVX-AI: Nina/Metis and orchestration; IVX-PLT: BSP, deployment and OTA. Identifiers and sequencing are proposed.
+[Device Design](../../design/IVX-DEV/) owns physical integration. [Software Stack v0.4](../../design/IVX-SW/) consolidates software responsibilities. The [document index](../../README.md#document-baseline) identifies current subsystem contracts and their qualification status.
 
 ### Open gates
 
@@ -128,10 +128,10 @@ Select AGL release and actual package inventory; verify Q6A BSP, Qt/Neptune lice
 
 ### Reference projects
 
-AGL: https://www.automotivelinux.org/software/unified-code-base/  
-Neptune: https://github.com/qtproject/qt-apps-neptune3-ui  
-Qt Automotive: https://www.qt.io/development/qt-in-automotive  
-Qt Surrounding Reality: https://www.qt.io/qt-surrounding-reality-hmi-template  
-Nina: https://github.com/nina-ai-dev/nina-live  
-Metis: https://github.com/metis-lang-dev  
-Perotheia: https://github.com/perotheia
+- [AGL](https://www.automotivelinux.org/software/unified-code-base/)
+- [Neptune](https://github.com/qtproject/qt-apps-neptune3-ui)
+- [Qt Automotive](https://www.qt.io/development/qt-in-automotive)
+- [Qt Surrounding Reality](https://www.qt.io/qt-surrounding-reality-hmi-template)
+- [Nina](https://github.com/nina-ai-dev/nina-live)
+- [Metis](https://github.com/metis-lang-dev)
+- [Perotheia](https://github.com/perotheia)

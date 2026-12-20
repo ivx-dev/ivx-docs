@@ -5,8 +5,8 @@
 | Identifier | **IVX-SEC-001** |
 | Version | **0.1 — 20 December 2026** |
 | Status | Reviewed security and privacy requirements · target enforcement and privacy approvals pending |
-| Parent | [IVX-SYS-001 v0.6](../../system/IVX-SYS-001/) and [IVX-SW v0.3](../IVX-SW/IVX_Software_Stack_v0.3.md) |
-| Related | [AI](../IVX-AI/IVX_Intelligence_Architecture_v0.1.md), [HMI](../IVX-HMI/IVX_HMI_Architecture_v0.2.md), [EXP](../IVX-EXP/IVX_Experience_Orchestration_v0.1.md), [AUD](../IVX-AUD/IVX_Audio_Architecture_v0.1.md), [VEH](../IVX-VEH/IVX_Vehicle_Integration_v0.1.md), [CON](../IVX-CON/IVX_Connectivity_v0.1.md), [PLT](../IVX-PLT/IVX_Platform_and_Deployment_v0.1.md), [IMP](../IVX-IMP/IVX_Implementation_Roadmap_v0.1.md) |
+| Parent | [IVX-SYS-001 v0.6](../../system/IVX-SYS-001/) and [IVX-SW v0.4](../IVX-SW/IVX_Software_Stack_v0.4.md) |
+| Related | [AI](../IVX-AI/IVX_Intelligence_Architecture_v0.1.md), [HMI](../IVX-HMI/IVX_HMI_Architecture_v0.2.md), [EXP](../IVX-EXP/IVX_Experience_Orchestration_v0.2.md), [AUD](../IVX-AUD/IVX_Audio_Architecture_v0.1.md), [VEH](../IVX-VEH/IVX_Vehicle_Integration_v0.1.md), [CON](../IVX-CON/IVX_Connectivity_v0.1.md), [PLT](../IVX-PLT/IVX_Platform_and_Deployment_v0.1.md), [IMP](../IVX-IMP/IVX_Implementation_Roadmap_v0.2.md) |
 | Responsibility | Cross-repository security design coordination; each service owner enforces its own resource controls |
 | Targets | Q6A product prototype, Raspberry Pi 4 development, isolated host simulator |
 
@@ -138,7 +138,7 @@ External content: a **separate isolated WebView profile** with independent cooki
 
 Cards: native QML from a closed component registry, populated by validated structured data. Action IDs bind presentation, authenticated owner/activity, selected option, profile, provider session, revision and expiry. Reject arbitrary executable content and stale/duplicated confirmation. Card selection is not authorization.
 
-Peripherals: existing HAL is authoritative. Firmware gives stable physical identity and generic detents/touch. L8 CBM owns dynamic capability binding; L7/peripheral host establishes a verified feedback/input synchronization barrier. A dial face or USB event cannot authorize vehicle control. New session/revision on reconnect prevents replay and wrong-target actions.
+Peripherals: existing HAL is authoritative. Firmware gives stable physical identity and generic detents/touch. L8 CBM owns dynamic capability binding; L7/peripheral host establishes a verified feedback/input synchronization barrier. A dial face or USB event cannot authorize vehicle control. The domain owner must verify the active policy grant independently at dispatch. Bind it to the authorized caller, control, device session, applied revision, L8 epoch, resource, operation and expiry. Reject delayed commands after withdrawal even if they carry an earlier valid receipt. Reconnect requires a fresh session and grant.
 
 Projection: CarPlay and Android Auto remain separate required but **unqualified** receiver paths; each must establish licensed capabilities, approved viewport and input scope. Lost receiver sessions revoke visual/input/capture offers and return to eligible native controls without resurrecting stale mic or data grants.
 
@@ -156,7 +156,7 @@ Proposed log envelope: source service; event category; monotonic source time; ps
 
 Candidate incident flow: detect → revoke affected credentials/session → isolate compromised service while maintaining unrelated native functionality → preserve minimally sufficient protected evidence → restore verified package/data or isolate → document user impact and remaining obligations. Incident escalation and legal reporting requirements require separate jurisdiction-specific review.
 
-CI requirements in [IVX-IMP §6](../IVX-IMP/IVX_Implementation_Roadmap_v0.1.md): lint/schema checks, secret and license scans, dependency pins, static analysis, malicious payload and denied-operation tests, fake-session property tests and board-level access attempts. A simulator can verify contract semantics but **cannot prove** that an untrusted process cannot read the real microphone.
+CI requirements in [IVX-IMP §6](../IVX-IMP/IVX_Implementation_Roadmap_v0.2.md): lint/schema checks, secret and license scans, dependency pins, static analysis, malicious payload and denied-operation tests, fake-session property tests and board-level access attempts. A simulator can verify contract semantics but **cannot prove** that an untrusted process cannot read the real microphone.
 
 ## 10. Repository decomposition and work packages
 
@@ -198,7 +198,7 @@ All tests are **NOT RUN** under this revision and must be executed in the releva
 | SEC-T16 | Live climate command from Nina, dial and QML | Exactly zero vehicle control writes |
 | SEC-T17 | Simulated endpoint accidentally points to live gateway | Automatic refusal and separate identity |
 | SEC-T18 | Stale or forged vehicle speed suggests parked | Conservative unknown driving policy |
-| SEC-T19 | Old USB detent under new binding | No wrong-capability command |
+| SEC-T19 | Deliver an old detent, then a queued operation after revoking its binding. Forge a new request ID with the old grant. | Zero backend effects under the revoked grant. One eligible operation under the fresh applied revision. |
 | SEC-T20 | Old projection session attempts capture/input | Rejected pending fresh scope |
 | SEC-T21 | Wrong-target/unsigned/incompatible OTA set | Rejected before activation |
 | SEC-T22 | Cut power during migration/activation | Compatible package/data recovery or isolation |

@@ -5,8 +5,8 @@
 | Identifier | IVX-API-001 |
 | Version | 0.1 · 20 December 2026 |
 | Status | Reviewed common contract · logical protocol and host reference profile |
-| Parent | [System Concept v0.6](../../system/IVX-SYS-001/) · [Software Stack v0.3](../IVX-SW/IVX_Software_Stack_v0.3.md) |
-| Engineering gate | [Implementation Roadmap v0.1](../IVX-IMP/IVX_Implementation_Roadmap_v0.1.md) · IMP-WP03, M0–M1 |
+| Parent | [System Concept v0.6](../../system/IVX-SYS-001/) · [Software Stack v0.4](../IVX-SW/IVX_Software_Stack_v0.4.md) |
+| Engineering gate | [Implementation Roadmap v0.2](../IVX-IMP/IVX_Implementation_Roadmap_v0.2.md) · IMP-WP03, M0–M1 |
 | Review artifacts | [Artheia types](../../architecture/interfaces/v0.1/package.art) · [composition](../../architecture/interfaces/v0.1/component.art) · [contract checks](../../architecture/interfaces/v0.1/) |
 
 ## 1. Contract authority
@@ -101,7 +101,7 @@ The binary profile uses nonzero uint64 handles even where an outer API uses opaq
 
 ## 5. Snapshots and streams
 
-Use one authoritative state stream per scoped resource. [Experience §12](../IVX-EXP/IVX_Experience_Orchestration_v0.1.md#12-public-logical-interfaces-and-consistency-contract) calls the public view `DomainSnapshot`. The provider may use another representation.
+Use one authoritative state stream per scoped resource. [Experience §12](../IVX-EXP/IVX_Experience_Orchestration_v0.2.md#12-public-logical-interfaces-and-consistency-contract) calls the public view `DomainSnapshot`. The provider may use another representation.
 
 1. Establish a subscription cursor or buffer while reading. The producer captures value, validity, revision and last included event sequence atomically. Reject an old snapshot reply after a scope change or superseding refresh.
 2. Replace the view only from a matching, sufficiently fresh snapshot. A valid unknown or unavailable snapshot clears the old displayed value. Never treat missing data as zero.
@@ -157,7 +157,7 @@ stateDiagram-v2
 
 ## 7. Dynamic control protocol
 
-[HMI §7](../IVX-HMI/IVX_HMI_Architecture_v0.2.md#7-context-binding-manager-cbm), [Experience §7](../IVX-EXP/IVX_Experience_Orchestration_v0.1.md) and [Platform §4.1](../IVX-PLT/IVX_Platform_and_Deployment_v0.1.md#41-contextual-rotary-input) assign distinct duties. L8 resolves the binding. L7 applies it and emits a typed operation under the active decision. The peripheral service establishes which physical events belong to the displayed face. The domain service remains authoritative for effects.
+[HMI §7](../IVX-HMI/IVX_HMI_Architecture_v0.2.md#7-context-binding-manager-cbm), [Experience §7](../IVX-EXP/IVX_Experience_Orchestration_v0.2.md) and [Platform §4.1](../IVX-PLT/IVX_Platform_and_Deployment_v0.1.md#41-contextual-rotary-input) assign distinct duties. L8 resolves the binding. L7 applies it and emits a typed operation under the active decision. The peripheral service establishes which physical events belong to the displayed face. The domain service remains authoritative for effects.
 
 | Step | Message and check | Result |
 |---|---|---|
@@ -168,6 +168,10 @@ stateDiagram-v2
 | 5 | Fresh sequence 15 arrives under the synchronized map decision. | Only `ZoomStep` can reach the map camera. A duplicated 15 has no effect. A missing sequence suspends the binding until resynchronized. |
 
 **Revocation overrides the gesture latch.** L7 verifies the current service epoch, provider session, target, catalogue, profile and permission revision before offering a binding. When the authority changes, invalidate held, active, applying and deferred bindings together before the next event. Ignore old receipts, including those for a previously deferred switch. Re-enable input only through a fresh authorized decision and applied receipt. The service rechecks authority independently.
+
+**Service admission after a switch.** The trusted binding owner fences the previous grant before enabling a replacement. The service must have the applied control, device session, L8 epoch, binding revision, capability, target, cut and expiry from trusted policy before dispatch. A caller repeating those values cannot install a grant. Delayed operations below the cut or under withdrawn bindings have no effect. The reference profile models a local policy check. A distributed deployment must qualify delivery, loss and fencing independently.
+
+**Successive relative operations.** L7 reads the current state from the synchronized radio subscription independently of the applied binding. A confirmed change from 29 to 30 requires the next new turn to use 30. A stale snapshot blocks progress until refreshed. Never edit or retry a previously dispatched delta with a new revision. L5 independently checks the expected state and serializes effects.
 
 The cut requires an ordered host boundary that accounts for buffered events. If the device cannot prove it, demonstrate an equivalent flush, quiescence and feedback procedure before enabling a new target. If neither mechanism is available, keep affected input disabled. On reconnect start with fresh identity, value and binding. On Nina loss revoke her temporary offers, cards and active leases. Re-evaluate the eligible native binding and repeat application. Native touch controls remain available during remapping.
 
@@ -187,7 +191,7 @@ Each row names the minimum message family to agree before implementing an adapte
 | [VEH](../IVX-VEH/) → scoped clients · `VehicleCatalog`, `VehicleState`, `VehicleContextProjection` | Logical signal, VSS version/path, actual versus target kind, value, units, quality, provenance, source and receive time, sequence, vehicle session and expiry. | Unknown speed never means parked. Expiry withdraws derived facts. `VehicleCapability` rejects live changes before dispatch. Simulation needs separate identity, endpoint and labels. |
 | [PLT](../IVX-PLT/) ↔ lifecycle owners · health, hold, quiesce, activate, reconcile, release | Operation generation, package set, schema/data versions, assigned supervisor, journal phase and health evidence. | Stop admission and drain or mark uncertain work. Restore compatible software and data before enabling writes. Never persist active leases or buffered input. |
 
-Follow [IVX-SEC §§5–6](../IVX-SEC/IVX_Security_and_Privacy_Architecture_v0.1.md#51-revocation-and-deletion-contract) for data and capture revocation. Atomically invalidate the permission revision before cleanup. Check it at publication, storage and egress. Separate cancellation intent, verified cutoff and already-transmitted data. Apply [IVX-VAL §8](../IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.1.md#8-evidence-format-trace-retention-and-reports) to the exact candidate build and evidence tier. Host traces do not qualify production controls.
+Follow [IVX-SEC §§5–6](../IVX-SEC/IVX_Security_and_Privacy_Architecture_v0.1.md#51-revocation-and-deletion-contract) for data and capture revocation. Atomically invalidate the permission revision before cleanup. Check it at publication, storage and egress. Separate cancellation intent, verified cutoff and already-transmitted data. Apply [IVX-VAL §8](../IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.2.md#8-evidence-format-trace-retention-and-reports) to the exact candidate build and evidence tier. Host traces do not qualify production controls.
 
 **Vehicle and Nina example.** The gateway feeds KUKSA. IVX-VEH reads the authorized actual value for a supported cabin signal, retains the evidence envelope and projects a bounded fact to the agent port. The [Nina Car manifest](https://github.com/nina-ai-dev/nina-car-plugin/blob/25c063635697bab85320c69df4eaa3a149546a49/plugin.yaml) exposes cabin readings and advice inputs. The [first-round delegation model](../../research/agl/models/nina/) separates an admitted intention from a recorded request and observed effect. A quieter-music suggestion can yield a distinct, authorized volume action at IVX-AUD. No sensor observation, inferred preference or Metis judgement grants execution permission. The existing study plugin has no actuation tool.
 
@@ -218,7 +222,7 @@ The [host profile](../../architecture/interfaces/v0.1/) checks selected rules. P
 | API-T04 | API-04 · attach during an update, skip a sequence, inject a bad base then a fresh snapshot | One consistent mirror. No dependent command during the gap. |
 | API-T05 | API-05, 06 · duplicate a command, conflict on its ID, reorder receipt and evidence, then expire | At most one dispatch. A receipt never confirms. A late state refresh cannot reopen the terminal outcome. |
 | API-T06 | API-07 · IMP S01, missing face receipt, stale receipt, delayed input or device reconnect | Zero wrong-target operations. Only events beyond a proven new cut can zoom. |
-| API-T07 | API-03, 07 · IMP S02 and S07, Nina loss or profile switch | Zero old grants or accepted stale choices. Valid native interaction recovers with a fresh binding. |
+| API-T07 | API-03, 07 · IMP S02 and S07, Nina loss or profile switch | Zero old grants or accepted stale choices. Valid native interaction recovers with a fresh binding. Reject delayed 41 and confirm one native effect under 43. |
 | API-T08 | API-05, 06 · IMP S03–05, dual ring, manual pause, interrupted volume change | One call, zero call capture before answer and release, zero overlap, no automatic assistant reactivation, media resume or false confirmation. |
 | API-T09 | API-02, 08 · IMP S06, expire a cabin observation then request a live adjustment | Withdraw the reading and report explicit denial with zero live writes. |
 | API-T10 | API-03, 08 · overflow a queue, drop an outcome, interrupt activation under IMP S08 | Detect loss, reconcile without replay, recover compatible contracts and data, one restart owner. |

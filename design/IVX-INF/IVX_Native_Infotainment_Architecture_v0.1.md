@@ -5,7 +5,7 @@
 | Identifier | IVX-INF-001 |
 | Version | 0.1 · 20 December 2026 |
 | Status | Reviewed draft baseline · provider and target qualification pending |
-| Parent | [IVX-SYS-001 v0.6](../../system/IVX-SYS-001/) · [IVX-SW v0.3 §§2–8](../IVX-SW/IVX_Software_Stack_v0.3.md) |
+| Parent | [IVX-SYS-001 v0.6](../../system/IVX-SYS-001/) · [IVX-SW v0.4 §§2–8](../IVX-SW/IVX_Software_Stack_v0.4.md) |
 | Implementation | `ivx-infotainment` proposed for native L5 services and their provider contracts |
 | Evidence | [Neptune 3 UI · N1–N6](../../research/neptune3/) · [Godwit · G1–G8 and host runs](../../research/godwit/) · [AGL component inventory](../../research/agl/components.md) |
 
@@ -60,7 +60,7 @@ The arrows show logical exchanges. A typed port can be a local call within a pro
 
 ### 3.1 State and discovery
 
-Follow [Experience §12](../IVX-EXP/IVX_Experience_Orchestration_v0.1.md#12-public-logical-interfaces-and-consistency-contract) for ordering. Map the records below to its `DomainSnapshot` and `DomainOutcome` without creating a parallel event stream. On owner loss publish `ServiceHealth` and `SessionInvalidated`. Use the [Nina external contract](../IVX-AI/IVX_Intelligence_Architecture_v0.1.md#4-nina-external-integration-contract) for both native and assistant clients. The following records specialize its semantics for IVX-INF. [IVX-API](../IVX-API/) will reconcile common names, wire types and transport. [IVX-SEC](../IVX-SEC/) will specify identity, credential handling and retention.
+Follow [Experience §12](../IVX-EXP/IVX_Experience_Orchestration_v0.2.md#12-public-logical-interfaces-and-consistency-contract) for ordering. Map the records below to its `DomainSnapshot` and `DomainOutcome` without creating a parallel event stream. On owner loss publish `ServiceHealth` and `SessionInvalidated`. Use the [Nina external contract](../IVX-AI/IVX_Intelligence_Architecture_v0.1.md#4-nina-external-integration-contract) for both native and assistant clients. The following records specialize its semantics for IVX-INF. [IVX-API](../IVX-API/) defines common semantics, with production transport open. [IVX-SEC](../IVX-SEC/) governs identity, credentials and retention.
 
 | Exchange | Minimum information | Consumer rule |
 |---|---|---|
@@ -75,7 +75,7 @@ Subscribe with a snapshot cursor or buffer changes while obtaining the snapshot.
 ### 3.2 Admission and completion
 
 1. Negotiate the schema and allowed profile, provider session and resource. Fail closed on unknown commands, units, enum values affecting control, malformed payloads or expired evidence. Impose finite size and rate limits at the adapter.
-2. Scope deduplication to authenticated principal, profile, service epoch, provider session and request ID. For an identical retry return the existing outcome after checking current access. Reject reuse with different content. Retain the record through the request validity window. Reject stale epochs after restart.
+2. Scope deduplication to authenticated principal, profile, service epoch, provider session and request ID. For an identical retry return the existing outcome after checking current access. Reject reuse with different content. Follow [API §6](../IVX-API/) for recovery. Reserve outcome capacity before dispatch or return busy. Retain the scoped request ID and outcome through request validity plus the negotiated reconciliation window. After uncertainty, look up the outcome and refresh dependent state independently. A missing or evicted record never authorizes replay. Preserve the terminal outcome even when a later observation changes the display. Reject stale epochs after restart.
 3. Serialize competing changes per resource. Recheck permission, expected revision, capability and deadline immediately before the provider call. If the operation requires focus or confirmation, wait only within its lifetime. Reject a conflicting request as busy or stale. Never silently route it to a new target.
 4. Publish `ADMITTED → DISPATCHED → ACKNOWLEDGED` where observable. A provider may supply effect evidence before an acknowledgement. Only a matching operation, session, target and post-dispatch observation can yield `CONFIRMED`. A value seen earlier or an unrelated actor reaching the same value proves no causal link.
 5. Reject before dispatch with a reason such as `DENIED`, `STALE`, `UNAVAILABLE` or `TIMED_OUT`. A proven negative provider result yields `REJECTED`. After possible dispatch with no proof of outcome, return `UNCONFIRMED` and refresh. Record cancellation only if suppression is known. A late observation may refresh current state without changing the terminal outcome or replaying the action.
@@ -105,7 +105,7 @@ Submit short-lived prompts through [IVX-AUD](../IVX-AUD/IVX_Audio_Architecture_v
 
 **Provider interface.** `describeBand()` returns a plan ID, min/max/step in integer Hz, supported de-emphasis and capabilities. `tune(frequencyHz)`, `seek(direction)`, `cancelSeek`, `savePreset(slot, stationRef)` and `recallPreset(slot)` operate on one tuner session. Check bounds and step alignment at the owner. Save only a confirmed station against its band plan and profile. A plan change invalidates incompatible presets. Clear earlier station metadata when retuning. Reception quality, stereo lock and RDS text have independent validity.
 
-**Input path.** The peripheral service delivers a signed delta with session and sequence. L7 accepts events only after `BindingApplied` for the current device session and binding revision. Forward a `BoundInteraction` for `radio.tuneStep` with signed steps and sequence range. L5 Radio resolves `foreground-fm` to the bound tuner, computes the absolute Hz target from the current revision and plan, and validates it through the same path as `radio.tune`. Coalesce only contiguous detents in one gesture before dispatch. Hold further commits until the prior outcome is reconciled. Preserve the binding through the gesture or cancel it if invalidated. Never replay a relative turn on a different resource.
+**Input path.** The peripheral service delivers a signed delta with session and sequence. L7 accepts events only after `BindingApplied` for the current device session and binding revision. L7 translates its local `BoundInteraction` once into `radio.tuneStep` with a unique request ID and fresh expected state revision. Preserve signed steps and their sequence range. The API v0.1 profile carries a single event sequence per operation, so both endpoints of the range coincide. L5 Radio resolves `foreground-fm` to the bound tuner, computes the absolute Hz target from the current revision and plan, and validates it through the same path as `radio.tune`. Coalesce only contiguous detents in one gesture before dispatch. Hold further commits until the prior outcome is reconciled. Preserve the binding through the gesture or cancel it if invalidated. Never replay a relative turn on a different resource.
 
 ```mermaid
 sequenceDiagram
@@ -150,7 +150,7 @@ Evaluate Qt Multimedia and a bounded local index using [G5](../../research/godwi
 Phone maintains a logical call ID, peer session, provider call references, active command route, call revision and independent local audio status. Proposed states are `incoming`, `dialling`, `active`, `held` when supported, and `ended`. On uncertain transport loss mark state unknown until reconciled.
 
 - `dial(recipientRef)` requires a permitted, resolved destination and applicable confirmation bound to recipient, peer, profile and expiry. Re-resolve on change. `answer(callId)` and `reject(callId)` require a still-ringing call. `hangUp(callId)` requires a current eligible call. Completion follows correlated call state. Never retry a dial after ambiguous failure.
-- Correlate HFP and projection events using verified peer and provider evidence. Emit one logical ring and choose one command and audio route. If identity is ambiguous, block competing commands and refresh. Ringing immediately preempts projected assistant capture. Acquire exclusive call capture after verified release. Report an active call with unavailable local audio if routing fails.
+- Correlate HFP and projection events using verified peer and provider evidence. Emit one logical ring and choose one command and audio route. If identity is ambiguous, block competing commands and refresh. On the first credible ring AUD revokes active and pending conversational capture for Nina and the projected assistant and fences late grants. Exclusive call capture requires confirmed answer and verified backend release. After decline, missed call or hang-up each assistant needs fresh user activation and new authorization. Passive wake follows separate privacy and capture policy. Report an active call with unavailable local audio if routing fails.
 - USB loss invalidates the receiver generation. Preserve a verified surviving HFP call with freshly granted routes. Do not answer or end the call again. Call completion releases leases. Conversational capture requires fresh user activation and authorization.
 - `searchContacts`, `recentCalls`, `listMessages` and `openMessage` each check supported profile, grant, active IVX identity and result generation. PBAP refusal leaves basic HFP available. Treat MAP body access as potentially changing read state. Never fetch message bodies to populate previews. On revoke, cancel transfers, invalidate references, remove sensitive rows and caches, and suppress late callbacks including results queued for Nina.
 
@@ -226,7 +226,7 @@ The card host resolves source identity from the authenticated channel. Bind each
 
 ## 6. Implementation map and decisions
 
-Follow the [IVX-IMP v0.1 roadmap](../IVX-IMP/IVX_Implementation_Roadmap_v0.1.md). M1 can run in-memory fakes in the `ivx` integration harness before the proposed service repository exists. M2 and IMP-WP11 introduce real radio and media adapters. M3 adds the actual Nina client and M4 qualifies phone and read-only vehicle integration.
+Follow the [IVX-IMP v0.2 roadmap](../IVX-IMP/IVX_Implementation_Roadmap_v0.2.md). M1 can run in-memory fakes in the `ivx` integration harness before the proposed service repository exists. M2 and IMP-WP11 introduce real radio and media adapters. M3 adds the actual Nina client and M4 qualifies phone and read-only vehicle integration.
 
 The first engineering slice is **one FM preset from a native list to a confirmed snapshot**. Start with a fake provider and fake clock. Use the same operation fixtures for a touch action, a simulated authorized Nina action and a synchronized rotary gesture. Add real providers one at a time. The [source inventory](../../research/godwit/) and [Neptune review](../../research/neptune3/) pin each origin for review.
 
