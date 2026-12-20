@@ -26,6 +26,8 @@ The parent fixes AGL, the existing HAL, Perotheia/Theia and package-based update
 
 ## 2. Architecture and repository ownership
 
+See [IVX-PLT-002 — Communication and Process Deployment](IVX_Communication_and_Process_Deployment_v0.1.md) for the proposed communication-stack selection and deployment contract.
+
 ```mermaid
 flowchart TB
   Pins["ivx · pinned integration manifest"] --> Build["Yocto / AGL UCB"]
