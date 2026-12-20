@@ -4,11 +4,11 @@
 
 These procedures are planned. This directory contains no completed board, phone or receiver acceptance runs. Use the original test ID and record the design revision with each result. A model check, an offline image inspection and a live hardware run answer different questions.
 
-Run `python3 validation/check_register.py` from the repository root to check the SEC and VAL v0.1 registers and owner case references. This V0 check cannot certify the behavior of any referenced case.
+Run `python3 validation/check_register.py` from the repository root to check the current baseline, owner registers and VAL v0.2 integration cases and owner case references. This V0 check cannot certify the behavior of any referenced case.
 
 ## Acceptance plan
 
-| [Software Stack v0.3 §10](../design/IVX-SW/IVX_Software_Stack_v0.3.md#10-acceptance-plan-and-revision-record) | Minimum setup | Evidence that matters |
+| [Software Stack v0.4 §10](../design/IVX-SW/IVX_Software_Stack_v0.4.md#10-acceptance-plan-and-revision-record) | Minimum setup | Evidence that matters |
 |---|---|---|
 | T1 · Platform | Pi 4 and Q6A, recorded independently | Boot, panel and touch, HAL comparison, capability failures, one restart owner per process |
 | T2 · Native | Local media, radio, dials, Nina stopped and network disconnected | Usable native controls, correct feedback and honest unavailable states |
@@ -18,26 +18,28 @@ Run `python3 validation/check_register.py` from the repository root to check the
 | T6 · Package recovery | Isolated test media and recoverable test data | Power loss at activation and migration, transaction journal, compatible versions and first permitted write |
 | T7 · Vehicle | Isolated simulator, then authorized read-only feed | Provenance, expiry, no live dispatch and independent cluster continuity |
 
-Use the [VAL result definitions](../design/IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.1.md#21-result-semantics). Planned tests start as **NOT_RUN**. Keep the result specific to the candidate build, evidence tier and target. Record approval separately. A simulated receiver cannot close either hardware receiver case.
+Use the [VAL result definitions](../design/IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.2.md#21-result-semantics). Planned tests start as **NOT_RUN**. Keep the result specific to the candidate build, evidence tier and target. Record approval separately. A simulated receiver cannot close either hardware receiver case.
 
 ## Changing context during rotation
 
-**Cases** — HMI-T04, HMI-T08, HMI-T09 and AI-T18. Follow the [binding sequence](../architecture/diagrams/#changing-a-dial-binding).
+**Cases** — HMI-T04, HMI-T08, HMI-T09, AI-T18, API-T06/07 and VAL-IT31. Follow the [binding sequence](../architecture/diagrams/#changing-a-dial-binding).
 
 1. Start tuning radio with the right dial. Record physical ID, session, sequence, active binding revision and confirmed frequency.
 2. While turning, bring navigation forward. Verify that pending steps finish on a still-valid tuning binding or are discarded after cancellation. Map zoom must remain unchanged.
-3. Confirm synchronized zoom feedback. Inject an old-revision event followed by one valid new gesture. Expect exactly one zoom operation from the new gesture.
+3. Confirm the applied zoom face and ordered input cut. Inject a delayed event from before that cut followed by one valid new gesture. Expect exactly one zoom operation from the new gesture.
 4. Reconnect the dial and replay an earlier session event. Verify rejection until the new session is synchronized. Repeat during a Nina-requested temporary binding and stop Nina.
+
+5. Reapply FM after Nina loss. Reject a delayed request under the withdrawn binding. Confirm two new turns using the independently refreshed state revision for the second effect.
 
 Keep the input trace, binding transitions, feedback receipts and observed service revisions together. A screenshot alone cannot establish that the wrong service received zero requests.
 
 ## Call during assistant capture
 
-**Cases** — AUD-T16–T19, HMI-T11, AI-T14–T17. Use the [call sequence](../architecture/diagrams/#call-during-projection).
+**Cases** — AUD-T16–T19, HMI-T11, AI-T14/15/17, SEC-T14, VAL-IT07/09. Use the [call sequence](../architecture/diagrams/#call-during-projection).
 
-1. Pause music manually. Start permitted projected assistant capture. Introduce a ringing call and record the capture lease and actual route closure.
-2. Run separate answer and decline cases. On answer confirm exclusive call capture. On decline verify no restored assistant capture. Repeat with a failed route transition and check for unintended output.
-3. End the call. Confirm the assistant stays closed until fresh user activation and a new grant. Verify that music remains paused.
+1. Pause music manually. Run four trials, with Nina and the projected assistant each holding active and pending conversational capture separately. Inject a duplicate ring and a delayed grant. Verify immediate revocation on first ring, fenced callbacks and no call capture during ringing.
+2. Exercise answer with delayed release and with failed release. Exclusive call capture requires confirmed answer and verified backend cutoff. Check zero overlap and report unavailable local audio if isolation fails.
+3. Exercise decline, missed call and hang-up independently. Neither assistant may reopen conversational capture without fresh activation and authorization. Verify passive wake separately and preserve manual pause.
 
 Record policy decisions and backend enforcement as separate events. Use synthetic call references. Omit audio samples, phone numbers and transcripts from shared evidence.
 
@@ -59,7 +61,7 @@ Copy the [run record](run-record.md) for each target and scenario. Link evidence
 
 ## Experience Orchestration (planned)
 
-[IVX-EXP-001 §16](../design/IVX-EXP/IVX_Experience_Orchestration_v0.1.md#16-planned-acceptance-scenarios) adds EXP-T01–46 for activity/attention policy, binding sync and gesture races, agent presentation, phone and projected capture interruption, native fallback, recovery, driving-context invalidation and deterministic event ordering. All cases remain **planned** until a simulator or target run records the corresponding evidence tier.
+[IVX-EXP-001 §16](../design/IVX-EXP/IVX_Experience_Orchestration_v0.2.md#16-planned-acceptance-scenarios) adds EXP-T01–46 for activity/attention policy, binding sync and gesture races, agent presentation, phone and projected capture interruption, native fallback, recovery, driving-context invalidation and deterministic event ordering. All cases remain **planned** until a simulator or target run records the corresponding evidence tier.
 
 ## Security and privacy
 
@@ -67,7 +69,7 @@ Copy the [run record](run-record.md) for each target and scenario. Link evidence
 
 ## Cross-subsystem integration and release gates
 
-[IVX-VAL-001 §5](../design/IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.1.md#5-integration-acceptance-scenarios-and-failure-injection) adds VAL-IT01–30 with distinct evidence tiers V0–V8, deterministic fake services, per-board reports, receiver lab requirements and approved signing/power-loss gates. Use the [run record](run-record.md). Do not count unspecified, BLOCKED or INCONCLUSIVE tests as passed.
+[IVX-VAL-001 §5](../design/IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.2.md#5-integration-acceptance-scenarios-and-failure-injection) adds VAL-IT01–35 with distinct evidence tiers V0–V8, deterministic fake services, per-board reports, receiver lab requirements and approved signing/power-loss gates. Use the [run record](run-record.md). Do not count unspecified, BLOCKED or INCONCLUSIVE tests as passed.
 
 ## Native Infotainment (planned)
 

@@ -1,0 +1,413 @@
+# IVX — Implementation Roadmap
+
+| Document control | Value |
+|---|---|
+| Identifier | **IVX-IMP-001** |
+| Version | **0.2 · 20 December 2026** |
+| Status | **Practical delivery plan for review** — not a claim that code, CI or hardware integrations are working |
+| Priority | **Medium** as a document; **P0** for its initial repository and verification bootstrap |
+| Governing authority | [System Concept v0.6](../../system/IVX-SYS-001/), [Software Stack v0.4](../IVX-SW/IVX_Software_Stack_v0.4.md) |
+| Engineering inputs | [Platform v0.1](../IVX-PLT/IVX_Platform_and_Deployment_v0.1.md), [Experience v0.2](../IVX-EXP/IVX_Experience_Orchestration_v0.2.md), [HMI v0.2](../IVX-HMI/IVX_HMI_Architecture_v0.2.md), [Audio v0.1](../IVX-AUD/IVX_Audio_Architecture_v0.1.md), [Intelligence v0.1](../IVX-AI/IVX_Intelligence_Architecture_v0.1.md), [Connectivity v0.1](../IVX-CON/IVX_Connectivity_v0.1.md), [Vehicle v0.1](../IVX-VEH/IVX_Vehicle_Integration_v0.1.md) |
+| Proposed coordination | `ivx` pins integrations; `ivx-docs` holds approved contracts; code and image owners remain in their respective repositories |
+| Targets | Raspberry Pi 4 development/reference; Radxa Dragon Q6A (QCS6490, 8 GB) product prototype; desktop/host deterministic simulation |
+| Revision character | Proposed sequencing, ownership, repository layout, CI gates, exit criteria and risk register |
+
+## 1. Executive implementation choice
+
+**Build a demonstrably correct native experience first, not an all-at-once automotive distribution.** Parallelize two work streams from day one:
+
+1. **Host-executable vertical slice:** deterministic L8 Experience policy + Qt/QML shell + simulated typed native services + rotary interaction. It proves activity continuity, gesture safety, optimistic/pending/confirmed distinctions, independent native operation when Nina is stopped, and a policy-driven persona/card boundary. It can run without AGL, Theia, Q6A firmware, smartphone projection or live vehicle signals.
+2. **Platform qualification:** pin AGL UCB and BSP/layers, boot Raspberry Pi 4, obtain the **existing HAL** implementation, qualify graphics/USB/audio and assess Q6A firmware/provider constraints. Gradually package the already-proven services into the board image with a single declared lifecycle owner per process.
+
+Only then expand the common service backbone to real FM radio, media, Bluetooth calls, Nina integration, read-only vehicle observations, licensed projection and package-based updates. This is a risk-reduction sequence, **not** a waiver of mandatory CarPlay/Android Auto product requirements.
+
+**Implementation non-negotiables:** IVX is Linux/AGL, not Android; L8 runs without L6 Nina; L7 Qt Quick/QML renders while L8 arbitrates; Nina retains its general-purpose semantic/Metis/Pi loop and task memory outside L8; audio capture and focus belong exclusively to IVX-AUD; authoritative domain services own effects; live vehicle access begins read-only downstream of the existing FlexRay gateway and KUKSA/VSS; the independent instrument cluster owns mandatory displays; Perotheia/Theia is AUTOSAR-inspired with no formal conformance assumption; Theia owns **package** transactions, not assumed A/B root filesystem replacement. This roadmap does not authorize vehicle writes, develop a new HAL or fabricate CarPlay receivers.
+
+## 2. Verified GitHub snapshot versus intended system
+
+**Evidence checked 20 December 2026:** GitHub inventory of the `ivx-dev` organization's accessible repositories, each repository's default-branch recursive tree and README. Seven repositories exist. The six non-documentation repositories have no checked-in workflow under `.github/workflows/`; code-oriented repositories presently contain only README and LICENSE. The organization `.github` repository has LICENSE, README and `profile/README.md`. This is a **repository scaffold**, not an empty product design: `ivx-docs` already contains substantial architecture and accepted baseline references. No hosted Actions run, firmware image or board boot was observed in this inventory.
+
+| Repo | Existence observed | Current source state | Proposed responsibility and first substantive commit |
+|---|---|---|---|
+| [ivx](https://github.com/ivx-dev/ivx) | **Exists** | README/LICENSE only | Version-locked integration manifest, bootstrap command, CI integration matrix, release metadata; first commit = manifest schema and reproducible host checkout |
+| [ivx-docs](https://github.com/ivx-dev/ivx-docs) | **Exists** | Versioned architecture documents; source of authority | Reviewable ADRs, interface schemas, requirement-to-test traceability; first improvement = baseline consistency and contract register |
+| [meta-ivx](https://github.com/ivx-dev/meta-ivx) | **Exists** | README/LICENSE only | AGL downstream recipes, image/package groups, local session integration, common OEQA; first commit = pin-aware layer skeleton and parse check |
+| [meta-ivx-bsp](https://github.com/ivx-dev/meta-ivx-bsp) | **Exists** | README/LICENSE only | Pi 4/Q6A machine-specific recipes, overlays, firmware/machine configuration and board tests; first commit = explicit target matrix and checked machine overrides |
+| [ivx-device](https://github.com/ivx-dev/ivx-device) | **Exists** | README/LICENSE only | Versioned BOM, physical wiring, panel, power, mic, SDR and dials; first commit = known-vs-unverified hardware manifest |
+| [ivx-hmi](https://github.com/ivx-dev/ivx-hmi) | **Exists** | README/LICENSE only | Qt/QML shell, native cards, activity surfaces, persona/content WebView hosts and input feedback; first commit = headless/desktop sample shell + test harness |
+| [ivx-dev/.github](https://github.com/ivx-dev/.github) | **Exists** | README/LICENSE and org profile | Shared CI **reusable workflow templates**, issue/PR templates, contribution guidance; first commit = reusable lint/contract workflows (opted into by callers) |
+
+**Planned repositories, not observed** (do not link to a non-existent remote as though created):
+
+| Proposed repo | First owned deliverable | When to create, not before |
+|---|---|---|
+| `ivx-experience` | L8 deterministic policy reducer, CBM, activity/presentation contracts, simulator | Immediately, after agreeing initial service envelope |
+| `ivx-platform` | Existing-HAL adaptation, peripheral session, lifecycle/health/deployment contract tests | After obtaining HAL maintainer and revision; fake adapter may be developed earlier without claiming HAL compatibility |
+| `ivx-infotainment` | L5 native media/radio/navigation/phone/settings domain interfaces and providers | After establishing initial cross-repo service contract; can start with in-memory fakes in `ivx` integration tests |
+| `ivx-audio` | Audio lease/focus/capture policy and PipeWire/WirePlumber adapters | Once policy contract has owner and fake backend test harness |
+| `ivx-connectivity` | Bluetooth sessions, phone policy, common projection service and segregated vendor receivers | Once session/version semantics approved; receiver assets gated by license |
+| `ivx-vehicle` | KUKSA/VSS read-only observation, scope/freshness, zero-dispatch capability gateway | After deployed VSS catalog and gateway ownership verified |
+| `ivx-firmware` | Exact Elecrow ESP32 rotary firmware and host-face protocol | After identifying purchased hardware/transport; Godwit is a reference, not a deployed IVX firmware tree |
+
+Nina/Metis/Pi and Perotheia/Theia upstream repositories are **external dependencies**, not new `ivx-dev` repos or automatic forks. Their actual source revisions, licensing and authorized integration methods need verification. A separate `ivx-nina` fork or `meta-perotheia` layer is **not** presumed. If topology changes, record an ADR, dependency owner and migration.
+
+## 3. Proposed workspace and per-repository layouts
+
+Maintain **multi-repo source ownership** with `ivx` as a small pinned integration manifest and orchestration entry point; do not make `ivx` a monolithic shadow copy of the others. A workspace checkout may look like:
+
+```text
+ivx-workspace/                           # developer checkout, not a new repo
+├── ivx/                                 # existing: manifest, bootstrap, release locks
+│   ├── manifests/{dev,ci,pi4,q6a,release}.yaml
+│   ├── schemas/manifest.schema.json
+│   ├── scripts/{bootstrap,doctor,run-host-tests,build-image}
+│   ├── integration/{scenarios,fixtures,expected}
+│   ├── release/{bill-of-materials,attestations}
+│   └── .github/workflows/
+├── ivx-docs/                            # existing: stable IDs, ADRs and specifications
+├── meta-ivx/                             # existing: common AGL/OE layer
+│   ├── conf/layer.conf
+│   ├── recipes-core/{images,packagegroups,systemd}/
+│   ├── recipes-ivx/{hmi,experience,infotainment,audio,connectivity,vehicle}/
+│   ├── recipes-connectivity/
+│   ├── lib/oeqa/
+│   └── .github/workflows/
+├── meta-ivx-bsp/                         # existing: per-machine and firmware metadata
+│   ├── conf/{layer.conf,machine,include}/
+│   ├── recipes-kernel/
+│   ├── recipes-bsp/
+│   └── lib/oeqa/
+├── ivx-device/                           # existing: mechanical and electrical evidence
+│   ├── bom/ ├── wiring/ ├── assemblies/ └── validation/
+├── ivx-hmi/                              # existing: Qt/QML presentation
+│   ├── src/{shell,activities,components,persona,webcontent,dials}/
+│   ├── qml/ ├── assets/ ├── tests/ └── cmake/
+├── ivx-experience/                       # proposed: deterministic L8
+│   ├── contracts/ ├── src/{activity,attention,bindings,presentation}/
+│   ├── tests/{unit,contract,scenario,fault}/ └── simulator/
+├── ivx-platform/                         # proposed: bounded host platform adapters
+│   ├── contracts/ ├── src/{hal-adapters,peripherals,lifecycle,health}/
+│   ├── deployment/ └── tests/
+├── ivx-infotainment/                     # proposed: L5 domain owners
+│   ├── contracts/ ├── src/{media,radio,navigation,phone,settings}/
+│   ├── adapters/ └── tests/
+├── ivx-audio/                            # proposed: focus/capture authority
+├── ivx-connectivity/                     # proposed: phone/projection transports
+├── ivx-vehicle/                          # proposed: read-only observation boundary
+└── ivx-firmware/                         # proposed: ESP32 control/display firmware
+```
+
+All example directory names are **suggested**, not existing paths. Avoid nested Git repositories as implicit dependencies: `ivx` locks remote URLs and immutable commit SHAs, bootstrap materializes separate checkouts, and CI verifies the manifest against an explicit schema. Each implementation repo is independently testable, licensable and releasable. The image layer consumes tagged immutable source artifacts, not arbitrary developer worktrees.
+
+### 3.1 Manifest contract (proposed)
+
+Each manifest entry has `name`, `remote`, `sha`, `role`, optional `license_evidence`, `compatibility`, `target` and `source_kind`. A `sha` is an immutable full hash. Upstream AGL release, BSP layer, Qt, Theia and Nina revisions require their **own** explicit lock entries and legal/technical reviews. PR CI may test a changed head SHA in a **temporary candidate lock** without mutating main/release manifests.
+
+```yaml
+# ILLUSTRATIVE only. No SHA values fabricated; unresolved entries fail release validation.
+formatVersion: 1
+manifestId: host-development
+targets: [linux-host]
+repositories:
+  - name: ivx-docs
+    remote: https://github.com/ivx-dev/ivx-docs.git
+    sha: "<verified-full-commit-sha-required>"
+    role: documentation
+  - name: ivx-hmi
+    remote: https://github.com/ivx-dev/ivx-hmi.git
+    sha: "<verified-full-commit-sha-required>"
+    role: application
+# Product image locks must additionally pin AGL, meta-ivx, BSP, toolchain,
+# approved external Nina/Theia and licensed components.
+```
+
+**Release input rule:** no unresolved placeholder is allowed in a promoted integration manifest; the above sample is specification text only.
+
+### 3.2 Boundaries that must not drift
+
+| Interface between repositories | Final authority | First fake | Later real adapter |
+|---|---|---|---|
+| L7↔L8 presentation, activity, CBM | EXP state/policy; HMI applied ack | In-memory event/reducer | Versioned IPC, actual QML and Elecrow input |
+| Nina↔L8 and domain services | Nina retains tasks; EXP presentation; L5 service executes | Deterministic Nina scripted emitter | Actual Nina external port, **no invented AI internals** |
+| HMI↔L5 native capabilities | L5 service controls state/permissions | Fake radio/media/navigator | PipeWire/media, SDR, GNSS/map provider |
+| AUD↔Phone/Projection | AUD focus/capture; Phone logical call | Scripted incoming call, fake audio routes | BlueZ/HFP and approved receiver |
+| PLT↔peripherals | Existing HAL authoritative; HMI/EXP bind meaning | Fake physical detents/ack | Discovered actual HAL, Elecrow USB/firmware |
+| VEH↔KUKSA | Trusted observation and authorized read | Isolated VSS simulator | Existing external FlexRay gateway and authorized KUKSA |
+| Theia↔deployed services | Theia package acceptance, one supervisor per child | Fake health/transaction journal | Actual AGL/Perotheia, power-loss validated |
+
+Use [IVX-EXP §12](../IVX-EXP/IVX_Experience_Orchestration_v0.2.md#12-public-logical-interfaces-and-consistency-contract) and [IVX-AI §4](../IVX-AI/IVX_Intelligence_Architecture_v0.1.md#4-nina-external-integration-contract) as domain specializations of [API v0.1](../IVX-API/) and [SEC v0.1](../IVX-SEC/). Qualify the deployed transport and authenticated identity binding separately. Do not select gRPC, D-Bus or Theia messaging just because a document example uses JSON.
+
+## 4. Dependency graph and critical paths
+
+```mermaid
+flowchart TD
+  A["M0: CI, docs contracts, manifest and host simulator"] --> B["M1: HMI + L8 native vertical slice"]
+  A --> P["P1: Pi4 reference boot and existing HAL inventory"]
+  A --> Q["P2: Q6A BSP and firmware qualification"]
+  B --> C["M2: native services, navigation, settings and audio"]
+  B --> D["M3: Nina external adapter and task/card integration"]
+  P -. bench evidence .-> C
+  Q -. bench evidence .-> C
+  C --> E["M4: Bluetooth phone/HFP and audio routing"]
+  E --> F["M5: licensed CarPlay + Android Auto receiver validation"]
+  C --> V["M4: read-only KUKSA and actual peripheral integration"]
+  P --> G["M5: Theia package transaction prototype"]
+  Q --> H["M6: Q6A integrated image and hardware readiness"]
+  F --> H
+  V --> H
+  G --> H
+  D --> H
+```
+
+The graph is a **proposed** dependency map, not calendar scheduling. Receiver licensing/integration and Q6A firmware are independent external blockers, so their procurement and eligibility investigation starts during M0 even though product acceptance is later. The order can advance host/simulator work while hardware/provider access is blocked; it cannot reclassify those blockers as passed.
+
+## 5. Milestone plan and evidence gates
+
+| Milestone | Workstream and tangible deliverable | Dependencies | Exit gate (no “done” without evidence) |
+|---|---|---|---|
+| **M0 — Engineering foundation** | Pin source inventory and docs; create minimal toolchain/format rules, manifest validator, shared contracts scaffold, host simulator runner, CI; record hardware inventory | Candidate source lock, API v0.1 and SEC v0.1 | PR on every initial code owner runs lint/build/unit; pinned checkout produces identical dependency SHAs; simulated golden trace reproducible |
+| **M1 — Usable desktop cockpit** | Qt/QML shell, L8 reducer/activity manager, fake radio/volume/settings, fake dial + face ack, persona placeholder independent of Nina; one scripted card | M0 | HMI-T02–04 and EXP-T01–07, T15–18, T32–33 pass in host test tiers; native still usable with agent absent |
+| **P1 — Pi platform reference** | Boot and measure the Pi 4 AGL Vimba reference candidate, panel/touch/USB/audio/unit inventory; select compositing/launcher policy; collect existing HAL source | Physical Pi4 and image | Pi portion of SW T1 and PLT-T01–03 documented; no unsupported blanket Q6A claim |
+| **P2 — Q6A metadata/bring-up** | Independently verify Radxa/Qualcomm layer ownership, firmware/license and graphics kernel+DTB; minimal image, then Qt panel/USB | BSP and vendor evidence | `bitbake -p` and controlled build; boot log and 1280×400 panel/touch test and Q6A portion of SW T1 and PLT-T01–03 before passing G2 |
+| **M2 — Native domains and audio** | Service-owned media/radio/volume, audio focus/capture fake→PipeWire, RTL-SDR FM bench, navigation, settings, notifications and read-only climate | M1, platform audio discovery | Native FM/volume independent of Nina; INF-WP04/07, AUD lease tests and HMI-T10/12/25; no double duck, no mistaken confirmed state |
+| **M3 — Nina integration** | Nina persona WebView candidate, semantic `PresentationRequest`/`ActionOutcome` adapters, task suspend/resume and ephemeral dial offers | M1, Nina actual source/API audit | Nina stopped/crashed tests; denied/uncertain operations correct; no unauthorized WebView bridge; external conversation loop preserved |
+| **M4 — Phone and read-only vehicle** | Bluetooth pair/HFP/call policy and duplex path; actual read-only KUKSA observation/freshness; ESP32 real firmware and binding sync | M2; HAL + phone + gateway evidence | SW T3/T7, CON-T01–04/07, VEH no-write tests; EXP call/gesture/failure cases on bench |
+| **M5 — Projection and packages** | Separate approved CarPlay and Android Auto receiver evaluation; Theia process/OTA experimental service, journaled signed package recovery | CON vendor access, PLT/Theia target constraints | SW T4/T6. Each receiver independently passed; test both reversible and irreversible migrations with power cuts; one restart owner |
+| **M6 — Product prototype decision** | Integrate Q6A image and native+Nina+phone+vehicle ecosystem; platform latency, audio acoustics, security/privacy, licensing, hardware evidence | M0–M5, P1/P2 and G0–G5 evidence, product dependencies resolved | Full SW T1–T7 and subsystem acceptance matrix, per-board reports, zero P0 architectural defects, signed reproducible release candidate |
+
+### 5.1 What we can start immediately
+
+- Implement and test deterministic EXP activity/presentation/binding reducer with **fake** services and fixed scenario traces: [EXP-WP01–05, WP13; EXP-T01–46](../IVX-EXP/IVX_Experience_Orchestration_v0.2.md#15-work-packages-and-code-ownership).
+- Create the QML shell/activity cards and fake dial host-feedback path without depending on full Nina, SDR, CarPlay or AGL build.
+- Define minimal versioned envelope: authenticated source identity, service session/epoch, request/event ID, expiration, source revision, interaction result, current snapshot and ordering.
+- Bootstrap independent GitHub Actions for documentation schema, host unit tests and eventual cross-repo integration.
+- Start parallel acquisition of Pi4 reference hardware, existing HAL maintainer/revision, Q6A firmware/BSP, actual Nina IPC and separate projection receiver/licensing evidence.
+
+**Do not postpone provider access, firmware rights, physical wiring or legal review until the “projection milestone.”** Their evidence, not just code, controls project feasibility.
+
+## 6. CI design — establish real gates before the first implementation PR
+
+**Inventory rechecked 20 December 2026.** The seven visible default-branch trees include three [ivx-docs workflows at 1a5bb29](https://github.com/ivx-dev/ivx-docs/tree/1a5bb29e74c4acdc362b3057d0e99ca6edbacbb1/.github/workflows). They check the radio model, service profile and validation register. No workflow files were present under `.github/workflows/` in `ivx`, `ivx-hmi`, `ivx-device`, `meta-ivx`, `meta-ivx-bsp` or the organization `.github` repository. A documentation check cannot qualify implementation CI, board boot or audio.
+
+The following implementation workflows are proposals. Pin reusable workflows and local callers to reviewed revisions with minimum permissions. Keep credentials and signing keys out of untrusted PRs.
+
+### 6.1 PR checks and merge gate
+
+| CI class | Trigger / scope | Required evidence |
+|---|---|---|
+| **Docs/contract** | PR touching `ivx-docs`, `contracts/` or APIs | Markdown/YAML/JSON schema validity, link/path resolution within repo, ADR/ID uniqueness, schema compatibility and breaking-change declaration |
+| **Static source** | Every implementation PR | Formatter, lint, warnings policy, C/C++/QML/firmware static checks appropriate to language; no compiler warnings silently ignored |
+| **Dependency trust** | Every PR with dependencies/build metadata | Pin integrity, license inventory, vulnerability review (with reviewed suppressions and expiry), generated-code reproducibility and provenance |
+| **Host unit** | Every implementation PR | Deterministic reducer state tests, service state machines, protocol serialization, input sequence/expiry, mock backend errors |
+| **Contract** | Every changed external service interface | Producer and consumer fixtures; compatibility against last pinned release and new candidate; unknown-field/unknown-version handling |
+| **Integration simulation** | Relevant app/service PRs and manifest candidate | Boot fake service graph, replay acceptance traces with event reordering, failure injection, independent Nina-off tests |
+| **Image metadata** | Changes to `meta-ivx`, `meta-ivx-bsp` or pinned layers | BitBake parse/layer checks, dependency/provider collision, license/manifest output; image build when eligible runners available |
+| **Native UI** | HMI PR | QML load/layout tests, resource isolation, input mapping, screenshot/golden checks with controlled fonts/device scale |
+| **Security** | Auth/profile/IPC/network/deployment changes | Negative permission tests, fuzz/sanitizer runs where feasible, secret scan, SAST/SBOM, restricted bridge tests |
+| **Release integration** | Pinned manifest PR and promotion | Exact-source checkout, targeted builds, contract suite, artifact hashes, package license/binary manifests, signed release candidate after approval |
+
+**Gate distinction:** host policy simulator and parse checks can be merge-blocking from M0. Hardware, OTA and approved receiver tests initially appear as **required milestone evidence with an explicit BLOCKED state** rather than a misleading successful CI tick. Before M6 product release, all declared mandatory hardware/phone/receiver tests must pass in their proper tier, not be waived because runners are unavailable.
+
+### 6.2 Workflow and runner architecture
+
+Proposed local callers: `.github/workflows/pr.yml` (format, unit and contracts), `integration.yml` (manifest-triggered compatibility), `nightly.yml` (extended simulation, sanitizers, fuzz corpus and SBOM) and `release.yml` (tagged protected environment; manual approval for signing and promotion). Version reuse contracts from `ivx-dev/.github/.github/workflows/` **after implementation**, pinning referenced revision rather than tracking mutable main. Restrict default `GITHUB_TOKEN` to `contents: read`, `pull-requests: read` and minimal write permissions for the exact publication step.
+
+Runner tiers:
+
+| Tier | Infrastructure | Tests | Caution |
+|---|---|---|---|
+| H0 · hosted Linux | Standard GitHub Actions; no privileged device access | Docs, host CMake/Qt where installable, unit, pure policy, fixture validation, schema compatibility | Cannot prove AGL board, actual USB sync, RF or receiver certification |
+| H1 · containerized build | Pinned container and toolchain cache, long-running controlled worker | Yocto parse, SDK compile, QML smoke, packaging metadata, selected cross-build | Don't assume hosted disk/RAM suffice for full AGL image |
+| H2 · trusted self-hosted builder | Isolated runner with persistent Yocto downloads/sstate and controlled caches | Complete Pi/Q6A images, SBOM, reproducibility comparison, signed immutable artifact candidate | Pin runner image and trust boundaries; do not expose signer to arbitrary PR |
+| H3 · lab hardware runners | Managed Pi4/Q6A bench with USB relay, serial console, programmable power, audio loopback and exact devices | Cold boot, touch/panel, SDR, Elecrow dials, microphone/call, suspend, fault injection, power-loss OTA | Physical results require timestamps, operator safety and board identifiers |
+| H4 · licensed phone/receiver lab | Approved receiver implementations, tracked phone/OS combinations and legal entitlements | CarPlay and Android Auto independently, HFP routing, viewport, double-duck, disconnect | Proprietary artifacts never uploaded to public CI |
+
+**Artifact policy:** PRs upload only sanitized test reports and short-lived binaries where licensing permits; releases retain SHA256 digest, build provenance, manifest, image/package and firmware identifiers, SPDX/CycloneDX SBOM, license obligations, test report and approval record. No private Nina conversation, phone contacts, raw recordings, credentials or firmware secrets in logs. Review retention and artifact access.
+
+### 6.3 Sample minimal caller workflow (proposal; not yet committed)
+
+```yaml
+name: pr
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@<PIN_REVIEWED_FULL_COMMIT_SHA>
+      - name: Run repository-owned verification
+        run: ./scripts/ci/host-check.sh
+```
+
+Every repository must actually supply and locally test the called script before enabling the gate. The placeholder SHA is **deliberate**; do not commit an unresolved digest as runnable CI. Adopt repository-specific dependencies and allowed tool versions explicitly, not hardcoded across all languages. This document does not falsely claim CI has run.
+
+## 7. Test pyramid and traceability strategy
+
+Tests are specified by **contract and evidence tier**, not just by test runner. Each test record carries the stable design ID, repo commit SHA, integration lock SHA, target/board revision, firmware/image hash, prerequisite capabilities, stimulus, observed transitions, timestamps, redacted logs, result **PASS/FAIL/BLOCKED/NOT_RUN**, and reviewer. `NOT_RUN` cannot be counted as pass. Simulator tests must carry `simulation=true`, and read-only vehicle vs synthetic VSS sources require separate credentials and provenance.
+
+| Tier | What it proves | Examples and original acceptance families |
+|---|---|---|
+| **Unit (always PR)** | State transitions and bounded components | EXP event reducer, attention ordering, epoch/revision, CBM gesture latch; AUD focus leases; VEH freshness mapper; CON session state |
+| **Component contract (always PR)** | Producer/consumer agreement and denial | No stale `InteractionResult`, service `ActionOutcome` confirmed vs unconfirmed, audio capture denied, vehicle zero-dispatch |
+| **Deterministic integration (PR/continuous)** | Event ordering and process interactions with fakes | EXP-T02–07, T10–18, T21–23, T32–35; HMI-T03–09, HMI-T15–17; AI-Txx of related scenarios |
+| **Property/fuzz/negative (nightly + sensitive PRs)** | Fail-closed under malformed and adversarial inputs | Duplicate/out-of-order USB event, session collision, expired auth, web bridge injection, unknown schema, lost ack, race after manual correction |
+| **Desktop HMI (PR/continuous)** | Render and layout behavior under controlled environment | 1280×400 QML, card expand/dismiss, persona crash, web isolation; **not** receiver/board approval |
+| **Platform qualification (nightly/lab)** | Actual board and image integration | PLT-T01–09, SW T1–T2, panel/touch transform, SDR FM, AEC measurement, PipeWire/WirePlumber, reconnect and suspend |
+| **Phone and receiver (licensed lab)** | Real profile and vendor-permitted projection | CON-T01–10, mandatory distinct CarPlay and Android Auto tests, authorized viewport and call handoff |
+| **Vehicle read-only (simulator + bench)** | Trust and freshness behavior | VEH-Txx, SW T7, live gateway mapping; no write, independent cluster |
+| **OTA recovery (isolated lab)** | Authenticated update and data survivability | SW T6, PLT-T06–07, invalid signed set, power cuts during activation and migration |
+| **End-to-end release** | Integrated product candidate readiness | SW T1–T7, EXP-T01–46 relevant tiers, traceable blockers and per-target evidence |
+
+Automate **contract outcome**, not merely invocation. For example, “radio tune request sent” is not a pass unless backend confirmed frequency; “audio focus requested” is not a pass unless measured route/attenuation agrees; “webview opened” is not a pass unless untrusted bridge access is denied. A simulated companion image cannot close an actual CarPlay certification blocker.
+
+### 7.1 Golden scenario traces (first executable artifacts)
+
+Store an ordered canonical fixture in `ivx/integration/scenarios/` and expected semantic decisions in `expected/`; each owning service repository also has smaller unit fixtures. Start with:
+
+| Trace | Inputs | Non-negotiable assertion | Document |
+|---|---|---|---|
+| S01 · Input switching | right dial tune; foreground switches to nav mid-gesture | No detent is retargeted to zoom until gesture boundary + acknowledged binding | [EXP §7](../IVX-EXP/IVX_Experience_Orchestration_v0.2.md#7-context-binding-manager-physical-controls-without-semantic-firmware), EXP-T02–07 |
+| S02 · Nina fails | Task card and temporary binding, Nina dies | Remove dependent grants. Confirm a fresh native FM operation and preserve unrelated native input. | VAL-IT31/35, API-T07 |
+| S03 · Call preempts capture | Both assistants independently, active and pending, duplicate ring and delayed release | Fence both on first credible ring. No call capture before verified release and answer. No automatic reactivation. | VAL-IT07/09, SEC-T14 |
+| S04 · Manual pause | media manually paused before navigation and call | No unsolicited resume | AUD, EXP-T20 |
+| S05 · Denial vs confirmation | Nina volume request, async ack, out-of-order actual state | No false `CONFIRMED`, current manual revision wins | AI §4, EXP-T17–19 |
+| S06 · Vehicle stale | valid cabin sample → expired → gateway outage | Unavailable/unknown not parked; zero live write | VEH, EXP-T29–30 |
+| S07 · Profile change | cards, contacts, pending confirmation and rotary lease | All old-profile privileges/frames rejected | AI §10, EXP-T36 |
+| S08 · Package recover | interrupt activation/migration | Journal and compatible package/data restored or forward recovery isolated | SW §3.1, PLT §6 |
+
+For a trace, compare **semantic normalized events** (and correlation IDs) rather than fragile render frames alone. Randomized event scheduling should produce identical decisions given identical causal order and policy version; where independent events commute, compare permitted partial-order outcomes instead of naively expecting one global order. Record seeded permutations to reproduce failures. Require explicit evidence for user gesture “begin/end” semantics and audio capture close before applying real physical claims.
+
+### 7.2 Release acceptance gates (proposed)
+
+- **Gate G0:** All repos pinned, tests labeled by evidence tier, compile and unit/contract checks reproducible.
+- **Gate G1:** Native HMI, fake services and L8 operate without Nina, with no wrong-capability input.
+- **Gate G2:** Actual board capabilities documented; Pi4 and Q6A use common API and independently passed required display/input/USB/audio tests.
+- **Gate G3 · M2** requires FM and media provider effects, measured audio policy and native coverage below.
+- **Gate G4 · M3 and M4** requires independent Nina isolation and recovery evidence plus verified phone, physical controls, read-only KUKSA and cluster isolation. Apply the split in [VAL §9](../IVX-VAL/).
+- **Gate G5:** Both projection receivers have licensing/technical evidence; Theia signed package update and recovery proven with power cuts.
+- **Gate G6 · M6** requires G0–G5 evidence and a signed Q6A candidate with complete privacy, security and hardware acceptance, zero unresolved P0 and no unaccepted P1 blocker.
+
+Use [VAL §9](../IVX-VAL/) as the gate authority. G0 maps to M0, G1 to M1, G2 to P1 and P2 together and G5 to M5. Record status per build, target and tier. M2 development can start with fakes while both board reports are pending.
+
+| Native work in M2 | G3 evidence | Later integration |
+|---|---|---|
+| INF-WP04 navigation | INF-T08/09 and VAL-IT33. Test actual basic guidance, offline limits, loss of fix and stale prompts. | M4 independent cluster, M6 approved map data and provider rights |
+| INF-WP07 settings and notices | INF-T14/15 and VAL-IT34. Fail a save and switch profiles. | M4 revoked phone data and stale notices |
+| INF-WP07 climate | INF-T13, labelled simulation and unavailable controls with zero live writes | M4 VAL-IT13 with actual read-only source |
+
+A gate can be **blocked** by inaccessible vendor assets or a missing HAL revision. Never downgrade a mandatory product capability to optional solely for passing a test.
+
+## 8. Coding-agent work packages and pull-request discipline
+
+Each implementation task must include **one accountable repository and smallest independently reviewable seam**, a linked design/ADR section, interface revision, prerequisite fakes, concrete commands to run, positive and negative tests, expected evidence and declared non-goals. Do not assign multiple coding agents overlapping ownership of the same API or let each invent a different message envelope.
+
+| Package | Owner repo | First PR outcome | Required dependency / test |
+|---|---|---|---|
+| IMP-WP01 | `ivx` | Manifest schema, lock validation, `doctor`/bootstrap stub with test | Independent repo SHA checks and clean checkout |
+| IMP-WP02 | `ivx-dev/.github` | Reusable docs/host verification and PR template | Sample caller passes; pin action sources |
+| IMP-WP03 | `ivx-docs` | Maintain reviewed API/SEC baseline and bind implementation evidence to versions | API-T01–10 and SEC-T01–28 mapped to owners. Verify trust, limits, compatibility and transport per candidate. |
+| IMP-WP04 | `ivx-experience` (create) | Deterministic activity/attention reducer, fake event source | EXP-WP01–03/13, scenario S01/S02 |
+| IMP-WP05 | `ivx-hmi` | Minimal Qt/QML native shell and cards with fake service states | Host QML smoke, no Nina dependency |
+| IMP-WP06 | `ivx-experience` + HMI separately | Binding descriptor and applied-ack barrier, fake dials | No wrong-target gesture, lost-ack test |
+| IMP-WP07 | `ivx-device` | Hardware revision/BOM and physical interface register | Identified 7.9-inch panel, Elecrow, microphone, SDR, power |
+| IMP-WP08 | `meta-ivx` | Common layer and image parsing with pinned AGL baseline | BitBake layer graph and package/license inventory |
+| IMP-WP09 | `meta-ivx-bsp` | Pi/Q6A machine experiment split and firmware audit | Pi reference boot; Q6A provider conflict resolved |
+| IMP-WP10 | `ivx-platform` (create when HAL source known) | Adapter and supervisor/health test harness | PLT-T02–05; never duplicate existing HAL |
+| IMP-WP11 | `ivx-infotainment` (create) | Native audio/media/radio capability API and fake/real separation | SW T2, denied/unconfirmed results, RTL-SDR proof |
+| IMP-WP12 | `ivx-audio` (create) | Independent focus/capture policy, fake→PipeWire/WirePlumber | AUD-Txx; call capture interruption and manual pause |
+| IMP-WP13 | `ivx-connectivity` (create) | Phone session model and simulated receiver, gated real adapters | CON-T01–04 first; distinct T05/T06 vendor evidence later |
+| IMP-WP14 | `ivx-vehicle` (create) | Scoped read-only VSS adapter and no-write gateway | VEH zero dispatch and stale provenance tests |
+| IMP-WP15 | `ivx-experience` + Nina external owner | Nina semantic adapter; restricted persona host in HMI | EXP-T11–18, HMI-T26–31, AI task persistence |
+| IMP-WP16 | `ivx-platform` / `meta-ivx` | Theia supervisor experiment and signed package journal | PLT-T05–07 with power cut and compatible migration |
+| IMP-WP17 | `ivx` | Integration harness, pinned cross-repo build and evidence index | S01–S08, release gate dossier |
+| IMP-WP18 | `ivx` with subsystem owners | Q6A integrated candidate and licensing/validation report | SW T1–T7, CON projection independently, G6 |
+
+**PR contract template:** `Design reference`, `Owner/repo`, `One bounded change`, `API/schema impact`, `Positive tests`, `Negative/failure tests`, `Evidence tier (host/bench/board/receiver)`, `Hardware or external blocker`, `Backward compatibility`, `Revert strategy`. Avoid a single PR that simultaneously introduces a new IPC, Qt renderer, audio policy and firmware.
+
+### 8.1 Initial backlog in implementable order
+
+| Order | Issue title / deliverable | Exit definition |
+|---|---|---|
+| 01 | `[ivx] Validate and pin repository integration manifest` | One CLI verifies exact SHAs and rejects missing/mutable placeholders |
+| 02 | `[docs] Pin API profile and SEC constraints for host tests` | Two independent fixture producers/consumers agree on schema and denial |
+| 03 | `[CI] Add host lint/unit/contract required checks` | GitHub Actions workflow actually runs on a PR; archived logs |
+| 04 | `[experience] Reducer + activity state machine` | Pure deterministic seeded scenario tests, startup without Nina |
+| 05 | `[hmi] Qt shell + fake service surfaces` | Native radio/volume/control surface on host |
+| 06 | `[experience/hmi] Binding barrier and gesture race` | No old/new binding mix during acknowledgment loss |
+| 07 | `[platform] Inventory existing HAL and AGL units` | Revision, license, endpoints, process owners, runbook |
+| 08 | `[bsp] Pi reference image boot and report` | Reproducible serial boot, panel and touch evidence |
+| 09 | `[bsp] Q6A vendor firmware/layer evidence` | Unambiguous provider and permission record or explicit blocked result |
+| 10 | `[audio+infotainment] Service-owned volume/media and independent focus` | Fake→real provider tested with manual pause and capture denial |
+| 11 | `[nina] Discover upstream external ports and establish adapter` | No direct Nina internal-state coupling; task/card continuity tests |
+| 12 | `[connectivity] Phone session/HFP provider qualification` | One call owner, duplex, grant revocation |
+| 13 | `[vehicle] KUKSA read-only bridge and source freshness` | No writes, correct scope, expired sensor invalidation |
+| 14 | `[release] Reproducible image/package and power-loss suite` | Complete run dossier and explicit blocked vendor features |
+
+Owners should convert these into GitHub issues **only after choosing repo ownership and acceptance contracts**; this roadmap creates no issues and promises no dates.
+
+## 9. Packaging, OTA, security and supply-chain guardrails
+
+**Build versus deployment:** Yocto builds initial board image and packages through `meta-ivx`; machine configuration stays in `meta-ivx-bsp`. Theia, if integrated and qualified, owns signed **package-set activation**, quiescence, health acceptance, journaled recovery and compatible data version migration. Systemd/AGL application manager/Theia each supervise only assigned processes. The release manifest must distinguish initial OS image, application package set, firmware payload and persistent schema; a package updater does not magically recover an unbootable kernel or bootloader.
+
+**Signed release gating:** isolate build/test runners from signing permissions. On protected release approval, attest the exact pinned source, package hashes, license/SBOM and target. Verify untrusted, stale, wrong-board and incompatible packages are denied. Migration requires either reversible compatible data snapshot or tested forward-only recovery path; test power cut at activation and migration. No A/B root filesystem or standard AUTOSAR compliance is presumed.
+
+**Security minimum:** identity comes from authenticated IPC, not caller-provided JSON; least-privilege app/agent access; separate Nina persona WebView from untrusted content; never expose vehicle writes or microphone grants through HMI cards; user/profile scope on caches and sessions; exclude keys/contacts/message bodies/recordings from logs. Real IVX-SEC review and threat model remain prerequisites for product-grade security claims.
+
+**Hardware/product constraints:** physical Pi4 and Q6A acceptance separately; Q6A vendor firmware, boot chain and acceleration need proof; RTL-SDR reception, USB microphone AEC reference, rotary touch+RGB protocol need real bench tests. AGL Vimba 22.0.1 is **offline-inspected reference material**, not verified IVX runtime. The TrailCurrent Godwit reference is explicitly unfinished and not ready for deployment in a vehicle. Both CarPlay and Android Auto require separate lawful receiver access, approval and behavior testing.
+
+## 10. Decision log, blockers, risk treatment and stop/go rules
+
+| Risk ID / priority | Concrete blocker or design gap | Immediate action | Do not claim until |
+|---|---|---|---|
+| IMP-R01 P0 | Existing HAL source/API version unidentified | Obtain owner, revision, license and existing tests | HAL adapter compatibility passed on fake and boards |
+| IMP-R02 P0 | Q6A layer/firmware/graphics constraints and provider overlap | Freeze vendor layer selection and required firmware license matrix | Q6A parses, builds, boots and runs panel/USB |
+| IMP-R03 P0 | CarPlay receiver access and approved viewport unknown | Start vendor/certification inquiry and device matrix | CarPlay permission and receiver acceptance |
+| IMP-R04 P0 | Android Auto receiver access and approved viewport unknown | Separate receiver legal/technical inquiry | Android Auto permission and receiver acceptance |
+| IMP-R05 P1 | Actual Nina IPC and Pi/Metis integration surface not audited | Pin source and inspect external API; create adapter fixtures | Nina end-to-end typed request/task/card and failure trace |
+| IMP-R06 P1 | L8/7 dial device-ack barrier unproven | Verify exact hardware/firmware + atomic host mapping | No lost/wrong event under reconnect and remap |
+| IMP-R07 P1 | PipeWire HFP/AEC/acoustic target not measured | Backend inventory, capture/focus fake, real bench loopback | Actual focus/capture revocation and intelligibility evidence |
+| IMP-R08 P1 | AGL Pi4 image not yet booted for IVX | Record clean image boot and unit/process inventory | Reproducible native shell on Pi reference |
+| IMP-R09 P1 | Theia TIPC, ABI and recovery unqualified | Compile, heartbeat, lifecycle and isolated package tests | Signed update and interrupted migration recovery proven |
+| IMP-R10 P1 | Navigation provider/GNSS/map redistribution undecided | Evaluate licenses, offline/online behavior and guidance API | Functional tested navigation provider |
+| IMP-R11 P1 | No GitHub Actions workflows in inventoried repos | Add minimal caller+reusable PR checks | Real green run for checked commit |
+| IMP-R12 P1 | Security, privacy consent and driver distraction policy open | IVX-SEC and HMI review, policy/test record | Product threat model, rights and human-factors gate |
+| IMP-R13 P1 | Stale dial events cross an unproven physical boundary | Apply SW v0.4 and API §7, qualify the host and firmware on both boards | VAL-IT01/16/31 with zero wrong-target effects |
+| IMP-R14 P2 | Actual vehicle gateway/VSS mapping and freshness unverified | Inspect deployed KUKSA read grants, catalog and source evidence | Actual read-only observed feed, provenance and denial |
+| IMP-R15 P2 | Hardware BOM/power/EMC and lab coverage incomplete | Version the device register and bench fixtures | Signed hardware qualification evidence |
+
+**Stop rules:** Missing evidence yields BLOCKED/NOT_RUN rather than PASS. Do not ship with default credentials or unauthorized receiver assets. Do not bypass read-only vehicle capability restriction. Do not allow Nina dependency to block native controls. Do not convert an unreviewed safety or distraction decision into a hardcoded hidden policy. Do not promote a release if its manifest contains a floating source or inconsistent package/data version.
+
+## 11. Architecture-to-delivery traceability
+
+| Architecture source | Code/repo consequence | Tests and milestone |
+|---|---|---|
+| [System Concept v0.6](../../system/IVX-SYS-001/) | Independent native infotainment + persistent agentic experience | M1/G1; product M6 |
+| [Software Stack §2](../IVX-SW/IVX_Software_Stack_v0.4.md#2-logical-architecture) | L9–L0 ownership; AGL+Theia+Nina independent | M0–M6; SW T1–T7 |
+| [Software Stack §3.1](../IVX-SW/IVX_Software_Stack_v0.4.md#31-package-updates-and-recovery) | Versioned package journal, no rootfs A/B assumption | M5, SW T6 |
+| [HMI v0.2 §§5–10](../IVX-HMI/IVX_HMI_Architecture_v0.2.md#5-cockpit-presentation-and-applications) | Qt shell, native cards and distinct persona/content WebView; dynamic dials | M1/M3, HMI-T01–31 |
+| [Experience v0.2 §§4–7, 12–16](../IVX-EXP/IVX_Experience_Orchestration_v0.2.md#4-authoritative-state-model-and-terminology) | L8 policy, binding sync, epoch/revision and recovery | M1, EXP-T01–46 |
+| [Audio v0.1 §§6–10, 12](../IVX-AUD/IVX_Audio_Architecture_v0.1.md#6-playback-roles-and-interaction-policy) | Independent focus/capture authority and call preemption | M2/M4, AUD tests |
+| [Intelligence v0.1 §§4–11](../IVX-AI/IVX_Intelligence_Architecture_v0.1.md#4-nina-external-integration-contract) | Typed black-box Nina adapter and task/card state | M3, AI tests |
+| [Connectivity v0.1 §§3–7](../IVX-CON/IVX_Connectivity_v0.1.md#3-phone-lifecycle-and-access) | Sessions, HFP and distinct projection receivers | M4/M5, CON-T01–10 |
+| [Vehicle v0.1 §§4–9](../IVX-VEH/IVX_Vehicle_Integration_v0.1.md#4-observation-pipeline-and-schema-boundaries) | KUKSA authorized observed values, no live write | M4, SW T7 and VEH tests |
+| [Platform v0.1 §§2–8](../IVX-PLT/IVX_Platform_and_Deployment_v0.1.md#2-architecture-and-repository-ownership) | Repository/BSP/manifest split, one restart owner and OTA | P1/P2/M5, PLT-T01–09 |
+| [Architecture interface register](../../architecture/interfaces/) | Cross-repo contracts and error/expiry compatibility | M0 and every contract PR |
+| [Validation register](../../validation/) | Evidence tier, original test IDs and run records | Every gate |
+
+## 12. Revision and immediate next actions
+
+**Revision 0.1** establishes a **practical suggested implementation sequence** grounded in the architecture and the **observed** GitHub organization structure. The repo inventory was verified via GitHub at writing; proposed paths, scripts, workflows, product targets and gate thresholds are **not implemented**. All new coding repositories are explicitly *planned*.
+
+**Revision 0.2** aligns gates and evidence with VAL, maps native work to INF, and distinguishes documentation checks from proposed CI.
+
+**First actionable engineering sprint, without calendar assumptions:**
+
+1. Pin API v0.1 and SEC v0.1 in the host manifest and assign the implementation and evidence owners.
+2. Create and seed `ivx-experience` and start EXP reducer tests independently of Nina.
+3. Put a tiny Qt Quick/QML shell + fake service cards in existing `ivx-hmi`.
+4. Pin source checkout in existing `ivx`, add a working host CI workflow in each touched repo, record an actual Actions result.
+5. Inventory the actual existing HAL and run the first Pi4 reference boot with captured logs; evaluate Q6A BSP and receiver licensing in parallel.
+
+**Definition of roadmap progress:** count closed evidence-bearing milestones, not the number of created repositories or written files. A “blocked” target stays blocked in the dashboard even when the host simulator passes.

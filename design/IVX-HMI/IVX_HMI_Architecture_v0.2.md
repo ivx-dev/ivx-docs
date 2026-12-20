@@ -154,9 +154,9 @@ The matrix supersedes fixed climate/audio assignments as a design direction; ind
 
 **Navigation:** right dial zooms the active map without pinch gestures. Left retains volume. Main map and dial feedback update together. If navigation is not available, show unavailable rather than sending an unrelated command. A route maneuver may provide optional peripheral feedback, never mandatory guidance or safety signaling.
 
-**Radio:** right dial tunes FM frequency or cycles presets, with mode explicitly indicated. Tuning step and band come from the radio service and regional configuration. Display requested tuning as pending until confirmed; on failure restore confirmed frequency. Left remains master volume.
+**Radio:** right dial tunes FM frequency or cycles presets, with mode explicitly indicated. Tuning step and band come from the radio service and regional configuration. Display requested tuning as pending until confirmed; on failure show only a still-valid confirmed frequency. Mark an uncertain effect unknown until a fresh snapshot arrives. Left remains master volume.
 
-**Dual-zone climate:** each dial controls its corresponding zone. Center touch cycles temperature, fan, airflow and seat/zone options in the exact displayed order, omitting unsupported capabilities. Temperature uses cool-to-warm cues plus numeric value and units. Fan uses magnitude; airflow uses a semantic icon; seat heating uses discrete levels. Changes to one zone must not accidentally affect the other. If only a single zone exists, adapt the available controls.
+**Dual-zone climate.** Live vehicle zones are read-only. Exercise the following adjustments only in a visibly labelled simulator. Each dial controls its corresponding simulated zone. Center touch cycles temperature, fan, airflow and seat/zone options in the exact displayed order, omitting unsupported capabilities. Temperature uses cool-to-warm cues plus numeric value and units. Fan uses magnitude; airflow uses a semantic icon; seat heating uses discrete levels. Changes to one zone must not accidentally affect the other. If only a single zone exists, adapt the available controls.
 
 **Lighting:** brightness and colour are distinct modes; center touch changes mode and rotation adjusts it. A rainbow or colour cycle is permitted only where supported. This is a future/optional vehicle comfort integration, not a commitment to implement RV power systems.
 
@@ -166,7 +166,7 @@ The matrix supersedes fixed climate/audio assignments as a design direction; ind
 
 **Context switch mid-rotation:** user is tuning radio when navigation becomes foreground. Hold the existing binding for the active gesture, then apply the new binding after a defined idle boundary and updated signifiers. If the old capability becomes invalid, stop accepting its events immediately rather than redirecting them.
 
-**Incoming call:** capture preemption is independent of dial arbitration. Call controls may be presented according to policy; a locked or active dial is not silently repurposed. After call completion restore a valid previous/default binding. Do not silently reactivate projected assistant capture.
+**Incoming call.** A call may take presentation priority while a locked or moving dial retains its eligible target. Re-evaluate the binding when the call ends. On the first credible ring AUD revokes active and pending conversational capture for Nina and the projected assistant and fences late grants. Exclusive call capture requires confirmed answer and verified backend release. After decline, missed call or hang-up each assistant needs fresh user activation and new authorization. Passive wake follows separate privacy and capture policy.
 
 ## 7. Context Binding Manager (CBM)
 
@@ -190,13 +190,14 @@ CBM is a logical component of Experience Orchestration, not necessarily a separa
 | bindingRevision / sessionId | Stale event protection |
 | restoration | Valid previous binding or default |
 
-Illustrative logical payload (not the USB wire protocol):
+Illustrative simulator payload for the logical binding
 
 ```json
 {
   "controlId": "right",
   "contextId": "climate-adjustment",
   "capability": "climate.setTemperature",
+  "source": "SIMULATOR",
   "target": "passenger",
   "value": 23,
   "range": {"min": 16, "max": 30, "step": 0.5},
@@ -213,11 +214,13 @@ Illustrative event: controlId=right, sessionId=example-session, bindingRevision=
 
 ### 7.2 Arbitration and lifecycle
 
-Initial priority proposal, highest first: explicit user lock/selection; active telephone interaction; ongoing direct manipulation; user-initiated conversational adjustment; foreground activity; default. This is a binding preference order, not an authorization hierarchy. Active gestures require stability; invalidation or explicit cancellation overrides stability. Call capture preemption is unconditional with respect to these dial preferences.
+[EXP §5](../IVX-EXP/) governs attention. Active calls take presentation priority. For a dial, first fence ineligible targets, preserve a valid held gesture and respect explicit locks. For an unlocked idle control, L8 applies the eligible activity ranking and deterministic tie-break. Ringing alone never seizes a dial. Audio preemption is independent.
 
-Proposed lifecycle: Unbound → Offered → Applied → Active → Suspended/Expired → Restored or Unbound. A new revision is activated only after feedback delivery is confirmed or an equivalent synchronization mechanism is proven. During uncertain transitions reject or quarantine input rather than applying it to the wrong function. Temporary bindings expire on task completion, cancellation, timeout, profile change, service loss or policy invalidation. Restoration revalidates the previous context. Unsolicited background activity must not seize controls.
+L8 selects the descriptor. L7 alone interprets physical input and submits a typed domain operation under that descriptor. A choice card returns a selection to its registered initiator instead. Verify both visible feedback and a queue cut that excludes buffered old input. Reapply after a gap or lost proof. Use the latest synchronized domain revision on each new request. Binding revision alone cannot establish state freshness. See [API §7](../IVX-API/).
 
-On USB disconnect mark the dial unavailable; invalidate its session. On reconnect perform discovery, capability negotiation and full state resynchronization before accepting input. On host restart do not replay stale commands. On Nina crash remove Nina-owned temporary requests and retain valid native bindings. On Experience service loss use a defined conservative native fallback, not stale agent grants. On firmware mismatch disable unsupported functions and report diagnostics.
+Proposed lifecycle: Unbound → Offered → Applied → Active → Suspended/Expired → Restored or Unbound. A new revision requires the applied boundary above. During uncertain transitions reject or quarantine input rather than applying it to the wrong function. Temporary bindings expire on task completion, cancellation, timeout, profile change, service loss or policy invalidation. Restoration revalidates the previous context. Unsolicited background activity must not seize controls.
+
+USB is the example transport pending DEV qualification. On disconnect mark the dial unavailable; invalidate its session. On reconnect perform discovery, capability negotiation and full state resynchronization before accepting input. On host restart do not replay stale commands. On Nina crash remove Nina-owned temporary requests and retain valid native bindings. On Experience service loss use a defined conservative native fallback, not stale agent grants. On firmware mismatch disable unsupported functions and report diagnostics.
 
 ## 8. Feedback, attention and accessibility
 
@@ -237,7 +240,7 @@ Examples: destination card offers Start/Cancel; outgoing call card identifies re
 
 CarPlay and Android Auto are mandatory; wired USB first and wireless target remain proposed sequencing. Receiver service owns sessions, decode, input transport and audio/mic routing; HMI owns permitted presentation. Embedded alongside Nina is preferred only when receiver/certification permits. Full-screen fallback must preserve an approved exit path and restore native activity after disconnect. Do not overlay arbitrary content on a restricted projection surface or inject unsupported rotary events.
 
-Keep activity, visual attention, touch/rotary focus, audio focus, microphone capture, FSTTM conversational floor and vehicle authorization distinct. Use the six agreed audio focus primitives (GAIN, GAIN_TRANSIENT, GAIN_TRANSIENT_MAY_DUCK, LOSS, LOSS_TRANSIENT, LOSS_TRANSIENT_CAN_DUCK). Navigation prompts may duck media; telephony preempts capture; projected assistant capture requires renewed activation after interruption. Nina spoken output may resume only after focus, policy and intent re-evaluation. Manual pause remains authoritative. Prevent competing assistant capture and acoustic feedback. Detailed audio rules belong in IVX-AUD.
+Keep activity, visual attention, touch/rotary focus, audio focus, microphone capture, FSTTM conversational floor and vehicle authorization distinct. Use the six agreed audio focus primitives (GAIN, GAIN_TRANSIENT, GAIN_TRANSIENT_MAY_DUCK, LOSS, LOSS_TRANSIENT, LOSS_TRANSIENT_CAN_DUCK). Navigation prompts may duck media; follow the two-assistant interruption and recovery rules in §6.2. Nina spoken output may resume only after focus, policy and intent re-evaluation. Manual pause remains authoritative. Prevent competing assistant capture and acoustic feedback. Detailed audio rules belong in IVX-AUD.
 
 ## 11. Display roles and vehicle boundary
 
@@ -321,7 +324,7 @@ All tests below are planned, not executed. Separate invariant contract tests fro
 | HMI-T08 | Stale/duplicate event | Rejected, no duplicate adjustment |
 | HMI-T09 | USB unplug/reconnect | New session and full resync before input |
 | HMI-T10 | Domain denies command | No false success; confirmed state retained |
-| HMI-T11 | Call interrupts assistant | Capture revoked; no silent reactivation |
+| HMI-T11 | Ring during either assistant’s active or pending capture | Indicator follows actual cutoff. Show unavailable audio on failed isolation. No silent reactivation. |
 | HMI-T12 | Manual pause before interruption | Playback remains paused |
 | HMI-T13 | Projection viewport unsupported | Approved full-screen fallback |
 | HMI-T14 | Projection disconnect | Native activity restored |

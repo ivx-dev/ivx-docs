@@ -1,10 +1,10 @@
 name: Validation register
 on:
   pull_request:
-    paths: ['design/**', 'validation/**', '.github/workflows/validation-register.yml']
+    paths: ['README.md', 'system/**', 'design/**', 'validation/**', '.github/workflows/validation-register.yml']
   push:
     branches: [main]
-    paths: ['design/**', 'validation/**', '.github/workflows/validation-register.yml']
+    paths: ['README.md', 'system/**', 'design/**', 'validation/**', '.github/workflows/validation-register.yml']
 
 permissions:
   contents: read

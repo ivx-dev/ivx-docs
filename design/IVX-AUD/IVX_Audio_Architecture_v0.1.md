@@ -109,7 +109,7 @@ Role and priority are assigned by trusted registration and policy, not caller-pr
 | Notification | Brief duck or mix | Defer | Defer | Suppress |
 | New media source | Replace old foreground source | Wait/duck under current policy | Duck under current policy | Do not autoplay |
 
-Default policy: one foreground entertainment source across native radio, media, web and projected media. Short prompts have bounded validity; stale navigation announcements are discarded rather than replayed after a maneuver. No uncontrolled mixing of two speech assistants. Ringing and answered-call states are distinct. Incoming calls preempt projected assistant capture; answered calls acquire exclusive conversational microphone access. On decline or hang-up, projected assistant capture requires fresh user activation. Nina TTS may be reconsidered only if still relevant and authorized by current floor, focus and user intent.
+Default policy: one foreground entertainment source across native radio, media, web and projected media. Short prompts have bounded validity; stale navigation announcements are discarded rather than replayed after a maneuver. No uncontrolled mixing of two speech assistants. Ringing and answered-call states are distinct. On the first credible ring AUD revokes active and pending conversational capture for Nina and the projected assistant and fences late grants. Exclusive call capture requires confirmed answer and verified backend release. After decline, missed call or hang-up each assistant needs fresh user activation and new authorization. Passive wake follows separate privacy and capture policy. Nina TTS may be reconsidered only if still relevant and authorized by current floor, focus and user intent.
 
 Example policy configuration (illustrative, not final schema):
 
@@ -204,6 +204,8 @@ Caller identity is derived from authenticated IPC, not JSON. Stream registration
 | HFP/projected call | Exclusive conversational capture while active |
 | Projected assistant | Explicit activation; exclusive with Nina conversational capture |
 | Recording / web microphone | Denied by default; separate explicit permission |
+
+**Revocation boundary.** At ringing, advance the capture generation before requesting graph disconnect. Reject old callbacks and new assistant requests during ringing and the call. Confirm backend cutoff for every competing route. If evidence is missing, keep local call capture closed and report the unavailable route alongside the actual call state. Recheck mute and the current call identity before granting. A delayed release after termination cannot reopen a route. See [SEC §6](../IVX-SEC/).
 
 Wake detection is not unrestricted recording. Default during active calls: suspend Nina wake/ASR and other conversational capture to avoid call-content leakage; any future exception requires explicit privacy review. Hardware/software mute revokes capture and blocks regrant until user clears it. Display actual capture state, not inferred listening. No raw microphone or call audio in diagnostic logs. Define retention and network transmission in IVX-AI privacy policy. Web persona and content WebViews have no microphone permission by default; use the authorized Nina audio adapter instead.
 
@@ -324,9 +326,9 @@ All tests are proposed, not executed. Separate invariant contract tests from tar
 | AUD-T13 | Lease expires / duplicate release | Idempotent reconciliation |
 | AUD-T14 | Unauthorized client claims call role | Denied |
 | AUD-T15 | Stale token after restart | Rejected |
-| AUD-T16 | Incoming call during projected assistant | Capture revoked |
-| AUD-T17 | Hang-up / decline | No silent assistant capture restoration |
-| AUD-T18 | Answered call | Competing capture denied, media paused |
+| AUD-T16 | Ring during active and pending capture for each assistant separately, inject late grant | Both grants revoked, late callback fenced and zero call capture while ringing |
+| AUD-T17 | Hang-up, missed call or decline | Neither assistant regains capture without fresh activation and authorization. Preserve manual pause. |
+| AUD-T18 | Answer with delayed backend release | Exclusive call capture only after verified release. Zero overlap. |
 | AUD-T19 | Call route fails | No unintended audio leakage |
 | AUD-T20 | Navigation prompt expires during call | Discard stale prompt |
 | AUD-T21 | USB mic unplug | Capture revoked and honest status |
@@ -361,7 +363,7 @@ Numeric latency, acoustic quality and resource thresholds remain to be establish
 | AUD-ADR-007 | Independent base gain and attenuation | Proposed |
 | AUD-ADR-008 | Minimum active duck gain; pause dominates | Proposed |
 | AUD-ADR-009 | Manual intent authoritative | Previously agreed |
-| AUD-ADR-010 | No silent projected assistant capture restoration | Previously agreed |
+| AUD-ADR-010 | Fresh activation and authorization for each assistant after a call | Previously agreed |
 | AUD-ADR-011 | Actual playback reference for AEC | Proposed |
 | AUD-ADR-012 | Nina black-box audio client | Foundational direction |
 | AUD-ADR-013 | Single-zone initial scope | Proposed |

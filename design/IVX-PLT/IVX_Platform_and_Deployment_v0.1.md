@@ -6,7 +6,7 @@
 | Version | 0.1 · 19 December 2026 |
 | Status | Reviewed preliminary design · no target validation claimed |
 | Parent | [IVX-SYS-001 v0.6](../../system/IVX-SYS-001/) |
-| Related | [Device v0.3](../IVX-DEV/) · [Software Stack v0.3](../IVX-SW/IVX_Software_Stack_v0.3.md) · [HMI v0.2](../IVX-HMI/IVX_HMI_Architecture_v0.2.md) · [Audio v0.1](../IVX-AUD/IVX_Audio_Architecture_v0.1.md) · [Connectivity v0.1](../IVX-CON/IVX_Connectivity_v0.1.md) |
+| Related | [Device v0.3](../IVX-DEV/) · [Software Stack v0.4](../IVX-SW/IVX_Software_Stack_v0.4.md) · [HMI v0.2](../IVX-HMI/IVX_HMI_Architecture_v0.2.md) · [Audio v0.1](../IVX-AUD/IVX_Audio_Architecture_v0.1.md) · [Connectivity v0.1](../IVX-CON/IVX_Connectivity_v0.1.md) |
 | Implementation | `ivx-platform`, `meta-ivx`, `meta-ivx-bsp` |
 
 ## 1. Decisions and scope
@@ -96,10 +96,10 @@ Run one suite with a fake backend and then the Pi and Q6A backends. Compare disc
 
 ### 4.1 Contextual rotary input
 
-[IVX-HMI-001 §§6–7](../IVX-HMI/IVX_HMI_Architecture_v0.2.md#7-context-binding-manager-cbm) governs binding. The left comfort and right audio defaults in IVX-SW §4 and fixed paths in [research PR #2](https://github.com/ivx-dev/ivx-docs/pull/2) are examples. Neither side has a permanent domain role.
+[IVX-HMI-001 §§6–7](../IVX-HMI/IVX_HMI_Architecture_v0.2.md#7-context-binding-manager-cbm) governs binding. The left comfort and right audio defaults in historical SW v0.3 §4 and fixed paths in [research PR #2](https://github.com/ivx-dev/ivx-docs/pull/2) are examples. Neither side has a permanent domain role.
 
 1. Firmware and the host peripheral service discover left and right independently. Negotiate signed detents and supported center touch down/up events. Verify actual touch, press and RGB capabilities. Dial displays remain peripheral endpoints.
-2. L8’s Context Binding Manager chooses a capability, target and lifetime. L7 applies the descriptor through the peripheral service. Activate only after synchronization. If firmware cannot echo the revision, require a proven input boundary before accepting events.
+2. L8’s Context Binding Manager chooses a capability, target and lifetime. L7 applies the descriptor through the peripheral service. Require applied face evidence and an ordered input boundary covering buffered events. A revision echo alone proves neither. If equivalent flush and feedback cannot be demonstrated, block the affected input.
 3. For an active gesture, retain the previous valid binding through its end. If invalidated, cancel and discard ambiguous input. Never apply a late tuning step to zoom. L7 routes a matching event to one typed operation. The service validates it and publishes confirmed state.
 4. Expiry, unplug, profile change, service loss or Nina failure cancels affected temporary bindings. Revalidate native defaults and synchronize before reuse. Reconnect creates a new session. Both dials can address distinct climate zones when supported.
 

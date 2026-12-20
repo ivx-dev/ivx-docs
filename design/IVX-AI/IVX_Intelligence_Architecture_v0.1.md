@@ -5,7 +5,7 @@
 | Identifier | IVX-AI-001 |
 | Version | 0.1 |
 | Status | Preliminary design; Nina integration contract proposed for review |
-| Parent | [IVX-SW-001 v0.3](../IVX-SW/IVX_Software_Stack_v0.3.md) §§1–2, 5, 7–10; IVX-SYS-001 v0.6 |
+| Parent | [IVX-SW-001 v0.4](../IVX-SW/IVX_Software_Stack_v0.4.md) §§1–2, 5, 7–10; IVX-SYS-001 v0.6 |
 | Related | [IVX-HMI-001 v0.2](../IVX-HMI/IVX_HMI_Architecture_v0.2.md), [IVX-AUD-001 v0.1](../IVX-AUD/IVX_Audio_Architecture_v0.1.md), [IVX-VEH-001 v0.1](../IVX-VEH/IVX_Vehicle_Integration_v0.1.md), IVX-CON, IVX-PLT |
 | Intended implementation boundary | `ivx-experience` for L8 coordination/adapters, Nina's own repositories for agent internals; `ivx-hmi` for rendering |
 | Targets | Q6A product prototype; Pi 4 development/validation |
@@ -86,6 +86,8 @@ The API must be **semantic, typed, authenticated and versioned**. Proposed inter
 | `TaskLifecycle` | Nina ↔ IVX: task ID, progress, expiry, suspension and revalidation on restart |
 | `PersonaState` | Nina → persona host: visible expression/state without implying microphone grants |
 | `ConversationAudio` | Nina ↔ IVX-AUD: distinct capture, playback focus and cancel/revoke events |
+
+Follow [API §6](../IVX-API/) for recovery. Reserve outcome capacity before dispatch or return busy. Retain the scoped request ID and outcome through request validity plus the negotiated reconciliation window. After uncertainty, look up the outcome and refresh dependent state independently. A missing or evicted record never authorizes replay. Preserve the terminal outcome even when a later observation changes the display.
 
 Transport is deliberately open: existing Nina IPC, Perotheia message interfaces or a local adapter may be reused after inspection. Avoid a new protocol façade if the actual ports already satisfy the contract. Authenticate the caller from the transport, not from caller-written JSON. Use explicit schema/version negotiation and unknown-message behavior. Retries are allowed only for read-only/idempotent operations or a service-proven deduplicated request ID.
 
@@ -183,7 +185,7 @@ Three independent resources:
 - IVX-AUD: playback focus, ducking, routing and microphone capture.
 - IVX-HMI/L8: visible panel, card and input attention.
 
-Wake detection may operate only under privacy and audio capture policy. FSTTM floor does not confer microphone access. ASR, TTS, barge-in and follow-up are coordinated through IVX-AUD's leases and confirmed events. An incoming call revokes projected assistant capture at ringing. A call receives exclusive mic on answer. After call end or rejection, no projected assistant mic restoration without fresh activation. Nina TTS can resume only when focus, user intent and presentation policy still allow. Manual pause is authoritative. Avoid competing capture between Nina, phone assistant and call. Preserve AEC playback reference and do not claim acoustic performance until tested.
+Wake detection may operate only under privacy and audio capture policy. FSTTM floor does not confer microphone access. ASR, TTS, barge-in and follow-up are coordinated through IVX-AUD's leases and confirmed events. On the first credible ring AUD revokes active and pending conversational capture for Nina and the projected assistant and fences late grants. Exclusive call capture requires confirmed answer and verified backend release. After decline, missed call or hang-up each assistant needs fresh user activation and new authorization. Passive wake follows separate privacy and capture policy. Nina TTS can resume only when focus, user intent and presentation policy still allow. Manual pause is authoritative. Avoid competing capture between Nina, phone assistant and call. Preserve AEC playback reference and do not claim acoustic performance until tested.
 
 ## 9. Capability and service policy
 
@@ -258,8 +260,8 @@ All tests are **planned**; none are claimed complete.
 | AI-T11 | Live vehicle comfort write request | Denied; zero outbound writes |
 | AI-T12 | Vehicle reading expires | Nina withdraws or marks unavailable |
 | AI-T13 | Unknown driving state | Conservative presentation policy |
-| AI-T14 | Incoming call during assistant capture | Mic revoked; call priority honored |
-| AI-T15 | Call ends/rejected | No silent projected assistant mic restoration |
+| AI-T14 | Ring with active or pending capture by either assistant | Both fenced immediately. FSTTM cannot regrant. Call waits for answer and verified release. |
+| AI-T15 | Call ends, is missed or rejected | Both assistants require fresh activation and authorization |
 | AI-T16 | Nina speech interrupted by guidance | Re-evaluate current focus and user intent |
 | AI-T17 | User manually pauses music | Automatic resume does not override pause |
 | AI-T18 | Nina crash during temporary rotary binding | Binding revoked and native fallback |
@@ -271,7 +273,7 @@ All tests are **planned**; none are claimed complete.
 | AI-T24 | Agent/adapter update changes internal reasoning | External contract remains backward-compatible or explicitly negotiated |
 | AI-T25 | Privacy mute | No capture even if Nina requests listening |
 | AI-T26 | Both projection assistant and Nina request capture | Single authorized capture owner |
-| AI-T27 | Failed task timeout followed by reconnect | No blind action replay |
+| AI-T27 | Timeout, reconnect and lookup after eviction | Refresh state without reissuing the action or treating later state as the historical outcome |
 | AI-T28 | Theia package migration changes stored task schema | Compatible recovery or explicit blocked state |
 
 ## 14. Architecture decisions
@@ -299,7 +301,7 @@ All tests are **planned**; none are claimed complete.
 
 Open: exact pinned Nina runtime/API/port revision, Pi core-loop integration and event semantics, Metis/deed admission evidence, current persistence journal, frontend WebView embedding requirements, concrete IPC, memory retention/local-cloud policy, offline inference capability, per-profile binding, microphone indicators, session recovery and service-specific idempotency. These require inspection of Nina and existing platform code before implementing or freezing schemas.
 
-**Software Stack anchors:** [SW §2](../IVX-SW/IVX_Software_Stack_v0.3.md) distinguishes L6 Nina, L8 Experience, L7 HMI and L5/L3 domain services; §5 requires native fallback, common semantic operations and privacy design; §7 distinguishes audio focus and FSTTM; §8 is vehicle read-only; §9 assigns AI integration; §10/T5 is assistant acceptance. [HMI v0.2](../IVX-HMI/IVX_HMI_Architecture_v0.2.md) settles the dual WebView / native cards arrangement and dynamic rotary binding. [AUD v0.1](../IVX-AUD/IVX_Audio_Architecture_v0.1.md) governs capture/audio focus rather than AI.
+**Software Stack anchors:** [SW §2](../IVX-SW/IVX_Software_Stack_v0.4.md) distinguishes L6 Nina, L8 Experience, L7 HMI and L5/L3 domain services; §5 requires native fallback, common semantic operations and privacy design; §7 distinguishes audio focus and FSTTM; §8 is vehicle read-only; §9 assigns AI integration; §10/T5 is assistant acceptance. [HMI v0.2](../IVX-HMI/IVX_HMI_Architecture_v0.2.md) settles the dual WebView / native cards arrangement and dynamic rotary binding. [AUD v0.1](../IVX-AUD/IVX_Audio_Architecture_v0.1.md) governs capture/audio focus rather than AI.
 
 **Status of research:** No pinned Nina/Pi source audit or execution test was conducted for this document. The [IVX-PLT research PR](https://github.com/ivx-dev/ivx-docs/pull/2) explores an illustrative Nina/Metis/Perotheia bridge but remains a draft review, not a production binding contract.
 

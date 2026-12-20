@@ -1,8 +1,8 @@
 # IVX-EXP — Experience Orchestration
 
-**Current specification:** [IVX-EXP-001 v0.1 — Experience Orchestration Architecture](IVX_Experience_Orchestration_v0.1.md)
+**Current specification:** [IVX-EXP-001 v0.2 — Experience Orchestration Architecture](IVX_Experience_Orchestration_v0.2.md)
 
-**Status:** Initial architecture proposal for design review; no implementation or validation claimed.
+**Status:** Revised interaction model for design review; no implementation or validation claimed.
 
 **Priority:** High.
 
@@ -12,7 +12,7 @@ The specification defines 19 sections, 21 architecture decisions, 14 work packag
 
 ## Architectural anchors
 
-- [Software Stack v0.3](../IVX-SW/IVX_Software_Stack_v0.3.md) defines L8 independent of L6 and L7.
+- [Software Stack v0.4](../IVX-SW/IVX_Software_Stack_v0.4.md) defines L8 independent of L6 and L7.
 - [HMI Architecture v0.2](../IVX-HMI/IVX_HMI_Architecture_v0.2.md) establishes the voice-first hybrid UI and dynamic control binding.
 - [Intelligence Architecture v0.1](../IVX-AI/IVX_Intelligence_Architecture_v0.1.md) maintains Nina as a separate black-box runtime.
 - [Audio Architecture v0.1](../IVX-AUD/IVX_Audio_Architecture_v0.1.md) owns playback focus and microphone capture.
@@ -20,4 +20,6 @@ The specification defines 19 sections, 21 architecture decisions, 14 work packag
 
 ## Next review decisions
 
-Approve policy ordering and activity recovery; define the cross-repository IPC and security envelope with IVX-API/SEC; prove the actual dial input/feedback synchronization barrier, define human-factors constraints and establish measurable target-specific acceptance thresholds. All numerical timing, licensing and device details remain subject to qualification.
+Approve policy ordering and activity recovery; qualify the IVX-API and IVX-SEC bindings; prove the actual dial input/feedback synchronization barrier, define human-factors constraints and establish measurable target-specific acceptance thresholds. All numerical timing, licensing and device details remain subject to qualification.
+
+Previous revision · [v0.1](IVX_Experience_Orchestration_v0.1.md)

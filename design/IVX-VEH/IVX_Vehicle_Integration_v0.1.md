@@ -5,7 +5,7 @@
 | Identifier | IVX-VEH-001 |
 | Version | 0.1 |
 | Status | Preliminary design; safety and interface contracts for review |
-| Parent | [IVX-SW-001 v0.3](../IVX-SW/IVX_Software_Stack_v0.3.md) §§2, 4, 5, 8, 9–10; IVX-SYS-001 v0.6 |
+| Parent | [IVX-SW-001 v0.4](../IVX-SW/IVX_Software_Stack_v0.4.md) §§2, 4, 5, 8, 9–10; IVX-SYS-001 v0.6 |
 | Related | [IVX-HMI-001 v0.2](../IVX-HMI/IVX_HMI_Architecture_v0.2.md), [IVX-AUD-001 v0.1](../IVX-AUD/IVX_Audio_Architecture_v0.1.md), IVX-PLT, IVX-AI, IVX-DEV |
 | Intended implementation home | `ivx-vehicle` (planned) |
 | Targets | Q6A product prototype; Raspberry Pi 4 development and validation |
@@ -255,8 +255,8 @@ All tests are **unexecuted**; the table supplies expectations, not evidence.
 
 Open: exact live VSS version and mapping, current FlexRay gateway contract, real KUKSA credentials/ACLs, source timestamps and freshness limits, vehicle identity discovery, trusted clock semantics, approved future operations, existing HAL API, optional cluster transport, logging/retention, selected AGL release and Q6A BSP. No live-vehicle command or safety-case claim can be made from this document.
 
-**Software Stack anchors:** [SW §§2, 8](../IVX-SW/IVX_Software_Stack_v0.3.md) (L3 and read-only access); SW §4 (main console/peripherals/cluster); SW §5 (native and Nina semantic service operations); SW §9 (inventory); SW §10/T7 (vehicle and cluster acceptance). [HMI v0.2 §§6–7](../IVX-HMI/IVX_HMI_Architecture_v0.2.md) overrides the earlier SW fixed-dial defaults with contextual binding. Review this discrepancy at the next SW revision.
+**Software Stack anchors:** [SW §§2, 8](../IVX-SW/IVX_Software_Stack_v0.4.md) (L3 and read-only access); SW §4 (main console/peripherals/cluster); SW §5 (native and Nina semantic service operations); SW §9 (inventory); SW §10/T7 (vehicle and cluster acceptance). [HMI v0.2 §§6–7](../IVX-HMI/IVX_HMI_Architecture_v0.2.md) and SW v0.4 govern contextual binding. Live climate remains observation-only.
 
-**Research:** PR #2 contains a draft AGL/Perotheia/vehicle model on a research branch, not an accepted baseline: [IVX-PLT research PR](https://github.com/ivx-dev/ivx-docs/pull/2). Its fixed-role Artheia rotary example is a fixture, not the desired production contract. No unmerged research evidence is treated as accepted behavior.
+**Research.** [Merged PR #2](https://github.com/ivx-dev/ivx-docs/pull/2) records the AGL, Perotheia and vehicle investigation. The [API reference profile](../../architecture/interfaces/v0.1/) supersedes its fixed rotary example for FM and zoom. Neither fixture qualifies physical acknowledgements, a live VSS mapping or vehicle actuation.
 
 **Revision 0.1:** Establishes read-only observations, policy boundary and the validation/decomposition path. Does not assert completed integration, exact live mappings or formal conformance.

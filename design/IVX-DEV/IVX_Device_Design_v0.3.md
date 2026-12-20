@@ -1,6 +1,6 @@
 # IVX cockpit device
 
-Version 0.3 | December 2026 | Prototype baseline
+IVX-DEV · Version 0.3 · December 2026 · Prototype baseline
 
 Industrial design & prototype hardware specification
 
@@ -24,8 +24,8 @@ No additional climate touchscreen, emergency panel or integrated hazard switch i
 |---|---|
 | Main display — left | Conventional infotainment: navigation, media, radio, phone and vehicle information. |
 | Main display — right | Nina portrait, conversation and contextual information. |
-| Left rotary | Proposed default: climate and comfort. |
-| Right rotary | Proposed default: volume and media; contextual functions may be explicitly selected. |
+| Left rotary | Stable left identity. Normally volume under the [HMI §6 proposal](../IVX-HMI/). Dual-zone climate may display the driver zone. |
+| Right rotary | Stable right identity. Show the current eligible target, such as FM tuning, map zoom or passenger zone. |
 | Central apertures | Seven microphone holes: one central, six arranged in a hexagon. No exposed microphone PCB. |
 
 ### Display geometry
@@ -37,7 +37,7 @@ No additional climate touchscreen, emergency panel or integrated hazard switch i
 | Rotary displays | 2 × 1.28 in; 240 × 240 px; active diameter ~32.5 mm each |
 | Enclosure dimensions | Pending measurement of actual components and connectors |
 
-The display layout is asymmetric; exact allocation of pixels between infotainment and Nina remains a UI design decision. Physical knob modes must be predictable and clearly indicated.
+The display layout is asymmetric; exact allocation of pixels between infotainment and Nina remains a UI design decision. The render illustrates one context. Firmware reports physical input independently of domain policy. Verify that the displayed mode and ordered input boundary agree after remapping and reconnect. If that boundary cannot be demonstrated, leave the affected dial disabled and retain native touch. See [PLT §4.1](../IVX-PLT/) and [API §7](../IVX-API/). Live climate is read-only.
 
 ## 03 / Core bill of materials
 
@@ -50,7 +50,7 @@ The display layout is asymmetric; exact allocation of pixels between infotainmen
 | 005 RTL-SDR USB receiver | 1 | Proposed | 30–45\* |
 | 006 FlexRay gateway | 1 | Existing | Excluded |
 
-Ordered subtotal: €380.37. Estimated core hardware total: €427.06–442.06. \*Microphone price is indicative from the supplied listing URL; SDR price is an unverified planning estimate. Supporting parts, additional shipping and taxes are excluded.
+Prices are historical line totals, including both rotaries in row 002. Ordered subtotal: €380.37. Estimated core hardware total: €427.06–442.06. \*Microphone price is indicative from the supplied listing URL; SDR price is an unverified planning estimate. Supporting parts, additional shipping and taxes are excluded.
 
 ### Procurement references
 
@@ -73,7 +73,7 @@ FM/DAB antenna; protected DC/DC supply; USB hub if required; audio DAC/amplifier
 | Component | Host connection / requirement |
 |---|---|
 | Waveshare LCD | HDMI video and USB touch; verify native landscape mode. |
-| Two ESP32 rotary modules | Control transport to be selected; power and firmware integration required. |
+| Two ESP32 rotary modules | Qualify power, transport and firmware. USB is a candidate in the input traces. Confirm physical identity, ordered input, face application and reconnect on both boards. |
 | Sipeed 6+1 array | USB audio; validate available channels and firmware processing. |
 | RTL-SDR | USB IQ sample acquisition; external antenna connection. |
 | FlexRay gateway | Existing gateway; host transport and packaging to be confirmed. |

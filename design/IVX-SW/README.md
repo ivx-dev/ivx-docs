@@ -1,5 +1,9 @@
 # IVX Software Stack
 
+## Current design
+
+[Software Stack v0.4](IVX_Software_Stack_v0.4.md) consolidates service authority, contextual controls and capture. T1–T7 remain qualification requirements.
+
 ## v0.3 working design
 
 [Markdown edition](IVX_Software_Stack_v0.3.md) · [Word edition](IVX_Software_Stack_v0.3.docx) · [Consistency review](consistency-review-v0.3.md)

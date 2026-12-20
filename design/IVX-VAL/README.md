@@ -1,8 +1,8 @@
 # IVX-VAL — Integration & Validation Strategy
 
-**Current design:** [IVX-VAL-001 v0.1 — Integration & Validation Strategy](IVX_Integration_and_Validation_Strategy_v0.1.md)
+**Current design:** [IVX-VAL-001 v0.2 — Integration & Validation Strategy](IVX_Integration_and_Validation_Strategy_v0.2.md)
 
-**Status** · Reviewed v0.1 requirements. Hardware and runtime qualification remain open.
+**Status** · Revised v0.2 gates for review. Hardware and runtime qualification remain open.
 
 **Priority:** Medium for the document; immediate M0 priority for its test harness and CI foundation.
 
@@ -10,10 +10,10 @@
 
 ## What it covers
 
-- A requirements-to-test trace from existing SW, HMI, EXP, AI, AUD, VEH, CON, PLT and SEC.
+- A requirements-to-test trace from existing SW, HMI, EXP, AI, AUD, VEH, CON, PLT, INF, API and SEC.
 - Evidence tiers: source/static, deterministic host, desktop QML, Pi 4, Q6A, licensed phone/receivers, read-only vehicle, OTA faults and human factors.
-- Thirty new cross-system scenarios (VAL-IT01–30), deterministic fake services and seeded fault injection.
-- CI gates aligned to [IVX-IMP](../IVX-IMP/IVX_Implementation_Roadmap_v0.1.md), trusted signing separation, release evidence and stop/go criteria.
+- 35 cross-system scenarios (VAL-IT01–35), deterministic fake services and seeded fault injection.
+- CI gates aligned to [IVX-IMP](../IVX-IMP/IVX_Implementation_Roadmap_v0.2.md), trusted signing separation, release evidence and stop/go criteria.
 - Ten work packages and ten architecture decisions.
 
 ## Start here
@@ -24,3 +24,5 @@
 4. Use the existing [run record template](../../validation/run-record.md) and [validation index](../../validation/) for recorded evidence.
 
 [Native Infotainment v0.1](../IVX-INF/) defines INF-T01–15. Its FM host fixture provides model evidence only.
+
+Previous revision · [v0.1](IVX_Integration_and_Validation_Strategy_v0.1.md)
