@@ -14,7 +14,7 @@ IVX retains three communication stacks. SHALL denotes a proposed normative requi
 
 | ID | Decision |
 |---|---|
-| PLT-COM-01 | Theia/Artheia typed component communication SHALL use native TIPC with Protobuf within and between Perotheia compute nodes. |
+| PLT-COM-01 | Artheia defines typed ports and permitted connections. Within a process use Theia local typed mailboxes; across IVX-managed Theia processes use generated RemoteCodec with Protobuf over AF_TIPC. Cross-host deployment requires separate qualification. |
 | PLT-COM-02 | Native AGL services SHALL retain their existing protocols. gRPC/Protobuf over HTTP/2 and TCP or Unix domain sockets is the selected interoperability approach where the upstream service supports it. D-Bus, Wayland, PipeWire and other native APIs remain intact. |
 | PLT-COM-03 | Nina Presenter SHALL support an independently pluggable Qt-compatible presentation RPC adapter alongside its system-facing adapter. Exact Qt RPC technology and endpoint remain open. |
 | PLT-COM-04 | Domain adapters SHALL translate at the IVX/AGL boundary; do not port upstream AGL to TIPC or create a generic unrestricted protocol bridge. |
@@ -27,32 +27,41 @@ IVX retains three communication stacks. SHALL denotes a proposed normative requi
 
 | Domain | Interface and serialization | Middleware | Transport |
 |---|---|---|---|
-| Perotheia | Artheia, generated Protobuf | Theia component runtime | AF_TIPC |
+| Perotheia | Artheia typed ports; generated Protobuf for remote binding | Theia local mailbox / RemoteCodec | In-process mailbox / AF_TIPC across processes |
 | AGL interoperability | Upstream service .proto or native API | gRPC/HTTP/2 where supported | TCP or Unix domain sockets according to actual endpoint |
 | Nina presentation | Versioned presentation contract | Qt-compatible RPC | Local socket or TCP; selection pending |
 | Linux infrastructure | Native subsystem contracts | D-Bus, Wayland, PipeWire etc. | Existing sockets/shared memory as applicable |
 
-No universal AGL transport is assumed. Verify each pinned upstream endpoint. TIPC performance is a design motivation, not a measured result; benchmark latency, jitter, throughput and CPU cost on the actual targets. TIPC cluster membership does not establish authorization.
+Deployment SHALL declare process placement, allowed peers, endpoint IDs, codecs, size limits and verified principals; reject undeclared routes and duplicate owners before launch. Preserve operation ID, scope, deadline and outcome across bindings. Retain the deterministic local profile and generate a remote profile of the same contracts. No universal AGL transport is assumed. Verify each pinned upstream endpoint. TIPC performance is a design motivation, not a measured result; benchmark latency, jitter, throughput and CPU cost on the actual targets. TIPC cluster membership does not establish authorization.
 
-## 3. Logical process topology
+## 3. Logical communication and lifecycle ownership
 
 ```mermaid
-flowchart TD
-  SD[systemd] --> TH[Theia supervisor]
-  SD --> OS[AGL system infrastructure]
-  TH --> L8[L8 Experience process]
-  TH --> NP[Nina Presenter process]
-  TH --> AD[IVX domain adapter processes]
-  TH --> GUI[IVX Qt/QML cockpit candidate]
-  L8 <-->|Artheia / TIPC| NP
-  L8 <-->|Artheia / TIPC| AD
-  L8 <-->|Typed L7/L8 interface| GUI
-  NP <-->|Qt presentation RPC| GUI
-  AD <-->|gRPC or native API| OS
-  NR[Nina runtime] <-->|Nina external contract| NP
+flowchart LR
+  N[Nina runtime] <--> S[Nina system adapter]
+  N <--> P[Nina presentation adapter]
+  S -->|Presentation request| E[L8 Experience]
+  E -->|Decision and binding| H[L7 native Shell]
+  H -->|Applied or dismissed| E
+  P -->|Versioned view data| H
+  H -->|Scoped feedback to registered initiator| P
+  H <-->|Native operation and outcome| D[L5 domain owner]
+  S <-->|Delegated operation and outcome| D
+  D <-->|Provider contract| A[Domain adapter]
+  A <-->|Upstream protocol| B[Native AGL provider]
 ```
 
-Arrows to supervised processes indicate lifecycle ownership, not data flow. The diagram is a proposed logical placement; Nina runtime deployment and exact L7/L8 binding must be confirmed. Native AGL applications may remain under the AGL launcher/systemd ownership arrangement. The cockpit may be Theia-owned only if compositor registration and AGL launch policy allow exclusive ownership. No dual restart policy.
+Logical roles may be co-located. L8 is not a command router. A physical turn produces one L7 submission under the applied binding; a card returns a typed selection to exactly one registered initiator, which alone may submit the resulting action. Preserve Nina semantic authorization and independent domain checks. L5 serializes operations and decides outcomes from provider evidence.
+
+| Process | Default lifecycle owner |
+|---|---|
+| Theia supervisor, AGL infrastructure, unit-backed cockpit | systemd |
+| L8, assigned domain workers and IVX adapters, standalone Presenter when integrated | Theia |
+| Native AGL applications | Declared upstream owner; AGL activation client requests launch, not independent restart |
+| Nina runtime | External owner to be declared before deployment; absent in M0 SITL |
+| Gateway, mapper, broker, PER and etcd | Declare actual owner per executable in deployment inventory; no duplicate restart policy |
+
+Follow [PLT-001 §5](IVX_Platform_and_Deployment_v0.1.md#5-startup-supervision-and-recovery). Theia-owned cockpit is an alternative profile pending launcher/compositor evidence. One Theia supervisor with two independently restartable children satisfies T01. Lifecycle and surface activation are separate.
 
 ## 4. Nina Presenter integration contract
 
@@ -60,15 +69,19 @@ Nina core SHALL remain independent of IVX, Qt and TIPC. Require independently co
 
 Use versioned snapshots and incremental updates, stable IDs, session/epoch, revision, correlation and expiry. Reject stale events after reconnect; do not replay operations. Distinguish requested, accepted, applied, visible, dismissed and failed presentation states. Preserve API request/result semantics and SEC authenticated identity, grants and revocation. L8 alone arbitrates activity, attention and bindings; L7 submits typed operations under the applied-binding contract; domain owners decide and confirm effects. Qt RPC cannot provide an alternate operation path or microphone grant. Native operation survives presenter or Nina failure. Exact upstream extension points remain blocked pending Nina implementation.
 
+L7 SHALL join view data and L8 decision regardless of arrival order. Display actionable content only when the unexpired decision matches presentation ID, initiator session, activity, profile, policy epoch and authorized content revision. Changed actionable options require a matching decision; revoke dependent content and reject queued input on owner loss, revocation or profile change. Reconnect requires verified snapshot and current policy; never replay selections. Keep eligibility, applied/visible state, choice and business outcome distinct. View channel carries bounded feedback only, not arbitrary code, capture grants or domain commands. M0 uses fake Presenter; upstream extension and Qt RPC remain open.
+
 ## 5. AGL adapters and progressive replacement
 
 Keep upstream endpoints and lifecycle unchanged. Examples: audio via PipeWire/WirePlumber, Bluetooth via BlueZ D-Bus, vehicle observation via KUKSA, application/compositor management via supported AGL interfaces. Validate each API and endpoint against the pinned image. An IVX adapter owns translation, bounded queues, timeout/cancellation, correlation, error mapping, identity binding, snapshot recovery and stale-state handling. No automatic replay of uncertain operations. Native service remains authoritative for observed results. Except for the required KUKSA/VSS abstraction, later IVX-native implementations may replace an adapter/backend behind the same contract; no consumer rewrite or dual authority. Preserve independent safety cluster and live vehicle read-only boundary.
 
+For the Vimba radio T02 profile, pin [radio.proto](https://git.automotivelinux.org/apps/agl-service-radio/tree/protos/radio.proto?id=3720c2c4888b75ed7ca4c01bf6cf1903b551c4eb) and [RadioImpl.cc](https://git.automotivelinux.org/apps/agl-service-radio/tree/src/RadioImpl.cc?id=3720c2c4888b75ed7ca4c01bf6cf1903b551c4eb). RPC OK and a matching frequency event without request identity do not establish causal effect. L5 permits one active change per resource, explicit deadlines and method-specific retry policy; no automatic replay after ambiguous dispatch. If causality cannot be established, retain UNCONFIRMED with appropriate uncertainty reason, reconcile fresh scoped state without rewriting historical outcome. Advertise provider evidence limits. Test OK without effect, another writer reaching target, effect before lost reply, overlapping requests and expiry; count admissions and effects in both local and remote profiles. Codex reported an overlapping-request regression at ivx 10762bc; implementation fix remains separate.
+
 ### 5.1 Required vehicle abstraction and parameter plane
 
-KUKSA/VSS is an exception to optional backend replacement: it SHALL remain the required vehicle-platform-independent signal abstraction. Deploy the existing FlexRay gateway and KUKSA provider/mapper alongside IVX; gateway acquires/decodes, mapper filters and normalizes to pinned VSS, Databroker exposes authorized observations over gRPC, and IVX Vehicle Observer distributes typed Artheia/TIPC observations. Future Theia vehicle platforms may replace the provider only. No raw bus access or live vehicle writes. See [IVX-VEH §4](../IVX-VEH/IVX_Vehicle_Integration_v0.1.md#4-observation-pipeline-and-schema-boundaries).
+KUKSA/VSS is an exception to optional backend replacement: it SHALL remain the required vehicle-platform-independent signal abstraction. Deploy the existing FlexRay gateway and KUKSA provider/mapper alongside IVX; gateway acquires/decodes, mapper filters and normalizes to pinned VSS, Databroker exposes authorized observations over gRPC, and IVX Vehicle Observer distributes typed Artheia observations using the placement-specific binding. Future Theia vehicle platforms may replace the provider only. No raw bus access or live vehicle writes. See [IVX-VEH §4](../IVX-VEH/IVX_Vehicle_Integration_v0.1.md#4-observation-pipeline-and-schema-boundaries).
 
-Perotheia etcd is the persistent parameter plane, separate from live signal distribution. Verify the existing parameter service, key ownership, revisions, authentication, startup and outage behavior; do not write high-frequency telemetry or restore stale observations from etcd. Declare lifecycle owners for gateway, mapper, broker and parameter service individually. Exact mapper availability, gateway interface and etcd API are open implementation verification items.
+IVX uses Perotheia's typed PER persistency service for mutable runtime configuration (GetConfig, PutConfig, WatchConfig); PER owns access to the selected etcd backend. Static deployment parameters are generated per-component JSON read at boot, not mutable PER state. Live observations remain in the gateway/mapper/KUKSA/observer path, never restored from configuration. Each configuration class declares writer, schema, data revision checks (distinct from schema digest), and unavailable-storage policy. Degraded memory fallback cannot substantiate durability; permissions and mappings must not silently adopt volatile settings. Treat ConfigUpdated as invalidation, not a revision-bearing update; after gaps/restart obtain a fresh typed snapshot and verify revision where supported, otherwise block revision-sensitive use until verified. Test etcd unavailable at boot, accepted volatile write, restart and resynchronization; report durable versus volatile explicitly. See [PER contract](https://github.com/perotheia/theia/blob/6f4c4d991d7e229252c1fc46a70fafd5f5419c7c/system/services/per/package.art), [PerClient](https://github.com/perotheia/theia/blob/6f4c4d991d7e229252c1fc46a70fafd5f5419c7c/services/per/impl/PerClient_handlers.cc) and [runtime events](https://github.com/perotheia/theia/blob/6f4c4d991d7e229252c1fc46a70fafd5f5419c7c/system/platform/runtime/package.art) cited in the review; verify actual integration pin. Declare lifecycle owners individually.
 
 ## 6. Build, deployment and M0 acceptance
 
@@ -76,12 +89,14 @@ Bazel/Bzlmod builds and tests shared C++/Qt/QML, Artheia-generated interfaces an
 
 | Test | Required M0 evidence |
 |---|---|
-| PLT-COM-T01 | Two distinct Theia-supervised host processes exchange generated Protobuf request/result over actual AF_TIPC; record PIDs, configuration, revisions and trace. |
-| PLT-COM-T02 | Domain adapter exchanges typed requests/results with a simulated AGL-compatible gRPC endpoint; test timeout, disconnect and uncertain outcome. No upstream AGL modification. |
-| PLT-COM-T03 | Native Qt/C++ smoke application uses shared production interface and fake presentation adapter; verify reconnect snapshot and stale event rejection. Actual Nina adapter remains separately BLOCKED until upstream is available. |
-| PLT-COM-T04 | Deployment inventory lists process, executable, owner, endpoint, startup/readiness, restart and dependencies; exercise restart without duplicate owner or replay. |
-| PLT-COM-T05 | Build dependency audit excludes SOME/IP and ara::com as IVX implementation dependencies; verify read-only vehicle policy and no alternate operation path. |
-| PLT-COM-T06 | Rerun M0 golden scenarios and existing G0 checks from clean pinned checkout; archive evidence. |
+| PLT-COM-T01 | One supervisor, two independently restartable PIDs, registered AF_TIPC endpoints, generated remote routes, synchronous snapshot and asynchronous tune/outcome with receiver trace; disable route and require failure without local fallback. Remote cast return is not delivery proof. Preserve local regression profile; remote NOT_RUN until passed, BLOCKED if capability missing. |
+| PLT-COM-T02 | Pinned Vimba radio protocol against simulated endpoint; §5 fault cases, backend admission/effect counters, no automatic replay. Run local and remote overlap/expiry regression. No upstream AGL modification. |
+| PLT-COM-T03 | Native Qt/C++ fake Presenter: opposite arrival orders, changed option, stale click, reconnect and native survival; preserve AC05 interactive dial-to-radio. Actual Nina integration separately BLOCKED. |
+| PLT-COM-T04 | Inventory process, executable, owner, endpoint, readiness, restart and dependencies; reject duplicate owner, restart affected child after dispatch, fence old generations and require fresh synchronization. |
+| PLT-COM-T05 | Audit selected direct/transitive dependencies for SOME/IP and ara::com separately from negative tests proving zero unauthorized commands, capture and vehicle writes. |
+| PLT-COM-T06 | One clean pinned candidate; report legacy suite and integrated S01–S08 separately, link IMP, VAL-G0 and requirements register. Archive evidence. |
+
+| PLT-COM-T07 | PER configuration fault test: unavailable etcd at boot, volatile write not durable, restart and verified resynchronization; fail closed for permissions and mappings. |
 
 The simulated gRPC endpoint in T02 need not be KUKSA. The real KUKSA/VSS mapper SITL slice is a separate vehicle work package before M4; do not confuse generic gRPC smoke evidence with vehicle integration evidence.
 
@@ -92,3 +107,7 @@ Host tests do not qualify cross-board TIPC, target kernel/bearers, real AGL endp
 Confirm Qt RPC technology, Nina upstream adapter contract, AGL compositor/launcher ownership, TIPC target configuration and per-service endpoint/security profiles before freezing deployment. Review API/SEC compatibility and update G0 source lock after merge.
 
 References: [AGL Vimba documentation](https://docs.automotivelinux.org/en/vimba/) (verify selected release endpoints during implementation); [Theia](https://github.com/perotheia/theia); [Artheia](https://github.com/perotheia/artheia). Pin exact revisions in integration manifests. This document selects architecture, not evidence of working upstream integration.
+
+## 8. Revision record
+
+v0.1 review revision: addresses [consolidated Codex review](https://github.com/ivx-dev/ivx-docs/pull/10#pullrequestreview-6432935051), including PER, lifecycle, local/remote binding, presentation join, uncertain outcomes and pre-M4 vehicle gate. Tests are requirements, not results.
