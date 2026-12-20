@@ -26,8 +26,8 @@ System concept, subsystem designs, ADRs and specifications for Intelligent Vehic
 
 | Document | Revision | Status | Priority | Remaining effort |
 |---|---|---|---|---|
-| [IVX-SYS](system/IVX-SYS-001/IVX_System_Concept_v0.6.docx) | 0.6 | Baseline | Medium | Reconcile later decisions |
-| [IVX-DEV](design/IVX-DEV/IVX_Device_Design_v0.3.docx) | 0.3 | Baseline | Medium | Physical validation |
+| [IVX-SYS](system/IVX-SYS-001/IVX_System_Concept_v0.6.md) | 0.6 | Baseline | Medium | Reconcile later decisions |
+| [IVX-DEV](design/IVX-DEV/IVX_Device_Design_v0.3.md) | 0.3 | Baseline | Medium | Physical validation |
 | [IVX-SW](design/IVX-SW/IVX_Software_Stack_v0.3.md) | 0.3 | Baseline | High | Cross-document alignment for v0.4 |
 | [IVX-HMI](design/IVX-HMI/IVX_HMI_Architecture_v0.2.md) | 0.2 | Design established | High | Detailed implementation contracts |
 | [IVX-AUD](design/IVX-AUD/IVX_Audio_Architecture_v0.1.md) | 0.1 | Preliminary | High | AGL research and acoustic validation |
