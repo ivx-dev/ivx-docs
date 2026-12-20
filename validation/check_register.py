@@ -5,7 +5,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 COUNTS = {
     "AI": 28, "API": 10, "AUD": 36, "CON": 10, "EXP": 46, "HMI": 31,
-    "INF": 15, "PLT": 9, "SEC": 28, "VEH": 22,
+    "INF": 15, "PLT": 9, "SEC": 28, "VEH": 25,
 }
 
 
@@ -42,7 +42,7 @@ def references(field):
         if re.fullmatch(r"SW T[1-7]", group):
             yield group[3:]
             continue
-        ref = re.fullmatch(r"([A-Z]+-T)(\d{2}(?:/\d{2})*|\d{2}–\d{2})", group)
+        ref = re.fullmatch(r"((?:[A-Z]+-)+T)(\d{2}(?:/\d{2})*|\d{2}–\d{2})", group)
         if not ref:
             raise ValueError(f"Bad owner reference: {group}")
         first, _, last = ref[2].partition("–")
@@ -57,6 +57,8 @@ def check_cases(docs):
     case_ids = check_series(docs["SW"], "T", 7, digits=1)
     for family, count in COUNTS.items():
         case_ids.update(check_series(docs[family], family + "-T", count))
+    communication_doc = (ROOT / "design/IVX-PLT/IVX_Communication_and_Process_Deployment_v0.1.md").read_text(encoding="utf-8")
+    case_ids.update(check_series(communication_doc, "PLT-COM-T", 7))
     total = 0
     for row in docs["VAL"].splitlines():
         if not row.startswith("| VAL-IT"):
