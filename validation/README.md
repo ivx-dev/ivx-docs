@@ -15,7 +15,7 @@ Run `python3 validation/check_register.py` from the repository root to check the
 | T3 · Phone | Paired test phone, contact access both granted and denied | Call progress, two-way audio, approved data access, manual pause preserved |
 | T4 · Projection | Separate CarPlay and Android Auto runs | Receiver access and build, permitted viewport, touch mapping, call route, disconnect and native return |
 | T5 · Assistant | Native and projected voice clients, call interruption | Capture release, user activation, focus enforcement, task and card behavior |
-| T6 · Package recovery | Isolated test media and recoverable test data | Power loss at activation and migration, transaction journal, compatible versions and first permitted write |
+| T6 · [Package recovery](../design/IVX-PLT/IVX_Image_Composition_and_OTA_v0.1.md#5-acceptance-and-handoff) | PLT-OTA-T01–08 on isolated media with recoverable test data | Power loss at activation and migration, transaction journal, compatible versions and first permitted write |
 | T7 · Vehicle | Isolated simulator, then authorized read-only feed | Provenance, expiry, no live dispatch and independent cluster continuity |
 
 Use the [VAL result definitions](../design/IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.2.md#21-result-semantics). Planned tests start as **NOT_RUN**. Keep the result specific to the candidate build, evidence tier and target. Record approval separately. A simulated receiver cannot close either hardware receiver case.

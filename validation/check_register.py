@@ -59,6 +59,9 @@ def check_cases(docs):
         case_ids.update(check_series(docs[family], family + "-T", count))
     communication_doc = (ROOT / "design/IVX-PLT/IVX_Communication_and_Process_Deployment_v0.1.md").read_text(encoding="utf-8")
     case_ids.update(check_series(communication_doc, "PLT-COM-T", 7))
+    ota_doc = (ROOT / "design/IVX-PLT/IVX_Image_Composition_and_OTA_v0.1.md").read_text(encoding="utf-8")
+    check_series(ota_doc, "PLT-OTA-", 6)
+    case_ids.update(check_series(ota_doc, "PLT-OTA-T", 8))
     total = 0
     for row in docs["VAL"].splitlines():
         if not row.startswith("| VAL-IT"):
