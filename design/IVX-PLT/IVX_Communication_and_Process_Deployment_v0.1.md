@@ -62,7 +62,13 @@ Use versioned snapshots and incremental updates, stable IDs, session/epoch, revi
 
 ## 5. AGL adapters and progressive replacement
 
-Keep upstream endpoints and lifecycle unchanged. Examples: audio via PipeWire/WirePlumber, Bluetooth via BlueZ D-Bus, vehicle observation via KUKSA, application/compositor management via supported AGL interfaces. Validate each API and endpoint against the pinned image. An IVX adapter owns translation, bounded queues, timeout/cancellation, correlation, error mapping, identity binding, snapshot recovery and stale-state handling. No automatic replay of uncertain operations. Native service remains authoritative for observed results. Later IVX-native implementations may replace an adapter/backend behind the same contract; no consumer rewrite or dual authority. Preserve independent safety cluster and live vehicle read-only boundary.
+Keep upstream endpoints and lifecycle unchanged. Examples: audio via PipeWire/WirePlumber, Bluetooth via BlueZ D-Bus, vehicle observation via KUKSA, application/compositor management via supported AGL interfaces. Validate each API and endpoint against the pinned image. An IVX adapter owns translation, bounded queues, timeout/cancellation, correlation, error mapping, identity binding, snapshot recovery and stale-state handling. No automatic replay of uncertain operations. Native service remains authoritative for observed results. Except for the required KUKSA/VSS abstraction, later IVX-native implementations may replace an adapter/backend behind the same contract; no consumer rewrite or dual authority. Preserve independent safety cluster and live vehicle read-only boundary.
+
+### 5.1 Required vehicle abstraction and parameter plane
+
+KUKSA/VSS is an exception to optional backend replacement: it SHALL remain the required vehicle-platform-independent signal abstraction. Deploy the existing FlexRay gateway and KUKSA provider/mapper alongside IVX; gateway acquires/decodes, mapper filters and normalizes to pinned VSS, Databroker exposes authorized observations over gRPC, and IVX Vehicle Observer distributes typed Artheia/TIPC observations. Future Theia vehicle platforms may replace the provider only. No raw bus access or live vehicle writes. See [IVX-VEH §4](../IVX-VEH/IVX_Vehicle_Integration_v0.1.md#4-observation-pipeline-and-schema-boundaries).
+
+Perotheia etcd is the persistent parameter plane, separate from live signal distribution. Verify the existing parameter service, key ownership, revisions, authentication, startup and outage behavior; do not write high-frequency telemetry or restore stale observations from etcd. Declare lifecycle owners for gateway, mapper, broker and parameter service individually. Exact mapper availability, gateway interface and etcd API are open implementation verification items.
 
 ## 6. Build, deployment and M0 acceptance
 
@@ -76,6 +82,8 @@ Bazel/Bzlmod builds and tests shared C++/Qt/QML, Artheia-generated interfaces an
 | PLT-COM-T04 | Deployment inventory lists process, executable, owner, endpoint, startup/readiness, restart and dependencies; exercise restart without duplicate owner or replay. |
 | PLT-COM-T05 | Build dependency audit excludes SOME/IP and ara::com as IVX implementation dependencies; verify read-only vehicle policy and no alternate operation path. |
 | PLT-COM-T06 | Rerun M0 golden scenarios and existing G0 checks from clean pinned checkout; archive evidence. |
+
+The simulated gRPC endpoint in T02 need not be KUKSA. The real KUKSA/VSS mapper SITL slice is a separate vehicle work package before M4; do not confuse generic gRPC smoke evidence with vehicle integration evidence.
 
 Host tests do not qualify cross-board TIPC, target kernel/bearers, real AGL endpoints, Nina integration, security enforcement, timing or hardware. Record these separately as NOT_RUN/BLOCKED until evidence exists. Target qualification includes multi-node loss/rejoin, endpoint access control, lifecycle and resource budgets. No silent transport substitution when a mandatory host test is blocked.
 
