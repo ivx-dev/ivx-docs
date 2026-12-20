@@ -26,9 +26,9 @@ System concept, subsystem designs, ADRs and specifications for Intelligent Vehic
 
 | Document | Revision | Status | Priority | Remaining effort |
 |---|---|---|---|---|
-| [IVX-SYS](system/IVX-SYS-001/IVX_System_Concept_v0.6.md) | 0.6 | Baseline | Medium | Reconcile later decisions |
+| [IVX-SYS](system/IVX-SYS-001/IVX_System_Concept_v0.6.md) | 0.6 | Baseline | Medium | Preserve scope and verify integration |
 | [IVX-DEV](design/IVX-DEV/IVX_Device_Design_v0.3.md) | 0.3 | Baseline | Medium | Physical validation |
-| [IVX-SW](design/IVX-SW/IVX_Software_Stack_v0.3.md) | 0.3 | Baseline | High | Cross-document alignment for v0.4 |
+| [IVX-SW](design/IVX-SW/IVX_Software_Stack_v0.4.md) | 0.4 | Consolidation for review | High | Validate cross-layer contracts |
 | [IVX-HMI](design/IVX-HMI/IVX_HMI_Architecture_v0.2.md) | 0.2 | Design established | High | Detailed implementation contracts |
 | [IVX-AUD](design/IVX-AUD/IVX_Audio_Architecture_v0.1.md) | 0.1 | Preliminary | High | AGL research and acoustic validation |
 | [IVX-VEH](design/IVX-VEH/IVX_Vehicle_Integration_v0.1.md) | 0.1 | Preliminary | High | Actual gateway and VSS mapping |
@@ -36,17 +36,17 @@ System concept, subsystem designs, ADRs and specifications for Intelligent Vehic
 | [IVX-PLT](design/IVX-PLT/IVX_Platform_and_Deployment_v0.1.md) | 0.1 | Reviewed preliminary; merged | High | HAL, board and OTA qualification |
 | [IVX-CON](design/IVX-CON/IVX_Connectivity_v0.1.md) | 0.1 | Reviewed preliminary; merged | High | Bluetooth and receiver qualification |
 | [IVX-INF](design/IVX-INF/IVX_Native_Infotainment_Architecture_v0.1.md) | 0.1 | Reviewed draft baseline | High | Confirm native contracts and qualify FM, media and navigation providers |
-| [IVX-EXP](design/IVX-EXP/IVX_Experience_Orchestration_v0.1.md) | 0.1 | Initial architecture proposal | High | Review L8 policy, IPC contracts, dial synchronization and human-factors qualification |
+| [IVX-EXP](design/IVX-EXP/IVX_Experience_Orchestration_v0.2.md) | 0.2 | Revised interaction model for review | High | Review L8 policy, IPC contracts, dial synchronization and human-factors qualification |
 | [IVX-API](design/IVX-API/IVX_Service_and_Interface_Contracts_v0.1.md) | 0.1 | Reviewed common contract | High | Qualify IPC, trust, firmware barriers and delivery limits |
-| [IVX-IMP](design/IVX-IMP/IVX_Implementation_Roadmap_v0.1.md) | 0.1 | Practical delivery plan for review | Medium | Confirm repository ownership, enable CI, implement host simulator, qualify boards and receivers |
+| [IVX-IMP](design/IVX-IMP/IVX_Implementation_Roadmap_v0.2.md) | 0.2 | Revised roadmap for review | Medium | Confirm repository ownership, enable implementation CI, implement host simulator, qualify boards and receivers |
 | [IVX-SEC](design/IVX-SEC/IVX_Security_and_Privacy_Architecture_v0.1.md) | 0.1 | Reviewed requirements | High | Verify identity, revocation, capture and backend enforcement |
-| [IVX-VAL](design/IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.1.md) | 0.1 | Reviewed strategy | Medium | Run per-build validation and collect target evidence |
+| [IVX-VAL](design/IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.2.md) | 0.2 | Revised gates for review | Medium | Run per-build validation and collect target evidence |
 
-All 15 document families have versioned specifications. The [implementation roadmap](design/IVX-IMP/IVX_Implementation_Roadmap_v0.1.md) defines the engineering gates. Document review and host model checks leave product qualification open.
+All 15 document families have versioned specifications. The [implementation roadmap](design/IVX-IMP/IVX_Implementation_Roadmap_v0.2.md) defines the engineering gates. Document review and host model checks leave product qualification open.
 
-Previous Software Stack revisions: [v0.2](design/IVX-SW/IVX_Software_Stack_v0.2.docx), [v0.1](design/IVX-SW/archive/IVX_Software_Stack_v0.1.docx). Current [v0.3 Word version](design/IVX-SW/IVX_Software_Stack_v0.3.docx).
+See the [independent review and disposition register](architecture/IVX_Architecture_Reconciliation.md) for the amendments, evidence and unresolved implementation questions. Family indexes retain prior revisions.
 
-System Concept v0.6 governs scope. [Software Stack v0.3](design/IVX-SW/IVX_Software_Stack_v0.3.md) reconciles software/device designs. The [consistency review](design/IVX-SW/consistency-review-v0.3.md) records remaining architecture work.
+System Concept v0.6 governs scope. Markdown is the maintained design source. The original SYS, DEV and SW Word editions remain historical snapshots. Record the Git revision alongside the document version when citing a baseline.
 
 ## Supporting documentation
 
