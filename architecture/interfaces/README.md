@@ -2,14 +2,16 @@
 
 [Documentation](../../README.md) · [Diagrams](../diagrams/) · [Validation](../../validation/)
 
-This register identifies the authoritative owner, consumers and failure behavior for each logical exchange. Names and fields below follow the cited design revisions. They remain proposals until the owning teams agree on schema versions, transport, compatibility and timing.
+This register identifies the authoritative owner, consumers and failure behavior for each logical exchange. Names and fields below follow the cited design revisions. IVX-API v0.1 establishes shared logical semantics. Each implementation must still qualify transport, compatibility and timing.
+
+Review [IVX-API v0.1](../../design/IVX-API/IVX_Service_and_Interface_Contracts_v0.1.md) for shared semantics and the [executable Artheia profile](v0.1/) for the radio-to-map handoff.
 
 ## Contract register
 
 | Producer → consumer | Exchange | Boundary and source |
 |---|---|---|
 | Service caller ↔ domain owner | Authenticated principal, operation/resource/purpose, permission revision, deadline and denial | [SEC §4](../../design/IVX-SEC/IVX_Security_and_Privacy_Architecture_v0.1.md#4-identity-authorization-and-session-contract) proposes a transport-authenticated authorization context; final schema and selected IPC still belong to IVX-API. |
-| L8 Experience ↔ L7 HMI, Nina and services | `ExperienceSnapshot`, `ActivityOffer`, `AttentionDecision`, `PresentationDecision`, `BindingDescriptor`, `BindingApplied` | [Experience v0.1 §12](../../design/IVX-EXP/IVX_Experience_Orchestration_v0.1.md#12-public-logical-interfaces-and-consistency-contract) defines proposed epoch, revision, admission, applied-ack and recovery semantics; final wire schema awaits IVX-API. |
+| L8 Experience ↔ L7 HMI, Nina and services | `ExperienceSnapshot`, `ActivityOffer`, `AttentionDecision`, `PresentationDecision`, `BindingDescriptor`, `BindingApplied` | [Experience v0.1 §12](../../design/IVX-EXP/IVX_Experience_Orchestration_v0.1.md#12-public-logical-interfaces-and-consistency-contract) defines proposed epoch, revision, admission, applied-ack and recovery semantics; the reference profile covers dynamic radio and map bindings. |
 | L5 native services ↔ apps, L8 and Nina | `CapabilityCatalog`, `DomainSnapshot`, `ActionRequest`, `DomainOutcome` | [Native Infotainment §3](../../design/IVX-INF/IVX_Native_Infotainment_Architecture_v0.1.md#3-shared-service-contract) covers per-resource revisions, duplicate suppression, provider replacement and proof of effect. |
 | Peripheral service ↔ L7 shell ↔ L8 Experience | Physical input, binding descriptor and synchronized feedback | [HMI §§6–7](../../design/IVX-HMI/IVX_HMI_Architecture_v0.2.md#7-context-binding-manager-cbm) assigns meaning to the active binding. A dial cannot invoke raw operations. |
 | Nina ↔ services | `CapabilityCatalog`, `ActionRequest`, `ActionOutcome` | [Intelligence §4](../../design/IVX-AI/IVX_Intelligence_Architecture_v0.1.md#4-nina-external-integration-contract) separates admission from authorization, dispatch and evidence of effect. |
@@ -50,4 +52,4 @@ For a signal such as cabin air temperature, preserve the [observation envelope](
 
 ## Open integration work
 
-The [platform and connectivity drafts in PR #3](https://github.com/ivx-dev/ivx-docs/pull/3) propose more detailed lifecycle and phone exchanges. Before freezing a binding, identify the actual HAL or service revision, security principal, supported schema versions, ordering scope, clock, timeouts, retry rules and behavior under loss. Test both producer and consumer against the same examples. Keep transport-specific code and generated bindings with the implementation.
+[Platform](../../design/IVX-PLT/) and [Connectivity](../../design/IVX-CON/) define lifecycle and phone exchanges. Before freezing a binding, identify the actual HAL or service revision, security principal, supported schema versions, ordering scope, clock, timeouts, retry rules and behavior under loss. Test both producer and consumer against the same examples. Keep transport-specific code and generated bindings with the implementation.

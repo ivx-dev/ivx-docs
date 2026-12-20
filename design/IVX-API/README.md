@@ -1,19 +1,7 @@
 # IVX-API — Service & Interface Contracts
 
-**Status:** Planned — specification not yet written.
+**[IVX-API-001 v0.1 · Service & Interface Contracts](IVX_Service_and_Interface_Contracts_v0.1.md)** is the reviewed cross-repository contract.
 
-**Priority:** High
+Start with [protocol boundaries](IVX_Service_and_Interface_Contracts_v0.1.md#2-stack-and-protocol-boundaries), [operations and evidence](IVX_Service_and_Interface_Contracts_v0.1.md#6-operations-and-evidence) and the [executable native control profile](../../architecture/interfaces/v0.1/). The first example follows a dial from FM tuning to map zoom.
 
-**Implementation ownership:** Cross-repository (proposed).
-
-## Scope
-
-Typed IPC, discovery, schemas, authorization context, revisions, results and failure semantics.
-
-## Starting point
-
-Use [Software Stack v0.3](../IVX-SW/IVX_Software_Stack_v0.3.md) and the [documentation baseline](../../README.md). Reconcile related subsystem designs, identify unresolved decisions, define contracts and measurable acceptance criteria. Record evidence separately from proposals.
-
-## Deliverable
-
-Initial versioned architecture specification v0.1 for review. No implementation or validation is claimed.
+The document records common semantics and ownership. Production transport, trust provisioning, hardware synchronization and timing remain open. The [implementation roadmap](../IVX-IMP/) assigns integration and qualification work.

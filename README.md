@@ -37,11 +37,12 @@ System concept, subsystem designs, ADRs and specifications for Intelligent Vehic
 | [IVX-CON](design/IVX-CON/IVX_Connectivity_v0.1.md) | 0.1 | Reviewed preliminary; merged | High | Bluetooth and receiver qualification |
 | [IVX-INF](design/IVX-INF/IVX_Native_Infotainment_Architecture_v0.1.md) | 0.1 | Reviewed draft baseline | High | Confirm native contracts and qualify FM, media and navigation providers |
 | [IVX-EXP](design/IVX-EXP/IVX_Experience_Orchestration_v0.1.md) | 0.1 | Initial architecture proposal | High | Review L8 policy, IPC contracts, dial synchronization and human-factors qualification |
+| [IVX-API](design/IVX-API/IVX_Service_and_Interface_Contracts_v0.1.md) | 0.1 | Reviewed common contract | High | Qualify IPC, trust, firmware barriers and delivery limits |
 | [IVX-IMP](design/IVX-IMP/IVX_Implementation_Roadmap_v0.1.md) | 0.1 | Practical delivery plan for review | Medium | Confirm repository ownership, enable CI, implement host simulator, qualify boards and receivers |
 | [IVX-SEC](design/IVX-SEC/IVX_Security_and_Privacy_Architecture_v0.1.md) | 0.1 | Reviewed requirements | High | Verify identity, revocation, capture and backend enforcement |
 | [IVX-VAL](design/IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.1.md) | 0.1 | Reviewed strategy | Medium | Run per-build validation and collect target evidence |
 
-Fourteen document families have versioned specifications here. [IVX-API v0.1 is in PR #7](https://github.com/ivx-dev/ivx-docs/pull/7). The [implementation roadmap](design/IVX-IMP/IVX_Implementation_Roadmap_v0.1.md) defines the engineering gates. Document review and host model checks leave product qualification open.
+All 15 document families have versioned specifications. The [implementation roadmap](design/IVX-IMP/IVX_Implementation_Roadmap_v0.1.md) defines the engineering gates. Document review and host model checks leave product qualification open.
 
 Previous Software Stack revisions: [v0.2](design/IVX-SW/IVX_Software_Stack_v0.2.docx), [v0.1](design/IVX-SW/archive/IVX_Software_Stack_v0.1.docx). Current [v0.3 Word version](design/IVX-SW/IVX_Software_Stack_v0.3.docx).
 

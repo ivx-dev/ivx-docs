@@ -8,6 +8,7 @@
 
 | Owner | Design requirements | Acceptance register |
 |---|---|---|
+| Service contracts | [v0.1 · API-01–08](../design/IVX-API/IVX_Service_and_Interface_Contracts_v0.1.md#1-contract-authority) | [API-T01–10](../design/IVX-API/IVX_Service_and_Interface_Contracts_v0.1.md#10-acceptance-and-implementation-handoff) |
 | Software Stack | [v0.3 §§1–9](../design/IVX-SW/IVX_Software_Stack_v0.3.md) | [T1–T7](../design/IVX-SW/IVX_Software_Stack_v0.3.md#10-acceptance-plan-and-revision-record) |
 | HMI | [v0.2 · HMI-P01–P12](../design/IVX-HMI/IVX_HMI_Architecture_v0.2.md#2-foundational-interaction-principles) | [HMI-T01–T31](../design/IVX-HMI/IVX_HMI_Architecture_v0.2.md#15-validation-and-acceptance-scenarios) |
 | Audio | [v0.1 · AUD-P01–P12](../design/IVX-AUD/IVX_Audio_Architecture_v0.1.md#1-purpose-and-design-principles) | [AUD-T01–T36](../design/IVX-AUD/IVX_Audio_Architecture_v0.1.md#16-planned-acceptance-scenarios) |

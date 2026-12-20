@@ -8,6 +8,7 @@
 
 | Register | Records | Review focus |
 |---|---|---|
+| [Service contracts v0.1 §11](../../design/IVX-API/IVX_Service_and_Interface_Contracts_v0.1.md#11-decision-and-revision-register) | API-ADR-001–005 | Logical protocol, discovery, lifecycle, evidence and compatibility |
 | [Security v0.1 §12](../../design/IVX-SEC/IVX_Security_and_Privacy_Architecture_v0.1.md#12-architecture-decisions-and-open-qualification-gates) | SEC-ADR-001–012 | Identity, authorization, privacy, capture and release trust; draft |
 | [Validation v0.1 §11](../../design/IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.1.md#11-architecture-decision-register-and-open-items) | VAL-ADR-001–010 | Evidence tiers, deterministic testing, CI/acceptance; draft |
 | [Experience v0.1 §17](../../design/IVX-EXP/IVX_Experience_Orchestration_v0.1.md#17-architecture-decision-register) | EXP-ADR-001–021 | Deterministic L8, activity lifecycle, attention, CBM, synchronized binding and recovery; details proposed for review |

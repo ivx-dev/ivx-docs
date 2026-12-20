@@ -1,0 +1,27 @@
+package system.ivxapi
+
+composition NativeControls {
+    prototype PeripheralHost host
+    prototype Experience policy
+    prototype Shell shell
+    prototype Radio radio
+    prototype MapCamera camera
+
+    connect host.input to shell.input
+    connect policy.grant to shell.decision
+    connect shell.face to host.face
+    connect host.receipt to shell.receipt
+    connect shell.applied to policy.applied
+    connect shell.tune to radio.tune
+    connect shell.zoom to camera.zoom
+    connect shell.describe to radio.describe
+    connect shell.read to radio.read
+    connect shell.lookup to radio.lookup
+    connect radio.change to shell.change
+    connect radio.lost to shell.lost
+    connect radio.outcome to shell.outcome
+}
+
+cluster ContractReview {
+    composition NativeControls native
+}
