@@ -10,8 +10,8 @@ Review [IVX-API v0.1](../../design/IVX-API/IVX_Service_and_Interface_Contracts_v
 
 | Producer → consumer | Exchange | Boundary and source |
 |---|---|---|
-| Service caller ↔ domain owner | Authenticated principal, operation/resource/purpose, permission revision, deadline and denial | [SEC §4](../../design/IVX-SEC/IVX_Security_and_Privacy_Architecture_v0.1.md#4-identity-authorization-and-session-contract) proposes a transport-authenticated authorization context; final schema and selected IPC still belong to IVX-API. |
-| L8 Experience ↔ L7 HMI, Nina and services | `ExperienceSnapshot`, `ActivityOffer`, `AttentionDecision`, `PresentationDecision`, `BindingDescriptor`, `BindingApplied` | [Experience v0.1 §12](../../design/IVX-EXP/IVX_Experience_Orchestration_v0.1.md#12-public-logical-interfaces-and-consistency-contract) defines proposed epoch, revision, admission, applied-ack and recovery semantics; the reference profile covers dynamic radio and map bindings. |
+| Service caller ↔ domain owner | Authenticated principal, operation/resource/purpose, permission revision, deadline and denial | [SEC §4](../../design/IVX-SEC/IVX_Security_and_Privacy_Architecture_v0.1.md#4-identity-authorization-and-session-contract) requires a transport-authenticated authorization context. API v0.1 defines the logical contract. Production transport and identity binding remain open. |
+| L8 Experience ↔ L7 HMI, Nina and services | `ExperienceSnapshot`, `ActivityOffer`, `AttentionDecision`, `PresentationDecision`, `BindingDescriptor`, `BindingApplied` | [Experience v0.2 §12](../../design/IVX-EXP/IVX_Experience_Orchestration_v0.2.md#12-public-logical-interfaces-and-consistency-contract) defines proposed epoch, revision, admission, applied-ack and recovery semantics; the reference profile covers dynamic radio and map bindings. |
 | L5 native services ↔ apps, L8 and Nina | `CapabilityCatalog`, `DomainSnapshot`, `ActionRequest`, `DomainOutcome` | [Native Infotainment §3](../../design/IVX-INF/IVX_Native_Infotainment_Architecture_v0.1.md#3-shared-service-contract) covers per-resource revisions, duplicate suppression, provider replacement and proof of effect. |
 | Peripheral service ↔ L7 shell ↔ L8 Experience | Physical input, binding descriptor and synchronized feedback | [HMI §§6–7](../../design/IVX-HMI/IVX_HMI_Architecture_v0.2.md#7-context-binding-manager-cbm) assigns meaning to the active binding. A dial cannot invoke raw operations. |
 | Nina ↔ services | `CapabilityCatalog`, `ActionRequest`, `ActionOutcome` | [Intelligence §4](../../design/IVX-AI/IVX_Intelligence_Architecture_v0.1.md#4-nina-external-integration-contract) separates admission from authorization, dispatch and evidence of effect. |
@@ -19,8 +19,8 @@ Review [IVX-API v0.1](../../design/IVX-API/IVX_Service_and_Interface_Contracts_v
 | Audio clients ↔ IVX-AUD | Register stream, request or release playback focus, request or release capture | [Audio §8](../../design/IVX-AUD/IVX_Audio_Architecture_v0.1.md#8-lease-lifecycle-and-api) binds grants to role, stream, client and service epoch. Revoke on loss or expiry. |
 | IVX-VEH → permitted consumers | `VehicleCatalog`, `VehicleState`, `VehicleHealth`, `VehicleContextProjection` | [Vehicle §8](../../design/IVX-VEH/IVX_Vehicle_Integration_v0.1.md#8-proposed-public-interfaces) scopes subscriptions, units, quality, provenance and invalidations. |
 | App or Nina → IVX-VEH | `VehicleCapability` | [Vehicle §6](../../design/IVX-VEH/IVX_Vehicle_Integration_v0.1.md#6-capability-gateway-read-only-now-extensible-later) requires a denial with zero live writes. Simulation needs a separate explicit context. |
-| L4 phone and receiver adapters ↔ L5 services | Connection and profile state, call control, media, projection lifecycle | [Software Stack §6](../../design/IVX-SW/IVX_Software_Stack_v0.3.md#6-phone-and-projection) separates link state, data grants and session ownership. |
-| Theia ↔ lifecycle owners | Update hold, quiescence, migration, health, admission and recovery | [Software Stack §3.1](../../design/IVX-SW/IVX_Software_Stack_v0.3.md#31-package-updates-and-recovery) requires a compatible package and data set before normal writes resume. |
+| L4 phone and receiver adapters ↔ L5 services | Connection and profile state, call control, media, projection lifecycle | [Software Stack §6](../../design/IVX-SW/IVX_Software_Stack_v0.4.md#6-phone-and-projection) separates link state, data grants and session ownership. |
+| Theia ↔ lifecycle owners | Update hold, quiescence, migration, health, admission and recovery | [Software Stack §3.1](../../design/IVX-SW/IVX_Software_Stack_v0.4.md#31-package-updates-and-recovery) requires a compatible package and data set before normal writes resume. |
 
 ## Rotary input and feedback
 
@@ -35,7 +35,7 @@ The following example uses [HMI §7.1](../../design/IVX-HMI/IVX_HMI_Architecture
 | `kind`, `delta` | Peripheral | Physical event and signed step count for rotation |
 | `stateRevision` | Owning domain service | Version of the confirmed value presented to the user |
 
-For a right dial in session 7, suppose revision 41 controls tuning and revision 42 controls zoom. Keep revision 41 during a valid gesture. After the gesture boundary, suspend input while the zoom feedback is applied. Activate revision 42 only after synchronization. Discard a delayed revision 41 event even if its sequence number is newer. On reconnect discard both revisions and resynchronize from current state.
+For the right dial in session 5, L8 selects FM at revision 41. L7 applies it through a verified cut at 10 and submits turn 11 once. The service checks the active grant independently. After confirmation L7 uses the refreshed state revision on the next new turn. Keep a valid held gesture on FM. Apply map revision 42 only after the gesture ends and the host proves its face and cut through 14. Reject delayed frame 14. Fresh 15 can produce one zoom. An unprovable cut disables affected input. Reconnect starts a new session.
 
 ## Action and observation
 

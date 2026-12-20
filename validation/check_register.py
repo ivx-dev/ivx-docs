@@ -1,51 +1,81 @@
-"""Static checks for IVX-SEC/VAL v0.1 registers and integration case references."""
+"""Check the current Markdown baseline, numbered cases and VAL owner references."""
 from pathlib import Path
 import re
 
-DESIGN = Path(__file__).resolve().parents[1] / "design"
+ROOT = Path(__file__).resolve().parents[1]
+COUNTS = {
+    "AI": 28, "API": 10, "AUD": 36, "CON": 10, "EXP": 46, "HMI": 31,
+    "INF": 15, "PLT": 9, "SEC": 28, "VEH": 22,
+}
 
 
-def source(family):
-    version = "0.2" if family == "HMI" else "0.1"
-    path, = (DESIGN / ("IVX-" + family)).glob(f"*_v{version}.md")
-    return path.read_text(encoding="utf-8")
+def baseline():
+    index = (ROOT / "README.md").read_text(encoding="utf-8")
+    documents = {}
+    for family, path, version in re.findall(
+            r"^\| \[IVX-([A-Z]+)\]\(([^)]+)\) \| (\d+\.\d+) \|", index, re.M):
+        file = ROOT / path
+        directory = "system/IVX-SYS-001" if family == "SYS" else "design/IVX-" + family
+        if (family in documents or file.parent != ROOT / directory
+                or not file.name.endswith(f"_v{version}.md")):
+            raise ValueError(f"Duplicate or mismatched IVX-{family} baseline at {path}")
+        documents[family] = file.read_text(encoding="utf-8")
+    expected = set(COUNTS) | {"SYS", "DEV", "SW", "VAL", "IMP"}
+    if set(documents) != expected:
+        raise ValueError(f"Unexpected or missing baseline entries: {expected ^ set(documents)}")
+    return documents
 
 
-def check_series(doc, prefix, count):
-    found = re.findall(r"^\| " + prefix + r"(\d+) \|", doc, re.M)
-    if found != [f"{i:02}" for i in range(1, count + 1)]:
+def check_series(doc, prefix, count, digits=2):
+    found = re.findall(r"^\| " + prefix + r"(\d+)(?: · [^|]+)? \|", doc, re.M)
+    if found != [f"{i:0{digits}d}" for i in range(1, count + 1)]:
         raise ValueError(f"{prefix} register has missing, duplicated or out-of-order IDs: {found}")
+    return {prefix + number for number in found}
 
 
-def check_cases(doc):
-    case_ids = set()
-    for family in ("AI", "AUD", "CON", "EXP", "HMI", "INF", "PLT", "SEC", "VEH"):
-        case_ids.update(re.findall(r"^\| (\w+-T\d+) \|", source(family), re.M))
+def references(field):
+    # Parse the entire column so a malformed reference cannot silently disappear.
+    match = re.fullmatch(r"V[0-8](?:,V[0-8])*(?:; | · )(.+)", field)
+    if not match:
+        raise ValueError(f"Bad evidence tier or missing references: {field}")
+    for group in match[1].split(", "):
+        if re.fullmatch(r"SW T[1-7]", group):
+            yield group[3:]
+            continue
+        ref = re.fullmatch(r"([A-Z]+-T)(\d{2}(?:/\d{2})*|\d{2}–\d{2})", group)
+        if not ref:
+            raise ValueError(f"Bad owner reference: {group}")
+        first, _, last = ref[2].partition("–")
+        if last and int(last) < int(first):
+            raise ValueError(f"Reversed range: {group}")
+        numbers = range(int(first), int(last) + 1) if last else map(int, first.split("/"))
+        for number in numbers:
+            yield f"{ref[1]}{number:02}"
+
+
+def check_cases(docs):
+    case_ids = check_series(docs["SW"], "T", 7, digits=1)
+    for family, count in COUNTS.items():
+        case_ids.update(check_series(docs[family], family + "-T", count))
     total = 0
-    for row in doc.splitlines():
+    for row in docs["VAL"].splitlines():
         if not row.startswith("| VAL-IT"):
             continue
         _, case, stimulus, expected, refs, _ = row.split("|")
-        if not stimulus.strip() or not expected.strip() or not re.match(r" V[0-8]\b", refs):
+        if not stimulus.strip() or not expected.strip():
             raise ValueError(row)
-        if re.search(r"\b[A-Z]+-T(?!\d)", refs):
-            raise ValueError(f"{case} incomplete reference {refs}")
-        for prefix, nums in re.findall(r"([A-Z]+-T)(\d+(?:[–/]\d+)*)", refs):
-            first, _, last = nums.partition("–")
-            if last and int(last) < int(first):
-                raise ValueError(f"{case} reversed range {nums}")
-            numbers = range(int(first), int(last) + 1) if last else map(int, first.split("/"))
-            for number in numbers:
-                ref = f"{prefix}{number:02}"
-                if ref not in case_ids:
-                    raise ValueError(f"{case} unknown owner case {ref}")
-                total += 1
-    return total
+        for ref in references(refs.strip()):
+            if ref not in case_ids:
+                raise ValueError(f"{case} unknown owner case {ref}")
+            total += 1
+    return len(case_ids), total
 
 
 if __name__ == "__main__":
-    sec, val = source("SEC"), source("VAL")
-    for doc, prefix, count in ((sec, "SEC-P", 16), (sec, "SEC-T", 28),
-                               (val, "VAL-P", 12), (val, "VAL-IT", 30)):
-        check_series(doc, prefix, count)
-    print(f"Checked 28 security cases, 30 integration cases and {check_cases(val)} owner references")
+    docs = baseline()
+    check_series(docs["SEC"], "SEC-P", 16)
+    check_series(docs["VAL"], "VAL-P", 12)
+    cases = check_series(docs["VAL"], "VAL-IT", 35)
+    owners, refs = check_cases(docs)
+    print(f"Checked {len(docs)} families, {owners} owner cases, "
+          f"{len(cases)} integration cases and {refs} references")

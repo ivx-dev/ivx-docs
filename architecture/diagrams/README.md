@@ -28,7 +28,7 @@ flowchart TB
   Audio --> Graph["PipeWire / WirePlumber"]
 ```
 
-The native request path stays available when Nina stops. Vehicle observations travel toward consumers. The model exposes no live write route. For lower layers and the independent cluster boundary, see [Software Stack §2](../../design/IVX-SW/IVX_Software_Stack_v0.3.md#2-logical-architecture) and [Vehicle §3](../../design/IVX-VEH/IVX_Vehicle_Integration_v0.1.md#3-layer-ownership-and-system-context).
+The native request path stays available when Nina stops. Vehicle observations travel toward consumers. The model exposes no live write route. For lower layers and the independent cluster boundary, see [Software Stack §2](../../design/IVX-SW/IVX_Software_Stack_v0.4.md#2-logical-architecture) and [Vehicle §3](../../design/IVX-VEH/IVX_Vehicle_Integration_v0.1.md#3-layer-ownership-and-system-context).
 
 ## Changing a dial binding
 
@@ -39,9 +39,14 @@ sequenceDiagram
   participant E as L8 binding manager
   participant R as Radio
   participant M as Map
-  D->>H: Right dial, session 7, revision 41, step +1
-  H->>R: Tune one step
-  R-->>H: Confirm new frequency
+  E->>H: FM binding 41, right session 5
+  H->>D: Apply frequency face
+  D-->>H: Face applied, cut through 10
+  H-->>E: BindingApplied 41
+  D->>H: RawTurn 11, step +1
+  H->>R: TuneStep ID 1001, binding 41, state 29
+  R->>R: Check current grant, cut, permission and state
+  R-->>H: Confirm ID 1001 and publish state 30
   E->>H: Offer map zoom, revision 42
   alt Tuning gesture still valid
     H-->>E: Defer until gesture ends
@@ -49,11 +54,11 @@ sequenceDiagram
     H-->>D: Cancel gesture and discard pending steps
   end
   H->>D: Apply zoom label and confirmed map value
-  D-->>H: Feedback synchronized, session 7, revision 42
+  D-->>H: Face applied, session 5, revision 42, cut through 14
   H-->>E: Binding active
-  D->>H: Late step, revision 41
+  D->>H: Delayed RawTurn 14
   H->>H: Discard stale event
-  D->>H: New gesture, revision 42
+  D->>H: New RawTurn 15
   H->>M: Zoom one step
 ```
 
@@ -65,11 +70,11 @@ The revision numbers illustrate the [HMI binding contract](../../design/IVX-HMI/
 sequenceDiagram
   participant P as Phone service
   participant A as Audio authority
-  participant R as Projection
+  participant R as Nina and projected assistant
   participant B as Audio backend
   P->>A: Incoming call
-  A->>R: Revoke assistant capture
-  A->>B: Close assistant input route
+  A->>R: Revoke both active and pending grants
+  A->>B: Fence delayed callbacks and close competing routes
   alt Closure confirmed and call answered
     B-->>A: Capture stopped
     P->>A: Request exclusive call capture
@@ -80,7 +85,7 @@ sequenceDiagram
   else Rejected or route cannot be confirmed
     A-->>P: No call capture grant
   end
-  Note over A,R: Assistant needs fresh activation and a new grant
+  Note over A,R: Each assistant needs fresh activation and a new grant
 ```
 
 A ringing call preempts assistant capture before the answer. Restoring a visible application never reopens its microphone. Compare the [audio lease state machine](../../design/IVX-AUD/IVX_Audio_Architecture_v0.1.md#8-lease-lifecycle-and-api) and [call interruption test](../../validation/#call-during-assistant-capture).
