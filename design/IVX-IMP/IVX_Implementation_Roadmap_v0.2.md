@@ -16,7 +16,7 @@
 
 **Build a demonstrably correct native experience first, not an all-at-once automotive distribution.** Parallelize two work streams from day one:
 
-1. **Host-executable vertical slice:** deterministic L8 Experience policy + Qt/QML shell + simulated typed native services + rotary interaction. It proves activity continuity, gesture safety, optimistic/pending/confirmed distinctions, independent native operation when Nina is stopped, and a policy-driven persona/card boundary. It can run without AGL, Theia, Q6A firmware, smartphone projection or live vehicle signals.
+1. **Host-executable vertical slice:** deterministic L8 Experience policy + Qt/QML shell + simulated typed native services + rotary interaction. It proves activity continuity, gesture safety, optimistic/pending/confirmed distinctions, independent native operation when Nina is stopped, and a policy-driven persona/card boundary. It can run without AGL, Q6A firmware, smartphone projection or live vehicle signals.
 2. **Platform qualification:** pin AGL UCB and BSP/layers, boot Raspberry Pi 4, obtain the **existing HAL** implementation, qualify graphics/USB/audio and assess Q6A firmware/provider constraints. Gradually package the already-proven services into the board image with a single declared lifecycle owner per process.
 
 Only then expand the common service backbone to real FM radio, media, Bluetooth calls, Nina integration, read-only vehicle observations, licensed projection and package-based updates. This is a risk-reduction sequence, **not** a waiver of mandatory CarPlay/Android Auto product requirements.
@@ -132,10 +132,12 @@ repositories:
 | HMI↔L5 native capabilities | L5 service controls state/permissions | Fake radio/media/navigator | PipeWire/media, SDR, GNSS/map provider |
 | AUD↔Phone/Projection | AUD focus/capture; Phone logical call | Scripted incoming call, fake audio routes | BlueZ/HFP and approved receiver |
 | PLT↔peripherals | Existing HAL authoritative; HMI/EXP bind meaning | Fake physical detents/ack | Discovered actual HAL, Elecrow USB/firmware |
-| VEH↔KUKSA | Trusted observation and authorized read | Isolated VSS simulator | Existing external FlexRay gateway and authorized KUKSA |
+| VEH↔KUKSA | Trusted observation and authorized read | Synthetic gateway feed through production mapper, pinned VSS and KUKSA before M4 | Existing FlexRay gateway, mapper and authorized KUKSA |
 | Theia↔deployed services | Theia package acceptance, one supervisor per child | Fake health/transaction journal | Actual AGL/Perotheia, power-loss validated |
 
 Use [IVX-EXP §12](../IVX-EXP/IVX_Experience_Orchestration_v0.2.md#12-public-logical-interfaces-and-consistency-contract) and [IVX-AI §4](../IVX-AI/IVX_Intelligence_Architecture_v0.1.md#4-nina-external-integration-contract) as domain specializations of [API v0.1](../IVX-API/) and [SEC v0.1](../IVX-SEC/). Qualify the deployed transport and authenticated identity binding separately. Do not select gRPC, D-Bus or Theia messaging just because a document example uses JSON.
+
+KUKSA/VSS remains required for vehicle-platform independence. The generic M0 gRPC smoke does not qualify the vehicle mapper; the vehicle SITL work package shall exercise the actual KUKSA path before M4. Verify static deployment JSON and typed PER mutable configuration (etcd backend) during platform inventory; apply PLT-002 durability/revision/outage tests, separate from live signals.
 
 ## 4. Dependency graph and critical paths
 
@@ -184,7 +186,7 @@ These criteria are mandatory for G0 in addition to the existing VAL-G0 requireme
 | M0-AC01 | Production application and cockpit implementation uses C++ and native Qt Quick/QML. No PyQt, PySide or Python cockpit prototype as a substitute. Python is permitted for Artheia, tooling, fixtures and test orchestration. | Build and launch a minimal native C++/QML host smoke application; review dependency graph and source ownership. |
 | M0-AC02 | Bazel/Bzlmod is the primary application build and test entry point. Pin Bazel, toolchains, dependencies and generator inputs. Qt-specific CMake integration is permitted only behind a documented Bazel entry point; no independently maintained second application build. BitBake remains responsible for AGL images. | Clean locked checkout builds and tests via Bazel in CI; record exact commands, versions and artifact hashes. |
 | M0-AC03 | Artheia .art models from the reviewed IVX-API baseline are the interface source of truth. Generate and compile typed interfaces through the build; do not hand-create competing schemas or silently alter the contract. | Validate models, generate types, compile producer and consumer, run compatibility and negative contract tests; record model and generated descriptor hashes. |
-| M0-AC04 | Integrate the pinned Theia runtime as a Bazel module and demonstrate a real host runtime path between typed components. Verify the actual upstream rig/generator API at the pinned revision rather than assuming documentation examples work. | Build and execute a minimal typed request/result path using Theia; record runtime revision and configuration. An in-process fake alone does not satisfy this criterion. |
+| M0-AC04 | Integrate the pinned Theia runtime as a Bazel module and demonstrate a real host runtime path between typed components. Verify the actual upstream rig/generator API at the pinned revision rather than assuming documentation examples work. | Build and execute a minimal typed request/result path using Theia; record runtime revision and configuration. An in-process fake alone does not satisfy this criterion. Preserve local typed runtime evidence; additionally one Theia supervisor with two independently restartable children SHALL exchange generated RemoteCodec/Protobuf over actual AF_TIPC per PLT-COM-T01. Report remote NOT_RUN/BLOCKED separately; no local fallback. |
 | M0-AC05 | SITL is the first executable integration target. Use the same production L8 policy, native QML components and typed service boundaries intended for physical targets. Simulate external hardware, providers and Nina through explicit adapters; no separate cockpit policy or direct UI-to-fake-state shortcuts. | Headless deterministic scenario and minimal interactive native smoke path exercise shared production targets; demonstrate one dial-to-radio request and authoritative result with fake hardware/provider. |
 | M0-AC06 | Every implementation task has a bounded owner, prerequisites, design/contract reference, deliverables, executable positive and negative acceptance tests, non-goals and evidence tier. | Reviewable task/PR records and CI evidence linked from the G0 ledger; existing S01–S08 scenarios retained and rerun through the integrated host path. |
 | M0-AC07 | Reproducible integration and explicit gate status. Existing source-lock, bootstrap, shared CI and hardware inventory obligations remain. | Independent clean checkout reproduces dependency SHAs and normalized golden traces; report each criterion as PASS, FAIL, BLOCKED or NOT_RUN with evidence. No hardware, production IPC security or receiver qualification inferred from host success. |
@@ -192,6 +194,8 @@ These criteria are mandatory for G0 in addition to the existing VAL-G0 requireme
 **Execution order:** (1) IMP-WP01/02: pinned Bazel workspace and CI; (2) IMP-WP03: Artheia generation and contract checks; (3) IMP-WP04/17: Theia runtime smoke and shared L8 SITL path; (4) IMP-WP05/06: minimal native Qt/QML smoke and dial binding integration; (5) rerun S01–S08 and publish G0 evidence. Hardware inventory and platform investigation may proceed in parallel. Do not start a standalone graphical cockpit prototype before the build/contract/runtime foundation is demonstrated.
 
 The Godwit [simulator guide](https://github.com/trailcurrentoss/TrailCurrentGodwit/blob/main/hmi/docs/simulator.md) is a reference for desktop interaction and simulated inputs, not an authority for IVX architecture, build tooling or control policy. Full cockpit layout, native application surfaces and broader interactive scenarios belong to M1. If an upstream dependency prevents a mandatory M0 criterion from passing, record the blocker and stop the affected workstream rather than silently substituting another stack.
+
+M0 additionally requires [PLT-COM-T01–T07](../IVX-PLT/IVX_Communication_and_Process_Deployment_v0.1.md#6-build-deployment-and-m0-acceptance): native TIPC, simulated AGL gRPC adapter, native Qt smoke with fake presenter, exclusive lifecycle ownership, dependency audit and PER durability fault test. T01 demonstrates typed read/response and asynchronous event delivery; T02 is connectivity-only (typed read/response, timeout, disconnect and reconnect). Domain behavior remains in owning subsystem specifications; AC05 and existing golden scenarios remain unchanged. Actual Nina integration and board qualification remain separate evidence gates.
 
 ### 5.1 What we can start immediately
 
@@ -336,7 +340,7 @@ Each implementation task must include **one accountable repository and smallest 
 | IMP-WP11 | `ivx-infotainment` (create) | Native audio/media/radio capability API and fake/real separation | SW T2, denied/unconfirmed results, RTL-SDR proof |
 | IMP-WP12 | `ivx-audio` (create) | Independent focus/capture policy, fake→PipeWire/WirePlumber | AUD-Txx; call capture interruption and manual pause |
 | IMP-WP13 | `ivx-connectivity` (create) | Phone session model and simulated receiver, gated real adapters | CON-T01–04 first; distinct T05/T06 vendor evidence later |
-| IMP-WP14 | `ivx-vehicle` (create) | Scoped read-only VSS adapter and no-write gateway | VEH zero dispatch and stale provenance tests |
+| IMP-WP14 | `ivx-vehicle` (create) | Scoped read-only VSS adapter and no-write gateway; pre-M4 production mapper/real broker SITL | ivx-vehicle owns VEH-T23–25 evidence, pinned gateway/mapping/catalogue/broker/API, zero dispatch and stale provenance; prerequisite to M4 |
 | IMP-WP15 | `ivx-experience` + Nina external owner | Nina semantic adapter; restricted persona host in HMI | EXP-T11–18, HMI-T26–31, AI task persistence |
 | IMP-WP16 | `ivx-platform` / `meta-ivx` | Theia supervisor experiment and signed package journal | PLT-T05–07 with power cut and compatible migration |
 | IMP-WP17 | `ivx` | Integration harness, pinned cross-repo build and evidence index | S01–S08, release gate dossier |
@@ -360,7 +364,7 @@ Each implementation task must include **one accountable repository and smallest 
 | 10 | `[audio+infotainment] Service-owned volume/media and independent focus` | Fake→real provider tested with manual pause and capture denial |
 | 11 | `[nina] Discover upstream external ports and establish adapter` | No direct Nina internal-state coupling; task/card continuity tests |
 | 12 | `[connectivity] Phone session/HFP provider qualification` | One call owner, duplex, grant revocation |
-| 13 | `[vehicle] KUKSA read-only bridge and source freshness` | No writes, correct scope, expired sensor invalidation |
+| 13 | `[vehicle] KUKSA provider/mapper, VSS and read-only observer SITL` | Synthetic gateway → mapper → real KUKSA → Artheia/TIPC observer; no writes, correct scope, unit/type mapping, expired sensor invalidation and restart recovery; before M4 |
 | 14 | `[release] Reproducible image/package and power-loss suite` | Complete run dossier and explicit blocked vendor features |
 
 Owners should convert these into GitHub issues **only after choosing repo ownership and acceptance contracts**; this roadmap creates no issues and promises no dates.

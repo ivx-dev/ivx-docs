@@ -12,7 +12,7 @@
 
 ## 1. Scope, authority and starting point
 
-IVX is a soft-real-time infotainment and personal-assistant platform, not the vehicle's safety-critical controller. The existing external **FlexRay gateway already decodes vehicle communications and populates KUKSA Databroker**. IVX does not replace that gateway, own FlexRay bus scheduling, assume any arbitrary OEM signal database or require raw bus access by applications. Read-only integration is the initial deliverable. Actuation, if ever approved, requires an explicit separately reviewed capability and a suitable external adapter.
+IVX is a soft-real-time infotainment and personal-assistant platform, not the vehicle's safety-critical controller. Reuse the existing **FlexRay gateway** for acquisition and decoding; deploy the gateway and KUKSA integration alongside IVX in the vehicle. The existing gateway-to-KUKSA feed and reusable mapper must be verified at their actual revisions. IVX does not replace that gateway, own FlexRay bus scheduling, assume any arbitrary OEM signal database or require raw bus access by applications. Read-only integration is the initial deliverable. Actuation, if ever approved, requires an explicit separately reviewed capability and a suitable external adapter.
 
 The initial vehicle function is **reliable, authorized observation**: describe what is measured, where it came from, how fresh it is, whether it is valid, and which applications may use it. It is not to convert a read into an implicit command. Native media, radio, phone and the HMI shell remain operational when vehicle connectivity is absent. Independent instrument cluster composition, speedometer, mandatory telltales, external vehicle warnings and ADAS/control remain outside IVX.
 
@@ -44,7 +44,8 @@ L0: existing HAL/BSP and gateway interface. L1: AGL UCB and Linux networking/sec
 
 ```mermaid
 flowchart LR
-  G[Existing FlexRay gateway] --> K[KUKSA Databroker / VSS]
+  G[Existing FlexRay gateway] --> M[KUKSA provider / mapper]
+  M --> K[KUKSA Databroker / VSS]
   SIM[Explicit simulator] -. lab only .-> K
   K --> O[IVX Vehicle Observation Adapter]
   O --> Q[Authenticated read and subscription API]
@@ -63,7 +64,15 @@ The gateway is an upstream dependency. The capability gateway is not a gateway t
 
 ## 4. Observation pipeline and schema boundaries
 
-**Gateway → KUKSA:** Bus-specific mapping, frame decoding and acquisition remain external. KUKSA exposes signals through its versioned VSS catalog and approved client protocol. A VSS path names a value; it does not prove that the underlying provider exists, data is current, or a request is authorized.
+### Vehicle-platform independence and mapper contract
+
+KUKSA/VSS is a required vehicle abstraction boundary, not an optional adapter. COVESA VSS is the canonical signal model; Artheia models IVX component interfaces, not vehicle signal semantics. The KUKSA integration comprises a provider/mapper and Databroker; the broker is not assumed to implement arbitrary bus mapping itself. Reuse an existing mapper if its gateway format and version are compatible; otherwise implement only the missing provider adaptation. The current vehicle deploys the existing FlexRay gateway alongside infotainment. A future Theia-based vehicle platform may replace the provider without changing the IVX-facing VSS contract.
+
+The mapper SHALL allowlist signals, map source IDs to pinned VSS paths, convert units/types, preserve source timestamp and validity, reject malformed or unmapped values, and mark lost/stale sources unavailable. Version the mapping and verify it against the catalog. Only the provider principal may publish approved actual observations; IVX consumers have read/subscribe grants only, no actuator targets or raw bus access. The IVX Vehicle Observer translates authorized KUKSA gRPC observations to generated Artheia interfaces using local mailboxes or RemoteCodec/Protobuf over AF_TIPC across processes. No second authoritative signal store. Static deployment JSON is separate from mutable configuration through typed PER, which owns etcd access. Apply PLT-002 §5.1 durability, revision and fail-closed rules for mappings and permissions. Never restore telemetry from configuration. Pin gateway format, mapping revision, VSS catalogue, broker/API revision and per-path writer scope. If gateway already publishes compliant VSS observations, reuse that logical mapper and prevent duplicate publishers.
+
+SITL shall exercise a synthetic gateway feed through the same mapper, pinned VSS catalog, KUKSA Databroker and production Vehicle Observer before live integration. Test valid mapping, unit conversion, unknown/denied signals, stale data, provider restart and read-only enforcement. A fake broker alone does not qualify the mapper. Live vehicle tests remain separate.
+
+**Gateway → KUKSA:** Frame decoding and acquisition belong to the existing gateway. Vehicle-specific filtering and VSS mapping belong to the KUKSA provider/mapper subsystem, outside IVX application logic. KUKSA exposes signals through its versioned VSS catalog and approved client protocol. A VSS path names a value; it does not prove that the underlying provider exists, data is current, or a request is authorized.
 
 **KUKSA → Vehicle Observer:** Maintain an allowlist of paths and read grants. Validate full path, data kind (actual value versus actuator target), VSS type, units, source and trust configuration. Preserve actual source timestamp if supplied, add local receive time and a monotonic session/sequence. Expiry is evaluated against the source's supported time semantics; newly delivered old data is still stale. All value consumers see the same measured versus requested distinction.
 
@@ -232,12 +241,17 @@ All tests are **unexecuted**; the table supplies expectations, not evidence.
 | VEH-T20 | Q6A/Pi 4 contract suite | Same API semantics; hardware results recorded separately |
 | VEH-T21 | Nina unavailable | Native climate/vehicle observation UI remains independent |
 | VEH-T22 | One downstream observer is slow | Bounded queues; no stale state silently accepted |
+| VEH-T23 | Pre-M4 synthetic gateway through production mapper, real broker and generated Observer | Verify units, type, provenance, source age and quality; reject unmapped signal and unauthorized publisher |
+| VEH-T24 | Provider restart with plausible retained broker value | Unavailable until new valid source evidence; receive time cannot refresh old sample |
+| VEH-T25 | Mapping/catalogue revision mismatch | Reject incompatible values; zero actuator or raw-bus dispatch |
+
+VEH-T23–25 are pre-M4 SITL gates owned by ivx-vehicle (IMP-WP14), with pinned fixture, mapping/catalogue, broker and API revisions and recorded trace. M0 S06 and generic gRPC smoke remain independent; neither qualifies this path.
 
 ## 12. Architecture decisions
 
 | ADR | Decision | Status |
 |---|---|---|
-| VEH-ADR-001 | Existing FlexRay gateway and KUKSA are authoritative upstream | Agreed |
+| VEH-ADR-001 | Existing FlexRay gateway is the acquisition source; required KUKSA provider/mapper and VSS Databroker form the vehicle-independent abstraction | Agreed direction; implementation verification pending |
 | VEH-ADR-002 | Live read-only first | Agreed |
 | VEH-ADR-003 | VSS-based normalized typed observations | Agreed direction |
 | VEH-ADR-004 | Source freshness/quality and invalidation are mandatory | Agreed direction |

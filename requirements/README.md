@@ -15,11 +15,13 @@
 | Connectivity | [CON §§2–6](../design/IVX-CON/) | [CON-T01–10](../design/IVX-CON/IVX_Connectivity_v0.1.md#7-packaging-privacy-and-acceptance) |
 | HMI | [v0.2 · HMI-P01–P12](../design/IVX-HMI/IVX_HMI_Architecture_v0.2.md#2-foundational-interaction-principles) | [HMI-T01–T31](../design/IVX-HMI/IVX_HMI_Architecture_v0.2.md#15-validation-and-acceptance-scenarios) |
 | Audio | [v0.1 · AUD-P01–P12](../design/IVX-AUD/IVX_Audio_Architecture_v0.1.md#1-purpose-and-design-principles) | [AUD-T01–T36](../design/IVX-AUD/IVX_Audio_Architecture_v0.1.md#16-planned-acceptance-scenarios) |
-| Vehicle | [v0.1 · VEH-P01–P15](../design/IVX-VEH/IVX_Vehicle_Integration_v0.1.md#2-foundational-vehicle-principles) | [VEH-T01–T22](../design/IVX-VEH/IVX_Vehicle_Integration_v0.1.md#11-proposed-acceptance-tests) |
+| Vehicle | [v0.1 · VEH-P01–P15](../design/IVX-VEH/IVX_Vehicle_Integration_v0.1.md#2-foundational-vehicle-principles) | [VEH-T01–T25](../design/IVX-VEH/IVX_Vehicle_Integration_v0.1.md#11-proposed-acceptance-tests) |
 | Intelligence | [v0.1 · AI-P01–P16](../design/IVX-AI/IVX_Intelligence_Architecture_v0.1.md#2-foundational-principles) | [AI-T01–T28](../design/IVX-AI/IVX_Intelligence_Architecture_v0.1.md#13-acceptance-scenarios) |
 | Security & Privacy | [v0.1 · SEC-P01–16](../design/IVX-SEC/IVX_Security_and_Privacy_Architecture_v0.1.md#2-normative-security-and-privacy-principles) | [SEC-T01–28 (planned)](../design/IVX-SEC/IVX_Security_and_Privacy_Architecture_v0.1.md#11-proposed-acceptance-tests) |
 | Integration & Validation | [v0.2 · VAL-P01–12](../design/IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.2.md#2-validation-rules-and-grading) | [VAL-IT01–35 (planned)](../design/IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.2.md#5-integration-acceptance-scenarios-and-failure-injection) |
 | Native Infotainment | [v0.1 · INF-01–06](../design/IVX-INF/IVX_Native_Infotainment_Architecture_v0.1.md#1-scope-and-invariants) | [INF-T01–15](../design/IVX-INF/IVX_Native_Infotainment_Architecture_v0.1.md#7-acceptance-cases) |
+| Communication deployment | [PLT-COM-01–08](../design/IVX-PLT/IVX_Communication_and_Process_Deployment_v0.1.md) | [PLT-COM-T01–07](../design/IVX-PLT/IVX_Communication_and_Process_Deployment_v0.1.md#6-build-deployment-and-m0-acceptance), VAL-G0 |
+| Vehicle mapper | [VEH §4](../design/IVX-VEH/IVX_Vehicle_Integration_v0.1.md#4-observation-pipeline-and-schema-boundaries) | VEH-T23–25, IMP-WP14 pre-M4 |
 
 ## Integration trace
 

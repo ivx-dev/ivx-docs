@@ -64,7 +64,7 @@ Previous device specification records €380.37 ordered subtotal and €427.06�
 | L6 Intelligence | Nina runtime, Metis, personal context, memory, agentic tasks, FSTTM |
 | L5 Infotainment | Audio focus, media, radio, navigation, telephony, contacts, messaging, notifications, voice, projection service |
 | L4 Connectivity | BlueZ, HFP, A2DP, AVRCP, PBAP, MAP, Wi-Fi, USB, Ethernet, CarPlay and Android Auto receivers |
-| L3 Vehicle abstraction | KUKSA Databroker, VSS, Vehicle API and capability gateway. Existing FlexRay mapping stays upstream. SOME/IP and ara::com are optional adapter references. |
+| L3 Vehicle abstraction | KUKSA Databroker, VSS, Vehicle API and capability gateway. Existing FlexRay gateway feeds the KUKSA provider/mapper; VSS is the canonical vehicle signal model. |
 | L2 Perotheia/Theia | AUTOSAR-inspired execution, communication, state, diagnostics, persistency, logging, health and package OTA. Use existing interfaces and Artheia models. |
 | L1 Upstream platform | AGL UCB, Yocto/OpenEmbedded, Linux, systemd, Wayland, PipeWire, WirePlumber, security, networking |
 | L0 HAL / BSP | Existing hardware abstraction, Qualcomm and Raspberry Pi backends, graphics, audio, inference and peripherals |
@@ -105,7 +105,7 @@ Use AAOS-inspired AUDIOFOCUS_GAIN, AUDIOFOCUS_GAIN_TRANSIENT, AUDIOFOCUS_GAIN_TR
 
 ### Vehicle and intelligence integration
 
-KUKSA/VSS represents vehicle state; typed capabilities request operations. FlexRay gateway maps existing vehicle signals. Nina and native HMI consume the same authorized service APIs; no arbitrary bus writes or direct safety control. Start with simulation/read-only data. Deterministic service policy governs authorization, driver distraction and presentation; Nina may request actions, not bypass policy. Privacy, security, offline behaviour and failure isolation require detailed design.
+IVX and Nina remain independent of the vehicle platform. Required KUKSA/VSS represents vehicle state; typed capabilities request operations. The existing FlexRay gateway acquires signals and the KUKSA provider/mapper filters and maps them to VSS. Future vehicle platforms replace the provider, not the IVX-facing contract. Static deployment parameters are boot inputs; mutable configuration uses typed Perotheia PER with its etcd backend, not direct application access. Live telemetry remains in KUKSA. Durable and volatile configuration must be distinguished. Nina and native HMI consume the same authorized service APIs; no arbitrary bus writes or direct safety control. Start with simulation/read-only data. Deterministic service policy governs authorization, driver distraction and presentation; Nina may request actions, not bypass policy. Privacy, security, offline behaviour and failure isolation require detailed design.
 
 ## 06 / Delivery plan and decision gates
 

@@ -254,7 +254,7 @@ Align with [IVX-IMP §5 and §7.2](../IVX-IMP/IVX_Implementation_Roadmap_v0.2.md
 
 | Gate | Product or engineering milestone | Required outcome |
 |---|---|---|
-| VAL-G0 | M0 engineering foundations | Source locks and fixture schemas, actual CI runner and first passing host negative tests |
+| VAL-G0 | M0 engineering foundations | Source locks and fixture schemas, actual CI runner and first passing host negative tests; IMP M0 criteria and PLT-COM-T01–07 with separate local/remote results |
 | VAL-G1 | M1 deterministic native HMI | Nina-stopped native controls, EXP/CBM races, cards and service-denial traces on V1/V2 |
 | VAL-G2 | P1 Pi 4 and P2 Q6A | PLT-T01–03 and SW T1 on both targets. Independent V3 and V4 reports. A metadata parse cannot pass P2. |
 | VAL-G3 | M2 native domains and audio | FM, media, volume and PipeWire evidence. INF-WP04/07 with VAL-IT33/34 and simulated portion of VAL-IT13. Verify basic local guidance, documented offline limits, settings persistence, notification expiry and read-only climate. |
@@ -267,6 +267,8 @@ Align with [IVX-IMP §5 and §7.2](../IVX-IMP/IVX_Implementation_Roadmap_v0.2.md
 **Evidence progression.** G1 uses host and desktop runs of the applicable cases. G3 uses provider and bench evidence, including V3 and V4 where listed. G4 adds V5 phone and V6 vehicle records. G5 adds approved receiver and V7 package tests. G6 requires every applicable case at all designated tiers, including deferred combinations. Missing prerequisites keep the affected gate blocked.
 
 A gate disposition is APPROVED, REJECTED or BLOCKED and includes reviewer, rationale, evidence IDs, outstanding risks and next decision date. The gate may progress with an explicit bounded exception only if policy permits; an unqualified mandatory receiver, failed mic isolation or live vehicle write cannot be quietly waived into “passed”.
+
+Before M4 require VEH-T23–25 real KUKSA mapper SITL evidence under IMP-WP14; M0 S06 and generic gRPC smoke do not qualify it. [PLT-COM-T01–07](../IVX-PLT/IVX_Communication_and_Process_Deployment_v0.1.md#6-build-deployment-and-m0-acceptance) are planned G0 checks; remote capability missing is BLOCKED, not a local fallback pass.
 
 ## 10. Repository responsibilities and executable work packages
 

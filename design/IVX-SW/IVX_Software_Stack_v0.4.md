@@ -37,7 +37,7 @@ The ten layers describe responsibility. A service may use several layers without
 | L6 Intelligence | Nina runtime, Metis reasoning, context, memory, tasks, routines and conversational floor management through FSTTM. |
 | L5 Infotainment | Audio focus, voice, media, radio, navigation, telephony, contacts, messaging, notifications, settings and the common Projection Service. |
 | L4 Connectivity | BlueZ, HFP, A2DP, AVRCP, PBAP, MAP, Wi-Fi, USB, Ethernet and the two projection receivers. Manage transport and profile sessions. |
-| L3 Vehicle abstraction | KUKSA Databroker and VSS for observations. Capability gateway and Vehicle API for operations. FlexRay mapping and applicable SOME/IP or ara::com adapters. |
+| L3 Vehicle abstraction | KUKSA Databroker and VSS for observations. Capability gateway and Vehicle API for operations. Existing read-only FlexRay gateway feeds the required KUKSA provider/mapper; VSS is canonical. |
 | L2 Perotheia/Theia automotive middleware (AUTOSAR-inspired) | Execution, communication, state, diagnostics, persistency, logging, health and package-based OTA. Formal AUTOSAR conformance remains unverified. |
 | L1 Upstream platform | AGL UCB, Yocto/OpenEmbedded, Linux, systemd, Wayland, PipeWire, WirePlumber, networking and platform security. |
 | L0 HAL and BSP | Existing hardware abstraction layer (HAL), Qualcomm and Raspberry Pi backends, board support, graphics, audio, inference and peripheral drivers. |
@@ -47,6 +47,8 @@ The ten layers describe responsibility. A service may use several layers without
 When Nina requests a call, L6 submits the same typed operation as the L9 Phone app. L5 checks permission and call state, then uses L4 hands-free connectivity. L8 governs presentation, L7 routes input and L5 arbitrates audio. A rejected request leaves the call state unchanged. A visible card grants no permission.
 
 ## 3. Platform and deployment
+
+[IVX-PLT-002](../IVX-PLT/IVX_Communication_and_Process_Deployment_v0.1.md) specifies the proposed TIPC/Theia, native AGL and Qt presentation RPC boundaries. No alternative operation authority is introduced.
 
 Start with an executable AGL UCB reference image. Keep product recipes in meta-ivx and board configuration in meta-ivx-bsp. Record release and image manifests before replacing upstream services. Retain the existing hardware abstraction layer (HAL).
 
@@ -203,12 +205,14 @@ Begin with simulated signals, then connect a read-only FlexRay feed. Keep actuat
 
 ### Observation and command boundaries
 
+KUKSA/VSS is mandatory for vehicle-platform independence; Artheia is the internal IVX interface model. The IVX Vehicle Observer consumes authorized KUKSA gRPC observations and publishes typed events using local Theia mailboxes or generated RemoteCodec/Protobuf over AF_TIPC according to placement. Static deployment JSON is separate from mutable configuration through typed PER (etcd backend); neither stores current telemetry. See PLT-002 for durability and revision checks. See [IVX-VEH](../IVX-VEH/).
+
 | Path | Access contract |
 | --- | --- |
-| FlexRay to KUKSA | The existing gateway decodes frames. Map values to versioned Vehicle Signal Specification (VSS) paths with units, timestamps and quality. Confirm host transport and signal mapping with IVX-DEV and IVX-VEH. |
+| FlexRay to KUKSA | The existing gateway decodes frames. The KUKSA provider/mapper filters and maps values to versioned Vehicle Signal Specification (VSS) paths with units, timestamps and quality. Confirm host transport and signal mapping with IVX-DEV and IVX-VEH. |
 | KUKSA to consumers | Authorize reads and subscriptions for native clients and Nina context. Mark stale or invalid data unavailable. Agree freshness limits per signal before using it as a precondition. |
 | Client to capability gateway | For a future operation, accept a typed request with caller identity and parameters. Check entitlement, driving context, current state, freshness and bounds. Deny when required evidence is absent. |
-| Vehicle API to service | Only separately approved operations may reach an appropriate service adapter, including SOME/IP or ara::com where applicable. Expose no raw bus writes or arbitrary signal mutation. Return a result and distinguish acknowledgement from observed state. |
+| Vehicle API to service | Only separately approved operations may reach an appropriate service adapter, subject to a separate approved scope change. Expose no raw bus writes or arbitrary signal mutation. Return a result and distinguish acknowledgement from observed state. |
 
 ### Proposed negative tests
 
