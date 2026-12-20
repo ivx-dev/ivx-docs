@@ -13,6 +13,7 @@
 | Audio | [v0.1 · AUD-P01–P12](../design/IVX-AUD/IVX_Audio_Architecture_v0.1.md#1-purpose-and-design-principles) | [AUD-T01–T36](../design/IVX-AUD/IVX_Audio_Architecture_v0.1.md#16-planned-acceptance-scenarios) |
 | Vehicle | [v0.1 · VEH-P01–P15](../design/IVX-VEH/IVX_Vehicle_Integration_v0.1.md#2-foundational-vehicle-principles) | [VEH-T01–T22](../design/IVX-VEH/IVX_Vehicle_Integration_v0.1.md#11-proposed-acceptance-tests) |
 | Intelligence | [v0.1 · AI-P01–P16](../design/IVX-AI/IVX_Intelligence_Architecture_v0.1.md#2-foundational-principles) | [AI-T01–T28](../design/IVX-AI/IVX_Intelligence_Architecture_v0.1.md#13-acceptance-scenarios) |
+| Native Infotainment | [v0.1 draft · INF-01–06](../design/IVX-INF/IVX_Native_Infotainment_Architecture_v0.1.md#1-scope-and-invariants) | [INF-T01–15](../design/IVX-INF/IVX_Native_Infotainment_Architecture_v0.1.md#7-acceptance-cases) |
 
 ## Integration trace
 
