@@ -132,10 +132,12 @@ repositories:
 | HMI↔L5 native capabilities | L5 service controls state/permissions | Fake radio/media/navigator | PipeWire/media, SDR, GNSS/map provider |
 | AUD↔Phone/Projection | AUD focus/capture; Phone logical call | Scripted incoming call, fake audio routes | BlueZ/HFP and approved receiver |
 | PLT↔peripherals | Existing HAL authoritative; HMI/EXP bind meaning | Fake physical detents/ack | Discovered actual HAL, Elecrow USB/firmware |
-| VEH↔KUKSA | Trusted observation and authorized read | Isolated VSS simulator | Existing external FlexRay gateway and authorized KUKSA |
+| VEH↔KUKSA | Trusted observation and authorized read | Synthetic gateway feed through production mapper, pinned VSS and KUKSA before M4 | Existing FlexRay gateway, mapper and authorized KUKSA |
 | Theia↔deployed services | Theia package acceptance, one supervisor per child | Fake health/transaction journal | Actual AGL/Perotheia, power-loss validated |
 
 Use [IVX-EXP §12](../IVX-EXP/IVX_Experience_Orchestration_v0.2.md#12-public-logical-interfaces-and-consistency-contract) and [IVX-AI §4](../IVX-AI/IVX_Intelligence_Architecture_v0.1.md#4-nina-external-integration-contract) as domain specializations of [API v0.1](../IVX-API/) and [SEC v0.1](../IVX-SEC/). Qualify the deployed transport and authenticated identity binding separately. Do not select gRPC, D-Bus or Theia messaging just because a document example uses JSON.
+
+KUKSA/VSS remains required for vehicle-platform independence. The generic M0 gRPC smoke does not qualify the vehicle mapper; the vehicle SITL work package shall exercise the actual KUKSA path before M4. Verify the existing Perotheia etcd parameter service during platform inventory; keep parameters separate from live signals.
 
 ## 4. Dependency graph and critical paths
 
@@ -362,7 +364,7 @@ Each implementation task must include **one accountable repository and smallest 
 | 10 | `[audio+infotainment] Service-owned volume/media and independent focus` | Fake→real provider tested with manual pause and capture denial |
 | 11 | `[nina] Discover upstream external ports and establish adapter` | No direct Nina internal-state coupling; task/card continuity tests |
 | 12 | `[connectivity] Phone session/HFP provider qualification` | One call owner, duplex, grant revocation |
-| 13 | `[vehicle] KUKSA read-only bridge and source freshness` | No writes, correct scope, expired sensor invalidation |
+| 13 | `[vehicle] KUKSA provider/mapper, VSS and read-only observer SITL` | Synthetic gateway → mapper → real KUKSA → Artheia/TIPC observer; no writes, correct scope, unit/type mapping, expired sensor invalidation and restart recovery; before M4 |
 | 14 | `[release] Reproducible image/package and power-loss suite` | Complete run dossier and explicit blocked vendor features |
 
 Owners should convert these into GitHub issues **only after choosing repo ownership and acceptance contracts**; this roadmap creates no issues and promises no dates.
