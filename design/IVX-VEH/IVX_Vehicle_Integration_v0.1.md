@@ -68,7 +68,7 @@ The gateway is an upstream dependency. The capability gateway is not a gateway t
 
 KUKSA/VSS is a required vehicle abstraction boundary, not an optional adapter. COVESA VSS is the canonical signal model; Artheia models IVX component interfaces, not vehicle signal semantics. The KUKSA integration comprises a provider/mapper and Databroker; the broker is not assumed to implement arbitrary bus mapping itself. Reuse an existing mapper if its gateway format and version are compatible; otherwise implement only the missing provider adaptation. The current vehicle deploys the existing FlexRay gateway alongside infotainment. A future Theia-based vehicle platform may replace the provider without changing the IVX-facing VSS contract.
 
-The mapper SHALL allowlist signals, map source IDs to pinned VSS paths, convert units/types, preserve source timestamp and validity, reject malformed or unmapped values, and mark lost/stale sources unavailable. Version the mapping and verify it against the catalog. Only the provider principal may publish approved actual observations; IVX consumers have read/subscribe grants only, no actuator targets or raw bus access. The IVX Vehicle Observer translates authorized KUKSA gRPC observations to generated Artheia interfaces over TIPC. No second authoritative signal store. etcd is the Perotheia persistent parameter plane (configuration and revisions), not the live signal bus; validate the existing parameter service API and availability policy before deployment. Never restore stale telemetry as current from etcd.
+The mapper SHALL allowlist signals, map source IDs to pinned VSS paths, convert units/types, preserve source timestamp and validity, reject malformed or unmapped values, and mark lost/stale sources unavailable. Version the mapping and verify it against the catalog. Only the provider principal may publish approved actual observations; IVX consumers have read/subscribe grants only, no actuator targets or raw bus access. The IVX Vehicle Observer translates authorized KUKSA gRPC observations to generated Artheia interfaces using local mailboxes or RemoteCodec/Protobuf over AF_TIPC across processes. No second authoritative signal store. Static deployment JSON is separate from mutable configuration through typed PER, which owns etcd access. Apply PLT-002 §5.1 durability, revision and fail-closed rules for mappings and permissions. Never restore telemetry from configuration. Pin gateway format, mapping revision, VSS catalogue, broker/API revision and per-path writer scope. If gateway already publishes compliant VSS observations, reuse that logical mapper and prevent duplicate publishers.
 
 SITL shall exercise a synthetic gateway feed through the same mapper, pinned VSS catalog, KUKSA Databroker and production Vehicle Observer before live integration. Test valid mapping, unit conversion, unknown/denied signals, stale data, provider restart and read-only enforcement. A fake broker alone does not qualify the mapper. Live vehicle tests remain separate.
 
@@ -241,6 +241,11 @@ All tests are **unexecuted**; the table supplies expectations, not evidence.
 | VEH-T20 | Q6A/Pi 4 contract suite | Same API semantics; hardware results recorded separately |
 | VEH-T21 | Nina unavailable | Native climate/vehicle observation UI remains independent |
 | VEH-T22 | One downstream observer is slow | Bounded queues; no stale state silently accepted |
+| VEH-T23 | Pre-M4 synthetic gateway through production mapper, real broker and generated Observer | Verify units, type, provenance, source age and quality; reject unmapped signal and unauthorized publisher |
+| VEH-T24 | Provider restart with plausible retained broker value | Unavailable until new valid source evidence; receive time cannot refresh old sample |
+| VEH-T25 | Mapping/catalogue revision mismatch | Reject incompatible values; zero actuator or raw-bus dispatch |
+
+VEH-T23–25 are pre-M4 SITL gates owned by ivx-vehicle (IMP-WP14), with pinned fixture, mapping/catalogue, broker and API revisions and recorded trace. M0 S06 and generic gRPC smoke remain independent; neither qualifies this path.
 
 ## 12. Architecture decisions
 
