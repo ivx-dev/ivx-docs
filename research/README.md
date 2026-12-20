@@ -12,6 +12,7 @@ Use this index to find the evidence behind a proposed choice and the next questi
 | [FM operation model](infotainment/) | Executable ordering checks against the design examples | IVX-INF · Can the tuner prove when a requested frequency took effect? |
 | [Qt Automotive](qt-automotive/) | Technology assessment questions | IVX-HMI and IVX-PLT · Which gaps remain after using AGL and the existing HAL? |
 | [Smartphone projection](smartphone-projection/) | Separate receiver evidence checklists | IVX-CON · Which operating modes and viewports are approved for each receiver? |
+| [Nina as she is](nina/) | Her external surface mapped onto IVX-AI §4, two car-plugin host test runs | IVX-AI and IVX-HMI · Which of her existing ports carry each §4 interface, and what must change on either side? |
 
 ## AGL UCB and board support
 
