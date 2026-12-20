@@ -4,7 +4,7 @@
 |---|---|
 | Identifier | IVX-API-001 |
 | Version | 0.1 · 20 December 2026 |
-| Status | Draft for review · logical protocol and host reference profile |
+| Status | Reviewed common contract · logical protocol and host reference profile |
 | Parent | [System Concept v0.6](../../system/IVX-SYS-001/) · [Software Stack v0.3](../IVX-SW/IVX_Software_Stack_v0.3.md) |
 | Engineering gate | [Implementation Roadmap v0.1](../IVX-IMP/IVX_Implementation_Roadmap_v0.1.md) · IMP-WP03, M0–M1 |
 | Review artifacts | [Artheia types](../../architecture/interfaces/v0.1/package.art) · [composition](../../architecture/interfaces/v0.1/component.art) · [contract checks](../../architecture/interfaces/v0.1/) |
@@ -13,7 +13,7 @@
 
 The first consumer of this specification is a desktop cockpit with a fake dial, a deterministic L8 policy, a native HMI and a simulated radio. Both ends of each exchange must agree on who can send it, how long it remains valid and what proves the requested effect. Moving a service across a process boundary must preserve those answers.
 
-**SHALL** denotes a proposed requirement. The protocol rules in sections 2–9 apply across repositories. The executable profile covers a smaller set of messages for the first native interaction. Its addresses and test values are local to the example. Approval of a contract does not qualify a transport, board, provider or access policy.
+**SHALL** identifies a contract requirement. The protocol rules in sections 2–9 apply across repositories. The executable profile covers a smaller set of messages for the first native interaction. Its addresses and test values are local to the example. Approval of a contract does not qualify a transport, board, provider or access policy.
 
 | ID | Invariant |
 |---|---|
@@ -91,6 +91,8 @@ The following is a field dictionary. Include each field where its scope applies.
 | Observation, receive, deadline and validity times | Unsigned 64-bit nanoseconds on the specified monotonic clock, plus source time and quality where available | Use half-open validity, with `now >= deadline` expired. Fail closed if freshness cannot be established. |
 | Units and values | Typed by capability | FM Hz and gain steps are different types. Preserve Celsius, measured versus requested kind and source quality. Convert units once at the owner boundary. |
 
+**Request namespace.** Each authenticated caller allocates logical request IDs across all of its controls, modalities and reconnects. A device sequence is only a physical event identifier. Two controls can both emit sequence 11. The caller must allocate distinct operation IDs and keep them stable on retries. Outcome lookup uses the original caller, profile, service epoch, provider session, target and operation ID. A caller restart must not permit reuse within a surviving scope.
+
 The binary profile uses nonzero uint64 handles even where an outer API uses opaque strings. A converting adapter maintains a reversible, scope-bound mapping for the lifetime of in-flight and retained operations. Reject unknown or colliding aliases. Never truncate values through a QML or JavaScript number. Keep handles opaque in views and use decimal strings for 64-bit [ProtoJSON values](https://protobuf.dev/programming-guides/json/). The JSON illustrations in sibling documents are logical examples.
 
 **Clocks.** Check deadlines at receipt, dequeue, dispatch and completion. On another host use an explicitly verified conversion including uncertainty and transit cost. Otherwise refuse time-sensitive work. A retry or queue hop cannot renew a deadline. Invalidate transient grants across suspend and recovery. A newly delivered old sample stays old.
@@ -138,6 +140,8 @@ stateDiagram-v2
 
 **Admission.** Authenticate and resolve authority before looking up a result. Key the request record by principal, profile session, owner epoch, provider session and request ID. Compare the entire normalized operation, including target, parameters, preconditions and deadline. Same key and content returns the recorded phase to an eligible caller. Different content returns `CONFLICT` without altering the first record. A duplicate after a successful update must be recognized before rejecting its now-old expected revision.
 
+**Active versus retained work.** A terminal transition releases the active slot and keeps the original request and outcome available for authorized lookup. Reject conflicting work while an effect is uncertain. Require a verified snapshot for the same scope with a fresh sample, a new cursor and a newer revision before resuming. Never restore the old confirmed frequency on uncertainty. Historical outcomes remain unchanged.
+
 **Dispatch.** Serialize conflicting changes per resource. Check capability, target, catalogue, version, current state, permission, binding or confirmation, deadline and capacity. Reserve a result slot before admission. Recheck at the dispatch boundary. Record intent before a non-repeatable external effect. If a crash can leave dispatch uncertain, recover the record and reconcile the provider before accepting conflicting work. A volatile fake may reset its epoch and block on a new snapshot. Never redial, reapply a delta or repeat a capture request on reconnect.
 
 **Outcome.** The service emits increasing outcome revisions. A terminal operation cannot reopen. An acknowledgement may be skipped. `CONFIRMED` requires a matching post-dispatch effect on the right target and generation, an evidence ID and an effect revision. Matching a value by coincidence is insufficient. A known refusal after dispatch is `REJECTED`. Loss, cancellation races or deadlines after possible dispatch yield `UNCONFIRMED` unless stronger evidence already established the outcome. A client-side deadline cannot prove that the server timed out before dispatch.
@@ -163,6 +167,8 @@ stateDiagram-v2
 | 4 | Gesture ends. Revision 42 enters application. Event 13 arrives during the transition. | Discard it. A matching receipt through 14 fences delayed frames up to and including 14. Do not assign them to the new function. |
 | 5 | Fresh sequence 15 arrives under the synchronized map decision. | Only `ZoomStep` can reach the map camera. A duplicated 15 has no effect. A missing sequence suspends the binding until resynchronized. |
 
+**Revocation overrides the gesture latch.** L7 verifies the current service epoch, provider session, target, catalogue, profile and permission revision before offering a binding. When the authority changes, invalidate held, active, applying and deferred bindings together before the next event. Ignore old receipts, including those for a previously deferred switch. Re-enable input only through a fresh authorized decision and applied receipt. The service rechecks authority independently.
+
 The cut requires an ordered host boundary that accounts for buffered events. If the device cannot prove it, demonstrate an equivalent flush, quiescence and feedback procedure before enabling a new target. If neither mechanism is available, keep affected input disabled. On reconnect start with fresh identity, value and binding. On Nina loss revoke her temporary offers, cards and active leases. Re-evaluate the eligible native binding and repeat application. Native touch controls remain available during remapping.
 
 For radio, the service resolves `radio.tuneStep` against the advertised plan and current revision. Preserve signed detents until the owner computes a checked target in integer Hz. A UI preview cannot commit it. An explicit preset recall or direct tune is a separate typed operation. The [native infotainment design](../IVX-INF/IVX_Native_Infotainment_Architecture_v0.1.md) defines provider evidence, including the distinction between tuned frequency, reception and playback. The bounded profile demonstrates the step path only.
@@ -176,10 +182,12 @@ Each row names the minimum message family to agree before implementing an adapte
 | [EXP](../IVX-EXP/) ↔ [HMI](../IVX-HMI/) · `ActivityOffer`, `AttentionDecision`, `PresentationDecision`, `PresentationApplied` | Activity, source session, profile, epoch, decision revision, permitted surface, class and expiry. L7 acknowledges actual application. | Reject obsolete revisions. On L8 loss withdraw dependent grants and enter the agreed conservative native fallback. |
 | [AI](../IVX-AI/) ↔ EXP/HMI · `PresentationRequest`, `InteractionResult`, `TaskLifecycle` | Closed schema, presentation ID, activity and owner session, stable option ID, rendering revision, modality, confirmation and lifetime. Keep L6 internals opaque. | Only the registered initiator submits. Selection is distinct from service admission. Busy preserves a still-valid choice. A changed scope requires a new presentation. An uncertain submission requires lookup before reuse. |
 | L5 native owner ↔ clients · `CapabilityCatalog`, `DomainSnapshot`, `ActionRequest`, `ActionOutcome` | Named operation, typed arguments, scoped handle, expected revision, deadline and separate evidence. Navigation includes route revision, manoeuvre ID and expiry. | Invalidate stale search, playback, preset or route references. End optional remote guidance independently of local operation. |
-| [AUD](../IVX-AUD/) ↔ registered clients · `RegisterStream`, `RequestFocus`, `RequestCapture`, renewal, release and revocation | Stream, trusted role, session, resource class, zone, opaque lease, policy revision, audio epoch and expiry. Confirm backend enforcement. | Never derive capture from focus, visibility or FSTTM floor. Ringing revokes assistant capture immediately. Wait for verified release before competing grants. Preserve manual pause. |
+| [AUD](../IVX-AUD/) ↔ registered clients · `RegisterStream`, `RequestFocus`, `RequestCapture`, renewal, release and revocation | Stream, trusted role, session, resource class, zone, opaque lease, policy revision, audio epoch and expiry. Confirm backend enforcement. | Never derive capture from focus, visibility or FSTTM floor. On ringing revoke active and pending conversational capture for Nina and the projected assistant. Call capture requires answer and verified backend release. After decline, missed call or hang-up each assistant needs fresh user activation and authorization. Passive wake follows separate policy. Preserve manual pause. |
 | [CON](../IVX-CON/) ↔ L5 · `PeerSnapshot`, `ProfileEvent`, `CallRequest`, `MediaRequest`, `ProjectionOffer` | Peer, profile, grant revision, provider session, receiver generation, call or player and intent revision. One verified route for the logical operation. | Correlate HFP and projection before controlling a call. Block ambiguity. Ignore late PBAP/MAP data. Reconcile surviving HFP independently of USB loss. |
 | [VEH](../IVX-VEH/) → scoped clients · `VehicleCatalog`, `VehicleState`, `VehicleContextProjection` | Logical signal, VSS version/path, actual versus target kind, value, units, quality, provenance, source and receive time, sequence, vehicle session and expiry. | Unknown speed never means parked. Expiry withdraws derived facts. `VehicleCapability` rejects live changes before dispatch. Simulation needs separate identity, endpoint and labels. |
 | [PLT](../IVX-PLT/) ↔ lifecycle owners · health, hold, quiesce, activate, reconcile, release | Operation generation, package set, schema/data versions, assigned supervisor, journal phase and health evidence. | Stop admission and drain or mark uncertain work. Restore compatible software and data before enabling writes. Never persist active leases or buffered input. |
+
+Follow [IVX-SEC §§5–6](../IVX-SEC/IVX_Security_and_Privacy_Architecture_v0.1.md#51-revocation-and-deletion-contract) for data and capture revocation. Atomically invalidate the permission revision before cleanup. Check it at publication, storage and egress. Separate cancellation intent, verified cutoff and already-transmitted data. Apply [IVX-VAL §8](../IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.1.md#8-evidence-format-trace-retention-and-reports) to the exact candidate build and evidence tier. Host traces do not qualify production controls.
 
 **Vehicle and Nina example.** The gateway feeds KUKSA. IVX-VEH reads the authorized actual value for a supported cabin signal, retains the evidence envelope and projects a bounded fact to the agent port. The [Nina Car manifest](https://github.com/nina-ai-dev/nina-car-plugin/blob/25c063635697bab85320c69df4eaa3a149546a49/plugin.yaml) exposes cabin readings and advice inputs. The [first-round delegation model](../../research/agl/models/nina/) separates an admitted intention from a recorded request and observed effect. A quieter-music suggestion can yield a distinct, authorized volume action at IVX-AUD. No sensor observation, inferred preference or Metis judgement grants execution permission. The existing study plugin has no actuation tool.
 
@@ -211,7 +219,7 @@ The [host profile](../../architecture/interfaces/v0.1/) checks selected rules. P
 | API-T05 | API-05, 06 · duplicate a command, conflict on its ID, reorder receipt and evidence, then expire | At most one dispatch. A receipt never confirms. A late state refresh cannot reopen the terminal outcome. |
 | API-T06 | API-07 · IMP S01, missing face receipt, stale receipt, delayed input or device reconnect | Zero wrong-target operations. Only events beyond a proven new cut can zoom. |
 | API-T07 | API-03, 07 · IMP S02 and S07, Nina loss or profile switch | Zero old grants or accepted stale choices. Valid native interaction recovers with a fresh binding. |
-| API-T08 | API-05, 06 · IMP S03–05, dual ring, manual pause, interrupted volume change | One logical call, at most one capture path, no unsolicited resume or false confirmation. |
+| API-T08 | API-05, 06 · IMP S03–05, dual ring, manual pause, interrupted volume change | One call, zero call capture before answer and release, zero overlap, no automatic assistant reactivation, media resume or false confirmation. |
 | API-T09 | API-02, 08 · IMP S06, expire a cabin observation then request a live adjustment | Withdraw the reading and report explicit denial with zero live writes. |
 | API-T10 | API-03, 08 · overflow a queue, drop an outcome, interrupt activation under IMP S08 | Detect loss, reconcile without replay, recover compatible contracts and data, one restart owner. |
 
@@ -224,7 +232,7 @@ The [host profile](../../architecture/interfaces/v0.1/) checks selected rules. P
 
 ## 11. Decision and revision register
 
-| Proposed decision | Review gate |
+| Contract decision | Implementation gate |
 |---|---|
 | API-ADR-001 · Typed Artheia connections for internal control and existing protocols at adapters | Confirm the owner and measured need for each process crossing. No new system-wide bus is selected. |
 | API-ADR-002 · Scoped discovery and snapshot-first synchronization | Demonstrate concurrent subscribe, provider replacement and authorization withdrawal. |
@@ -234,4 +242,4 @@ The [host profile](../../architecture/interfaces/v0.1/) checks selected rules. P
 
 | Revision | Date | Change |
 |---|---|---|
-| 0.1 | 20 December 2026 | Initial common protocol draft and executable native control profile. |
+| 0.1 | 20 December 2026 | Reviewed protocol and executable native control profile with scoped IDs, revocation, snapshot recovery and bounded outcome retention. |

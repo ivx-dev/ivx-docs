@@ -121,6 +121,8 @@ message BindingDecision {
     uint64 state_revision
     uint64 valid_until_ns
     uint64 nina_session
+    uint64 catalog_revision
+    uint64 permission_revision
 }
 message FaceRequest {
     Control control
@@ -162,6 +164,7 @@ message TuneStep {
     uint64 experience_epoch
     uint64 binding_revision
     uint64 catalog_revision
+    uint64 permission_revision
 }
 message ZoomStep {
     uint64 activity
@@ -174,6 +177,10 @@ message ZoomStep {
     uint64 binding_revision
     uint64 profile_session
     uint64 valid_until_ns
+    uint64 permission_revision
+    uint64 service_epoch
+    uint64 provider_session
+    uint64 catalog_revision
 }
 message ReadOutcome {
     uint64 service_epoch

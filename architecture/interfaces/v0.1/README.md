@@ -6,9 +6,17 @@ This profile replaces the fixed left-comfort and right-audio example for dynamic
 
 ## Reproduce
 
-Use Python 3.10+, [Artheia d210760](https://github.com/perotheia/artheia/tree/d210760983964d32170952e872aa094625d49aa0) on PATH, `protoc` and Python `protobuf`. From the repository root run
+Use Python 3.10+, [Artheia d210760](https://github.com/perotheia/artheia/tree/d210760983964d32170952e872aa094625d49aa0) on the Python import path, `protoc` and Python `protobuf`. From the repository root run
 
 ```sh
+sh architecture/interfaces/v0.1/check.sh
+```
+
+The [GitHub Actions workflow](../../../.github/workflows/service-contracts.yml) checks out the pinned generator with read-only permissions. To reproduce the CLI subset with an existing checkout at that revision, use a fresh Python virtual environment, install [its pinned dependencies](ci-requirements.txt) and run from the documentation repository root.
+
+```sh
+python3 -m pip install --no-deps -r architecture/interfaces/v0.1/ci-requirements.txt
+export PYTHONPATH=/absolute/path/to/artheia
 sh architecture/interfaces/v0.1/check.sh
 ```
 
@@ -27,8 +35,15 @@ The [Theia revision used in the original investigation](https://github.com/perot
 
 ## Host evidence and limits
 
-20 December 2026 · Artheia d210760, libprotoc 3.12.4. The graph contained 5 nodes, 26 ports, 13 connections, 15 message types and 4 enums. Ten synthetic tests exercise negotiation, typed message round trips, lookup, stale scopes, acknowledgement, gaps, one active gesture, Nina loss, duplicate operations and late effects. The fake clock starts at 100 ns and expires at 200 ns. The ±8 detent bound, synthetic band, one request slot and fixed profile apply only to these traces.
+20 December 2026 · Artheia d210760, libprotoc 3.12.4. The graph contained 5 nodes, 26 ports, 13 connections, 15 message types and 4 enums. Fourteen synthetic tests exercise negotiation, typed message round trips, lookup, stale scopes, acknowledgement, gaps, one active gesture, Nina loss, duplicate operations and late effects. The fake clock starts at 100 ns and expires at 200 ns. The ±8 detent bound, synthetic band and time limits apply only to these traces.
+
+| Host rule | Regression check |
+|---|---|
+| A shared monotonic ID allocator serves one principal. The fixture serializes new admissions in increasing ID order. | Right and left turns and a reconnected device all use event sequence 11. Each gets its own request and observable result. |
+| One active slot and a bounded result table are independent. Retain records through the deadline plus a synthetic 20 ns. Preserve an admitted-ID high-water mark after eviction. | Distinct tunes complete sequentially. A full table returns busy. Lookup survives completion, eviction returns no record and an expired ID cannot be dispatched again. |
+| A mirror tracks the current sequence and revision. Gaps and conflicting duplicates suspend input. Uncertainty clears the current value until a fresh snapshot reconciles it. | Reject old, future and mismatched observations. A fresh snapshot allows a new request without modifying the previous terminal result. |
+| Provider, service, catalogue, permission and profile invalidation override held gestures. | Revoke active, pending and deferred bindings. Stale decisions and receipts cannot restore them. |
 
 Two temporary negative variants were also checked. Wiring `shell.tune` to `camera.zoom` failed interface checking. Narrowing `TuneStep.request_id` to uint32 produced a lock mismatch. Neither variant is part of the accepted graph.
 
-The fake assumes a trusted host sequence cut, a known caller, one active control, a fixed plan and one process. It omits presentation assets, the full L8 descriptor, real timers, concurrent producers, persistent journals, hardware and security enforcement. Address uniqueness is local to this example. The tests do not establish C++ codec interoperability, an AF_TIPC socket, firmware support, authentication or timing on either board.
+The fake assumes a trusted host sequence cut, a known caller, one active gesture per device, a fixed plan and one process. It omits presentation assets, the full L8 descriptor, real timers, concurrent producers, persistent journals, hardware and security enforcement. Address uniqueness is local to this example. The tests do not establish C++ codec interoperability, an AF_TIPC socket, firmware support, authentication or timing on either board.

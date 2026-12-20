@@ -3,7 +3,7 @@ enum Mode 0=MODE_UNKNOWN 1=FM_STEP 2=MAP_ZOOM
 enum Phase 0=PHASE_UNKNOWN 1=ADMITTED 2=DISPATCHED 3=ACKNOWLEDGED 4=DENIED 5=REJECTED 6=CANCELED 7=TIMED_OUT 8=UNCONFIRMED 9=CONFIRMED
 enum Reason 0=REASON_UNKNOWN 1=OK 2=STALE 3=FORBIDDEN 4=UNAVAILABLE 5=INVALID 6=CONFLICT 7=BUSY 8=EXPIRED 9=LOST 10=FAILED 11=UNSUPPORTED 12=CANCELED_BY_OWNER 13=NOT_FOUND
 message BindingApplied 0xa593 1=control/.system.ivxapi.Control 2=device_session/uint64 3=experience_epoch/uint64 4=binding_revision/uint64 5=reason/.system.ivxapi.Reason
-message BindingDecision 0x6f42 1=control/.system.ivxapi.Control 2=device_session/uint64 3=experience_epoch/uint64 4=binding_revision/uint64 5=profile_session/uint64 6=activity/uint64 7=mode/.system.ivxapi.Mode 8=target/uint64 9=service_epoch/uint64 10=provider_session/uint64 11=state_revision/uint64 12=valid_until_ns/uint64 13=nina_session/uint64
+message BindingDecision 0x6f42 1=control/.system.ivxapi.Control 2=device_session/uint64 3=experience_epoch/uint64 4=binding_revision/uint64 5=profile_session/uint64 6=activity/uint64 7=mode/.system.ivxapi.Mode 8=target/uint64 9=service_epoch/uint64 10=provider_session/uint64 11=state_revision/uint64 12=valid_until_ns/uint64 13=nina_session/uint64 14=catalog_revision/uint64 15=permission_revision/uint64
 message DescribeRadio 0xeea9 1=major/uint32 2=max_minor/uint32 3=profile_session/uint64
 message FaceReceipt 0x01d4 1=control/.system.ivxapi.Control 2=device_session/uint64 3=experience_epoch/uint64 4=binding_revision/uint64 5=through_sequence/uint64 6=reason/.system.ivxapi.Reason
 message FaceRequest 0x0e51 1=control/.system.ivxapi.Control 2=device_session/uint64 3=experience_epoch/uint64 4=binding_revision/uint64 5=mode/.system.ivxapi.Mode 6=state_revision/uint64
@@ -15,8 +15,8 @@ message RawTurn 0x284c 1=control/.system.ivxapi.Control 2=device_session/uint64 
 message ReadOutcome 0x8331 1=service_epoch/uint64 2=provider_session/uint64 3=profile_session/uint64 4=target/uint64 5=request_id/uint64
 message ReadRadio 0x47a4 1=service_epoch/uint64 2=provider_session/uint64 3=profile_session/uint64 4=target/uint64
 message TuneOutcome 0x91b1 1=request_id/uint64 2=service_epoch/uint64 3=provider_session/uint64 4=profile_session/uint64 5=target/uint64 6=outcome_revision/uint64 7=phase/.system.ivxapi.Phase 8=reason/.system.ivxapi.Reason 9=effect_revision/uint64 10=evidence_id/uint64
-message TuneStep 0x3071 1=request_id/uint64 2=service_epoch/uint64 3=provider_session/uint64 4=profile_session/uint64 5=target/uint64 6=expected_state_revision/uint64 7=deadline_ns/uint64 8=detents/int32 9=control/.system.ivxapi.Control 10=device_session/uint64 11=sequence/uint64 12=experience_epoch/uint64 13=binding_revision/uint64 14=catalog_revision/uint64
-message ZoomStep 0xadda 1=activity/uint64 2=target/uint64 3=device_session/uint64 4=control/.system.ivxapi.Control 5=sequence/uint64 6=detents/int32 7=experience_epoch/uint64 8=binding_revision/uint64 9=profile_session/uint64 10=valid_until_ns/uint64
+message TuneStep 0x3071 1=request_id/uint64 2=service_epoch/uint64 3=provider_session/uint64 4=profile_session/uint64 5=target/uint64 6=expected_state_revision/uint64 7=deadline_ns/uint64 8=detents/int32 9=control/.system.ivxapi.Control 10=device_session/uint64 11=sequence/uint64 12=experience_epoch/uint64 13=binding_revision/uint64 14=catalog_revision/uint64 15=permission_revision/uint64
+message ZoomStep 0xadda 1=activity/uint64 2=target/uint64 3=device_session/uint64 4=control/.system.ivxapi.Control 5=sequence/uint64 6=detents/int32 7=experience_epoch/uint64 8=binding_revision/uint64 9=profile_session/uint64 10=valid_until_ns/uint64 11=permission_revision/uint64 12=service_epoch/uint64 13=provider_session/uint64 14=catalog_revision/uint64
 owner camera MapCamera
 owner host PeripheralHost
 owner policy Experience
