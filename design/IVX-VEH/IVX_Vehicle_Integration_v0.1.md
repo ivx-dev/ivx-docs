@@ -44,7 +44,8 @@ L0: existing HAL/BSP and gateway interface. L1: AGL UCB and Linux networking/sec
 
 ```mermaid
 flowchart LR
-  G[Existing FlexRay gateway] --> K[KUKSA Databroker / VSS]
+  G[Existing FlexRay gateway] --> M[KUKSA provider / mapper]
+  M --> K[KUKSA Databroker / VSS]
   SIM[Explicit simulator] -. lab only .-> K
   K --> O[IVX Vehicle Observation Adapter]
   O --> Q[Authenticated read and subscription API]
