@@ -37,7 +37,7 @@ The ten layers describe responsibility. A service may use several layers without
 | L6 Intelligence | Nina runtime, Metis reasoning, context, memory, tasks, routines and conversational floor management through FSTTM. |
 | L5 Infotainment | Audio focus, voice, media, radio, navigation, telephony, contacts, messaging, notifications, settings and the common Projection Service. |
 | L4 Connectivity | BlueZ, HFP, A2DP, AVRCP, PBAP, MAP, Wi-Fi, USB, Ethernet and the two projection receivers. Manage transport and profile sessions. |
-| L3 Vehicle abstraction | KUKSA Databroker and VSS for observations. Capability gateway and Vehicle API for operations. FlexRay mapping through the existing read-only gateway. |
+| L3 Vehicle abstraction | KUKSA Databroker and VSS for observations. Capability gateway and Vehicle API for operations. Existing read-only FlexRay gateway feeds the required KUKSA provider/mapper; VSS is canonical. |
 | L2 Perotheia/Theia automotive middleware (AUTOSAR-inspired) | Execution, communication, state, diagnostics, persistency, logging, health and package-based OTA. Formal AUTOSAR conformance remains unverified. |
 | L1 Upstream platform | AGL UCB, Yocto/OpenEmbedded, Linux, systemd, Wayland, PipeWire, WirePlumber, networking and platform security. |
 | L0 HAL and BSP | Existing hardware abstraction layer (HAL), Qualcomm and Raspberry Pi backends, board support, graphics, audio, inference and peripheral drivers. |
@@ -205,9 +205,11 @@ Begin with simulated signals, then connect a read-only FlexRay feed. Keep actuat
 
 ### Observation and command boundaries
 
+KUKSA/VSS is mandatory for vehicle-platform independence; Artheia is the internal IVX interface model. The IVX Vehicle Observer consumes authorized KUKSA gRPC observations and publishes typed TIPC events. Perotheia etcd manages persistent parameters separately from live telemetry. See [IVX-VEH](../IVX-VEH/).
+
 | Path | Access contract |
 | --- | --- |
-| FlexRay to KUKSA | The existing gateway decodes frames. Map values to versioned Vehicle Signal Specification (VSS) paths with units, timestamps and quality. Confirm host transport and signal mapping with IVX-DEV and IVX-VEH. |
+| FlexRay to KUKSA | The existing gateway decodes frames. The KUKSA provider/mapper filters and maps values to versioned Vehicle Signal Specification (VSS) paths with units, timestamps and quality. Confirm host transport and signal mapping with IVX-DEV and IVX-VEH. |
 | KUKSA to consumers | Authorize reads and subscriptions for native clients and Nina context. Mark stale or invalid data unavailable. Agree freshness limits per signal before using it as a precondition. |
 | Client to capability gateway | For a future operation, accept a typed request with caller identity and parameters. Check entitlement, driving context, current state, freshness and bounds. Deny when required evidence is absent. |
 | Vehicle API to service | Only separately approved operations may reach an appropriate service adapter, subject to a separate approved scope change. Expose no raw bus writes or arbitrary signal mutation. Return a result and distinguish acknowledgement from observed state. |
