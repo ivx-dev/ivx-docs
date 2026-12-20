@@ -21,6 +21,9 @@
 | Integration & Validation | [v0.2 · VAL-P01–12](../design/IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.2.md#2-validation-rules-and-grading) | [VAL-IT01–35 (planned)](../design/IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.2.md#5-integration-acceptance-scenarios-and-failure-injection) |
 | Native Infotainment | [v0.1 · INF-01–06](../design/IVX-INF/IVX_Native_Infotainment_Architecture_v0.1.md#1-scope-and-invariants) | [INF-T01–15](../design/IVX-INF/IVX_Native_Infotainment_Architecture_v0.1.md#7-acceptance-cases) |
 
+| Communication deployment | [PLT-COM-01–08](../design/IVX-PLT/IVX_Communication_and_Process_Deployment_v0.1.md) | [PLT-COM-T01–07](../design/IVX-PLT/IVX_Communication_and_Process_Deployment_v0.1.md#6-build-deployment-and-m0-acceptance), VAL-G0 |
+| Vehicle mapper | [VEH §4](../design/IVX-VEH/IVX_Vehicle_Integration_v0.1.md#4-observation-pipeline-and-schema-boundaries) | VEH-T23–25, IMP-WP14 pre-M4 |
+
 ## Integration trace
 
 The rows below select representative checks across owners. Run the full source register when accepting a subsystem.
