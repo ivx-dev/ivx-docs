@@ -4,6 +4,8 @@
 
 These procedures are planned. This directory contains no completed board, phone or receiver acceptance runs. Use the original test ID and record the design revision with each result. A model check, an offline image inspection and a live hardware run answer different questions.
 
+Run `python3 validation/check_register.py` from the repository root to check the SEC and VAL v0.1 registers and owner case references. This V0 check cannot certify the behavior of any referenced case.
+
 ## Acceptance plan
 
 | [Software Stack v0.3 §10](../design/IVX-SW/IVX_Software_Stack_v0.3.md#10-acceptance-plan-and-revision-record) | Minimum setup | Evidence that matters |
@@ -16,7 +18,7 @@ These procedures are planned. This directory contains no completed board, phone 
 | T6 · Package recovery | Isolated test media and recoverable test data | Power loss at activation and migration, transaction journal, compatible versions and first permitted write |
 | T7 · Vehicle | Isolated simulator, then authorized read-only feed | Provenance, expiry, no live dispatch and independent cluster continuity |
 
-Use **planned** before execution, **blocked** when a prerequisite is missing, **failed** for an observed mismatch and **passed** only with evidence for the stated scope. Keep a partial result scoped to its exact environment. A simulated receiver result cannot close either hardware receiver case.
+Use the [VAL result definitions](../design/IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.1.md#21-result-semantics). Planned tests start as **NOT_RUN**. Keep the result specific to the candidate build, evidence tier and target. Record approval separately. A simulated receiver cannot close either hardware receiver case.
 
 ## Changing context during rotation
 
@@ -55,10 +57,14 @@ Copy the [run record](run-record.md) for each target and scenario. Link evidence
 
 [IVX-EXP-001 §16](../design/IVX-EXP/IVX_Experience_Orchestration_v0.1.md#16-planned-acceptance-scenarios) adds EXP-T01–46 for activity/attention policy, binding sync and gesture races, agent presentation, phone and projected capture interruption, native fallback, recovery, driving-context invalidation and deterministic event ordering. All cases remain **planned** until a simulator or target run records the corresponding evidence tier.
 
-## Security and privacy (proposed)
+## Security and privacy
 
 [IVX-SEC-001 §11](../design/IVX-SEC/IVX_Security_and_Privacy_Architecture_v0.1.md#11-proposed-acceptance-tests) defines SEC-T01–28 for authorization, grant revocation, actual mic bypass prevention, read-only vehicle zero-dispatch, WebView isolation, privacy and signed updates. These tests are **NOT RUN** under the design revision; host mocks cannot close board-enforcement gates.
 
-## Cross-subsystem integration and release gates (proposed)
+## Cross-subsystem integration and release gates
 
 [IVX-VAL-001 §5](../design/IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.1.md#5-integration-acceptance-scenarios-and-failure-injection) adds VAL-IT01–30 with distinct evidence tiers V0–V8, deterministic fake services, per-board reports, receiver lab requirements and approved signing/power-loss gates. Use the [run record](run-record.md). Do not count unspecified, BLOCKED or INCONCLUSIVE tests as passed.
+
+## Native Infotainment (planned)
+
+[IVX-INF-001 §7](../design/IVX-INF/IVX_Native_Infotainment_Architecture_v0.1.md#7-acceptance-cases) defines INF-T01–15. The [FM model](../research/infotainment/) checks a finite set of operation orders. The [Godwit runs](../research/godwit/#host-evidence) exercise upstream DSP and dial fixtures. IVX service, RF, physical control and board acceptance remain open.

@@ -1,9 +1,11 @@
 # IVX-SEC — Security & Privacy Architecture
 
-**Current design proposal:** [IVX-SEC-001 v0.1 — Security & Privacy Architecture](IVX_Security_and_Privacy_Architecture_v0.1.md)
+**Current design:** [IVX-SEC-001 v0.1 — Security & Privacy Architecture](IVX_Security_and_Privacy_Architecture_v0.1.md)
 
-**Status:** Initial proposed architecture for design review; no target enforcement or privacy approvals claimed.  
-**Priority:** High.  
+**Status** · Reviewed v0.1 requirements. Hardware and runtime qualification remain open.
+
+**Priority:** High.
+
 **Ownership:** Cross-repository security coordination; domain owners enforce their own services.
 
 This specification grounds security in the existing [AI](../IVX-AI/IVX_Intelligence_Architecture_v0.1.md), [HMI](../IVX-HMI/IVX_HMI_Architecture_v0.2.md), [Experience](../IVX-EXP/IVX_Experience_Orchestration_v0.1.md), [Audio](../IVX-AUD/IVX_Audio_Architecture_v0.1.md), [Vehicle](../IVX-VEH/IVX_Vehicle_Integration_v0.1.md), [Connectivity](../IVX-CON/IVX_Connectivity_v0.1.md), [Platform](../IVX-PLT/IVX_Platform_and_Deployment_v0.1.md) and [Implementation Roadmap](../IVX-IMP/IVX_Implementation_Roadmap_v0.1.md) designs.

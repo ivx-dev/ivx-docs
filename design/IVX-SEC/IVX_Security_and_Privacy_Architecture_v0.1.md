@@ -4,7 +4,7 @@
 |---|---|
 | Identifier | **IVX-SEC-001** |
 | Version | **0.1 — 20 December 2026** |
-| Status | **Proposed architecture for review; no implementation or security validation claimed** |
+| Status | Reviewed security and privacy requirements · target enforcement and privacy approvals pending |
 | Parent | [IVX-SYS-001 v0.6](../../system/IVX-SYS-001/) and [IVX-SW v0.3](../IVX-SW/IVX_Software_Stack_v0.3.md) |
 | Related | [AI](../IVX-AI/IVX_Intelligence_Architecture_v0.1.md), [HMI](../IVX-HMI/IVX_HMI_Architecture_v0.2.md), [EXP](../IVX-EXP/IVX_Experience_Orchestration_v0.1.md), [AUD](../IVX-AUD/IVX_Audio_Architecture_v0.1.md), [VEH](../IVX-VEH/IVX_Vehicle_Integration_v0.1.md), [CON](../IVX-CON/IVX_Connectivity_v0.1.md), [PLT](../IVX-PLT/IVX_Platform_and_Deployment_v0.1.md), [IMP](../IVX-IMP/IVX_Implementation_Roadmap_v0.1.md) |
 | Responsibility | Cross-repository security design coordination; each service owner enforces its own resource controls |
@@ -84,7 +84,7 @@ A valid operation follows: authenticate caller at transport → validate typed s
 
 ### 4.1 Profile and session invalidation
 
-On profile switch, logout or vehicle change: stop admissions; revoke ephemeral grants, audio capture, cards, Nina context projections, bindings and affected phone-data scopes; clear cached sensitive rows and subscriptions; fence old callbacks; reauthenticate and obtain current snapshots. A restored session does not regain a microphone, projection or vehicle grant solely because it appeared in an old journal.
+On profile switch, logout or vehicle change, atomically close admission and invalidate the affected profile generation before any cleanup. Apply §5.1 to grants, audio capture, cards, Nina projections, bindings and affected phone data. Reauthenticate and obtain current snapshots. A restored journal cannot renew a microphone, projection or vehicle grant.
 
 Production services run under least-privilege process identities. A service's display name, executable path or JSON claim alone is not enough for authorization. The actual AGL/Theia IPC and peer credential mechanism must be inventoried under IVX-PLT/IVX-API; do not assume gRPC, D-Bus or a specific broker is deployed. If ALSA or KUKSA access-control bypass remains possible, a claimed client-level denial does **not** close the security test.
 
@@ -107,7 +107,10 @@ Production services run under least-privilege process identities. A service's di
 
 ### 5.1 Revocation and deletion contract
 
-Sequence: stop new reads → revoke active grants/capture → cancel transfers/queries → remove visible rows/caches → fence late callbacks → document local cleanup result. An offline phone or cloud provider may retain its own copies; do not claim remote deletion without confirmation. An export/delete operation needs the inventory of actual stores and must be retested after process restart and profile switch. Memory preservation is subordinate to current user/profile and purpose.
+1. **Invalidate first.** Atomically stop new admissions and advance the affected permission revision. Every read, publish, cache write, stream delivery and egress handoff checks the current revision at its commit point, serialized with revocation. A callback queued under an old revision cannot commit even during cleanup.
+2. **Enforce and verify.** Revoke backend access and capture, cancel or drain transfers and record the time each authority confirms enforcement. Block new local work immediately. Report pending or failed enforcement honestly and isolate the affected path when proof is unavailable. A cancellation request alone proves neither cessation nor recall.
+3. **Reconcile.** Account separately for data already sent, in-flight work, observed effects and unresolved effects. After verified enforcement require zero further unauthorized egress. Never report that data already delivered was recalled. Mark a possible irreversible effect without proof as `UNCONFIRMED`.
+4. **Clean and recover.** Remove subscriptions, sensitive rows, caches and derived views. Verify local cleanup against the store inventory after restart and profile switch. Persist the revocation or require fresh authorization on recovery before allowing access. Remote deletion requires provider confirmation. Export and deletion remain subject to the current identity and purpose.
 
 Never log raw mic/call samples, transcripts, contacts, phone numbers, full trajectories, message bodies, pairing tokens or signing keys in routine diagnostics. A controlled authorized lab capture is a separate, time-bounded operation with restricted evidence access.
 
@@ -115,7 +118,15 @@ Never log raw mic/call samples, transcripts, contacts, phone numbers, full traje
 
 IVX-AUD owns capture and playback focus at a backend enforcement layer independent of Nina FSTTM and Experience. Wake detection is allowed only while privacy permits; Nina ASR requires a bounded conversational grant; projected assistant capture requires explicit fresh activation; calls use exclusive capture. Web microphone/recording is denied by default pending separate permission. Hardware/software mute revokes capture. A listening indicator follows **actual** backend capture state, never merely a persona animation or a requested lease.
 
-At ringing: projected assistant capture is revoked promptly by IVX-AUD; call setup acquires a verified exclusive route. Call completion does not reopen projected assistant listening without new user activation and authorization. Manual media pause is preserved. No unapproved microphone fallback to an attached USB or ALSA device when the selected mic disappears. Measure revocation and graph-level bypass on real hardware, as prescribed in [AUD §§9, 13](../IVX-AUD/IVX_Audio_Architecture_v0.1.md).
+Follow [Connectivity §6](../IVX-CON/IVX_Connectivity_v0.1.md#6-interruption-and-recovery-example) and [Audio §9](../IVX-AUD/IVX_Audio_Architecture_v0.1.md#9-capture-policy-and-privacy).
+
+| Call transition | Required capture behavior |
+|---|---|
+| First ring, including duplicate transport reports | IVX-AUD immediately revokes both Nina and projected assistant conversational capture, including pending grants. Fence delayed grant callbacks. Keep call microphone capture closed throughout ringing. |
+| Answer | Grant exclusive call capture only after an answer and confirmed backend release of competing capture. If release is uncertain, expose the actual call state with local capture unavailable. Never overlap owners. |
+| Decline, missed call or hang-up | Release call claims. Both assistants require fresh user activation and new authorization for conversational capture. Passive wake detection can resume only under its separate privacy and capture policy. Never restore an old lease. |
+
+Preserve manual media pause. On microphone loss, prohibit unapproved fallback. Measure backend release and access enforcement independently on each target.
 
 Nina stays a general-purpose black-box agent; Metis and Pi reasoning do not own service privileges. Tool capabilities are named, typed and filtered by profile/purpose, with outcomes distinct from request acceptance. A background task cannot retain old contacts/vehicle scopes or a temporary dial lease across epochs. No raw personal stream is copied into Nina memory just because Nina may remember conversations.
 
@@ -175,14 +186,14 @@ All tests are **NOT RUN** under this revision and must be executed in the releva
 | SEC-T04 | Revoke permission after admission, before dispatch | Recheck denies; zero dispatch |
 | SEC-T05 | Switch profile mid-task, card and phone sync | No old-profile data, action or lease |
 | SEC-T06 | Deny PBAP but retain HFP | Basic calls work, no contacts shown |
-| SEC-T07 | Revoke PBAP/MAP during transfer and emit late callback | No sensitive rows/body leak |
+| SEC-T07 | Revoke PBAP/MAP during transfer and deliver callbacks during cleanup and afterward | Zero old-revision publishes, cache writes or disclosures, including after restart |
 | SEC-T08 | MAP body requested without eligible open | Zero speculative body fetch |
 | SEC-T09 | Untrusted WebView calls privileged native bridge | Denied at actual renderer/OS boundary |
 | SEC-T10 | Persona WebView crashes or changes origin | No privileged bridge escalation, native works |
 | SEC-T11 | Card includes QML/HTML/URL as executable action | Schema reject, zero domain dispatch |
 | SEC-T12 | Nina FSTTM grants itself microphone | AUD and actual capture backend deny |
 | SEC-T13 | Unprivileged process opens ALSA/raw mic | OS/graph enforcement denies access |
-| SEC-T14 | Ring during projected assistant capture | Measured revoke, no silent reopen |
+| SEC-T14 | Ring with active or pending Nina or projected capture, then decline or answer with delayed release | Zero call capture before answer or verified release, zero overlap, no conversational reopening for either assistant without fresh activation and authorization |
 | SEC-T15 | Hardware/software privacy mute | All capture revoked until eligible regrant |
 | SEC-T16 | Live climate command from Nina, dial and QML | Exactly zero vehicle control writes |
 | SEC-T17 | Simulated endpoint accidentally points to live gateway | Automatic refusal and separate identity |
@@ -194,9 +205,9 @@ All tests are **NOT RUN** under this revision and must be executed in the releva
 | SEC-T23 | Image contains demo key or open debug service | Release security gate fails |
 | SEC-T24 | Diagnostic error with synthetic sensitive data | Logs/artifacts redacted |
 | SEC-T25 | Export/delete/logout personal profile | Verified local scope and restart readback |
-| SEC-T26 | Cloud provider disabled during active task | No further egress; truthful offline state |
+| SEC-T26 | Disable cloud access mid-transfer | Account for prior transfers and uncertainty, verify cutoff, zero unauthorized egress after enforcement |
 | SEC-T27 | Duplicate supervisor or overly privileged local service | Deployment/policy gate fails |
-| SEC-T28 | Service crashes during consent change | New epoch/re-authorization, no stale rights |
+| SEC-T28 | Crash between invalidation and cleanup, then deliver an old result | New epoch and reauthorization before access, no restored sensitive view or stale grant |
 
 ## 12. Architecture decisions and open qualification gates
 
@@ -230,4 +241,4 @@ All tests are **NOT RUN** under this revision and must be executed in the releva
 
 **Cross-document trace:** AI §§4/10–11 (agent privacy and typed action); AUD §§9/13 (capture), VEH §§5–6/9 (vehicle), CON §§3/7 (phone grants), HMI §§5/9 (WebViews/cards), EXP §§5–7/11–13 (L8 attention), PLT §§5–6 (lifecycle and OTA), IMP §§6–9 (CI/release). IVX-VAL owns the evidence plan, IVX-API must finalize exact wire/identity contracts.
 
-**Revision 0.1:** Proposed cross-cutting architecture, 16 principles, 9 work packages, 28 planned security tests and 12 decisions. No OS, cryptographic, privacy, vehicle or receiver assurance is claimed.
+**Revision 0.1** · Reviewed requirements include permission fencing, backend enforcement, both assistants and unanswered calls. The 28 security cases remain planned.

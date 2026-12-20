@@ -1,9 +1,11 @@
 # IVX-VAL — Integration & Validation Strategy
 
-**Current design proposal:** [IVX-VAL-001 v0.1 — Integration & Validation Strategy](IVX_Integration_and_Validation_Strategy_v0.1.md)
+**Current design:** [IVX-VAL-001 v0.1 — Integration & Validation Strategy](IVX_Integration_and_Validation_Strategy_v0.1.md)
 
-**Status:** Initial engineering strategy for review; procedures are proposed, no IVX target acceptance runs claimed.  
-**Priority:** Medium for the document; immediate M0 priority for its test harness and CI foundation.  
+**Status** · Reviewed v0.1 requirements. Hardware and runtime qualification remain open.
+
+**Priority:** Medium for the document; immediate M0 priority for its test harness and CI foundation.
+
 **Ownership:** Cross-repository verification; subsystem owners retain authority over their acceptance criteria.
 
 ## What it covers
@@ -21,4 +23,4 @@
 3. Validate source/target provenance before promoting simulation evidence to Pi 4, Q6A, receiver or vehicle claims.
 4. Use the existing [run record template](../../validation/run-record.md) and [validation index](../../validation/) for recorded evidence.
 
-**Important:** IVX-INF remains draft [PR #5](https://github.com/ivx-dev/ivx-docs/pull/5); its INF-T01–15 are not in the accepted main baseline until that PR merges.
+[Native Infotainment v0.1](../IVX-INF/) defines INF-T01–15. Its FM host fixture provides model evidence only.

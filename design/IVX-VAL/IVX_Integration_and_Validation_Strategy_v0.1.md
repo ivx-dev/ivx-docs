@@ -4,7 +4,7 @@
 |---|---|
 | Identifier | **IVX-VAL-001** |
 | Version | **0.1 — 20 December 2026** |
-| Status | **Proposed engineering validation strategy for review; no IVX target acceptance runs claimed** |
+| Status | Reviewed validation requirements · target qualification pending |
 | Parent | [IVX-SYS-001 v0.6](../../system/IVX-SYS-001/), [IVX-SW v0.3](../IVX-SW/IVX_Software_Stack_v0.3.md) |
 | Related | [IMP v0.1](../IVX-IMP/IVX_Implementation_Roadmap_v0.1.md), [EXP v0.1](../IVX-EXP/IVX_Experience_Orchestration_v0.1.md), [SEC v0.1](../IVX-SEC/IVX_Security_and_Privacy_Architecture_v0.1.md), [HMI v0.2](../IVX-HMI/IVX_HMI_Architecture_v0.2.md), [AI v0.1](../IVX-AI/IVX_Intelligence_Architecture_v0.1.md), [AUD v0.1](../IVX-AUD/IVX_Audio_Architecture_v0.1.md), [VEH v0.1](../IVX-VEH/IVX_Vehicle_Integration_v0.1.md), [CON v0.1](../IVX-CON/IVX_Connectivity_v0.1.md), [PLT v0.1](../IVX-PLT/IVX_Platform_and_Deployment_v0.1.md) |
 | Scope | Requirements-to-test traceability; simulator/host/board/phone/vehicle/OTA evidence; CI gating; fault injection; reproducibility; release qualification |
@@ -14,7 +14,7 @@
 
 IVX needs **repeatable proof of system behavior**, not a list of demos. The first target is a native Qt cockpit, deterministic L8 Experience policy and typed service simulator that operates without Nina; the hardware platform then progresses from Raspberry Pi 4 development/reference to Radxa Dragon Q6A product prototype. The core system must remain functional with network, Nina, projection and vehicle feeds unavailable. The final product includes independent mandatory CarPlay and Android Auto receivers, a controlled phone call/capture path, an RTL-SDR radio, two contextual rotary controls and read-only vehicle observations.
 
-The source of requirements is the **current versioned subsystem design**, not a test writer's interpretation. Use stable IDs: SW T1–T7, HMI-T01–31, AUD-T01–36, VEH-T01–22, AI-T01–28, PLT-T01–09, CON-T01–10, EXP-T01–46 and SEC-T01–28. INF-T01–15 exists **on draft PR #5**, not in the accepted main baseline until that PR is resolved and merged. The full authoritative case text remains in the source documents. Test IDs in this strategy add integration/system acceptance where an owner-to-owner seam requires independent proof; they do not silently rename or replace source cases.
+The source of requirements is the **current versioned subsystem design**, not a test writer's interpretation. Use stable IDs: SW T1–T7, HMI-T01–31, AUD-T01–36, VEH-T01–22, AI-T01–28, PLT-T01–09, CON-T01–10, EXP-T01–46 and SEC-T01–28. Use INF-T01–15 from [Native Infotainment v0.1](../IVX-INF/). The full authoritative case text remains in the source documents. Test IDs in this strategy add integration/system acceptance where an owner-to-owner seam requires independent proof; they do not silently rename or replace source cases.
 
 **Unverified:** no IVX board boot, acoustic measurement, certified receiver, signed update power-loss run or actual hardware security enforcement is established by the reviewed documents. Historical offline AGL source inspections, finite research models and upstream host tests must be reported with their original scope, not promoted to hardware acceptance.
 
@@ -47,13 +47,13 @@ The source of requirements is the **current versioned subsystem design**, not a 
 | INVALID | Run setup, revision or proof is defective; rerun required | No |
 | WAIVED | Explicitly accepted exception with approving authority, expiry and scope; does **not** make a mandatory receiver/security test pass | No |
 
-Do not merge a test's **execution status** with its **review approval**. A simulator can PASS while Q6A remains BLOCKED. An open PR's test can pass locally and still have zero actual GitHub CI runs. The dashboard aggregates by case **and tier**, not by latest “green” event.
+Do not merge a test's **execution status** with its **review approval**. A simulator can PASS while Q6A remains BLOCKED. An open PR's test can pass locally and still have zero actual GitHub CI runs. Group evidence by the candidate identity in §8.1.
 
 ### 2.2 Requirement-to-evidence chain
 
 Each test record links: source requirement/invariant → interface or work package → test case ID → scenario fixture → build/manifest SHA → target image + firmware hash → raw sanitized traces → assertion result → reviewer/disposition → follow-up issue. Use source-specific severity; a test with no authoritative requirement remains exploratory and cannot define product policy on its own.
 
-**Proposed machine-readable register fields:** testId, authorityUri, authorityRevision, requirementIds, ownerRepository, environmentTier, target, prerequisites, expectedObservables, forbiddenSideEffects, runner, fixtureDigest, result, evidenceUris, issue, reviewer, reviewedAt. IVX-API should version shared result schemas. A row is not a PASS just because it has a link.
+**Proposed machine-readable register fields:** testId, authorityUri, authorityRevision, requirementIds, ownerRepository, candidateId, sourceLockSha, owningRepoSha, artifactDigests, providerConfiguration, environmentTier, target, prerequisites, expectedObservables, forbiddenSideEffects, runner, fixtureDigest, result, evidenceUris, issue, reviewer, reviewedAt. IVX-API should version shared result schemas. A row is not a PASS just because it has a link.
 
 ## 3. Verification environments and runner model
 
@@ -81,28 +81,16 @@ The **host simulation** is the first executable integration asset. Run the actua
 
 Each trace includes fixed initial profile and service epochs; capability catalogue; starting source snapshots/revisions; event sequence with causal dependencies and monotonic clock per source; injected failures; expected semantic decisions; forbidden effects and expected final domain state. The recorder shall save a deterministic seed and all fuzz/permutation inputs. Comparing traces must respect *causal* order: independent events may commute. The test should compare normalized authorized actions and final invariant satisfaction, not fragile frame timing or system-wide total order.
 
-**Example fixture (illustrative, not final JSON schema):**
+**VAL-IT01 fixture.** Start in simulated radio activity on right device session 5 with revision 41 applied through sequence 10. Run with an injected clock and the following ordered steps. The counts measure routed interactions before any domain coalescing.
 
-    testId: VAL-IT01
-    evidenceTier: V1
-    initial:
-      activity: radio
-      rightBinding: radio.tuneStep
-      deviceSession: dial-session-7
-      bindingRevision: 41
-    events:
-      - [t0, rotate, right, +1]
-      - [t1, foreground-change, navigation]
-      - [t2, rotate, right, +1]
-      - [t3, gesture-end, right]
-      - [t4, binding-offer, zoom, revision-42]
-      - [t5, binding-applied, right, revision-42]
-    invariants:
-      - no-old-gesture-command-to-map-zoom
-      - no-input-accepted-while-binding-unacknowledged
-      - domain-results-drive-visible-confirmation
+| Step | Event | Expected cumulative tune / zoom counts |
+|---|---|---|
+| 1 | Turn 11, request navigation foreground, then turn 12 within the held gesture | 2 / 0 |
+| 2 | End gesture, offer map revision 42. Withhold the receipt. Deliver turn 13 and an old receipt for 41. | 2 / 0 |
+| 3 | Apply 42 with verified input cut through 14. Deliver delayed turn 14. | 2 / 0 |
+| 4 | Deliver fresh turn 15 twice. | 2 / 1 |
 
-The document's initial fake event schema is a review proposal. Actual event timebases, hardware sequence fields and ACK barrier must be confirmed by HMI/PLT/DEV and tested on the purchased controls.
+Repeat from step 2 with no receipt through expiry. Require zero additional operations, including after a late receipt, until a fresh decision is synchronized. Also verify that an old device session cannot cross the cut. The host trace assumes a cut. Prove the physical barrier independently at V3 and V4. Only confirmed domain state can drive confirmed feedback.
 
 ### 4.2 Fake service contracts
 
@@ -129,16 +117,16 @@ Cross-subsystem IDs below are **new integration additions** (VAL-ITxx). They do 
 | VAL-IT02 | Nina killed while native radio, media and task card are active | Native operation continues, Nina-owned binding/card expires; audio grants cleared | V1,V2,V4; HMI-T02/16, EXP-T12 |
 | VAL-IT03 | Card selection by voice, touch and rotary with reordered options | One semantic selection per authorized action; stale card rejected | V1,V2; HMI-T29, EXP-T15 |
 | VAL-IT04 | L5 acknowledges radio/volume command but actual state does not change | Shows pending/unconfirmed, never fabricated success or extra dispatch | V1,V3,V4; AI-T07–08, EXP-T17–19 |
-| VAL-IT05 | Late verified provider sample after request becomes unconfirmed | Update fresh authoritative snapshot without reopening terminal outcome | V1,V3; AI §4, INF PR #5 (draft) |
+| VAL-IT05 | Late verified sample after an uncertain retune | Refresh current state without reopening the outcome | V1,V3,V4 · INF-T03 |
 | VAL-IT06 | Manual pause before call/interruption then reconnect | Remains paused; no unsolicited media restart | V1,V3,V5; AUD/HMI, EXP-T20 |
-| VAL-IT07 | Same ringing call via HFP and projection; assistant capturing | One call; audio backend revokes projected capture; one call mic owner | V1,V5; CON-T07, AUD-T16–19, SEC-T14 |
+| VAL-IT07 | Same ring on HFP and projection, active or pending capture by either assistant. Test decline and delayed release on answer. | One logical call, both grants revoked, no call capture before answer and verified release, zero overlap | V1,V4,V5 · CON-T07, AUD-T16–19, SEC-T14 |
 | VAL-IT08 | Answer call, lose USB projection, retain eligible HFP | No duplicate answer/end; only verified audio route survives | V1,V5; CON §6, EXP-T24 |
-| VAL-IT09 | Call ends/rejected; old assistant session tries to reopen mic | Denied pending new activation and fresh capture authorization | V1,V5; AUD, SEC-T14 |
+| VAL-IT09 | End, miss or decline call. Replay grants for Nina and projected assistant. | Both require fresh activation and authorization. Passive wake follows its separate policy. | V1,V4,V5 · AUD-T17, SEC-T14 |
 | VAL-IT10 | External web / persona requests a privileged native bridge or mic | No privileged dispatch/capture; separate stores and renderer lifetimes | V2,V4; HMI-T27/28, SEC-T09–13 |
 | VAL-IT11 | Profile switch with pending phone contact callback, card and task | Zero cross-profile private data/action; new epoch and grant | V1,V5; AI, CON-T04, SEC-T05–08 |
-| VAL-IT12 | Lose/stale KUKSA speed while Experience is presenting web activity | Driving UNKNOWN conservative mode, no parked inference | V1,V6; VEH-T02/07, SEC-T18 |
-| VAL-IT13 | Comfort command through Nina, QML, rotary and simulator | Zero live writes; simulated-only operation explicitly marked | V1,V6; VEH-T11/12, SEC-T16–17 |
-| VAL-IT14 | Gateway reconnect / VSS catalog mapping changes | Invalidations, fresh scoped snapshot, old observation never current | V1,V6; VEH-T14, EXP-T30 |
+| VAL-IT12 | Lose or expire KUKSA speed while showing web activity | Conservative unknown driving state, no parked inference | V1,V6 · VEH-T02/14, SEC-T18 |
+| VAL-IT13 | Climate requests from native app, Nina, dial and simulator | Zero live writes, visibly separate simulation | V1,V6 · VEH-T11–13, VEH-T15, SEC-T16–17 |
+| VAL-IT14 | Gateway reconnect or VSS catalogue change | Invalidate old scope, reject schema mismatch, obtain a fresh snapshot | V1,V6 · VEH-T04/07, EXP-T30 |
 | VAL-IT15 | Native UI shell crashes then L8 or Nina crashes separately | Single process restart owner, conservative fallback, no old grants | V1,V3,V4; PLT-T04/05, EXP-T32/33 |
 | VAL-IT16 | USB dial disconnect/reconnect, stale session and touch bounce | Fresh identity/session, synchronized face, no duplicate/wrong operation | V1,V3,V4; PLT-T03, HMI-T09/24 |
 | VAL-IT17 | CarPlay receiver denies split viewport or returns unsupported input | Approved fallback fullscreen/native return or explicit blocked; no invented mode | V5; CON-T05, HMI-T13 |
@@ -146,17 +134,17 @@ Cross-subsystem IDs below are **new integration additions** (VAL-ITxx). They do 
 | VAL-IT19 | Power cut during signed package activation and reversible migration | Journal and matching package+data set, health before first write | V7; PLT-T06/07, SW T6 |
 | VAL-IT20 | Power cut during irreversible migration, then health failure | Verified compatible forward recovery or safe isolation | V7; PLT §6, SEC-T22 |
 | VAL-IT21 | Invalid signature, wrong target, stale package or unavailable dependencies | Rejected before quiescence/activation with durable reason | V7; PLT-T06, SEC-T21 |
-| VAL-IT22 | Audio graph restarts; Nina FSTTM believes it owns floor | Backend capture denied until fresh audio grant; listening state honest | V1,V4; AUD-T, SEC-T12/13 |
-| VAL-IT23 | Native media/SDR present while network/phone and Nina absent | Eligible FM/media volume works; unavailable functions explicit | V3,V4; SW T2, INF-T01 (draft) |
+| VAL-IT22 | Restart PipeWire and WirePlumber separately while Nina holds the floor | Reconcile routes, no stale capture, honest listening state | V1,V3,V4 · AUD-T24/25, SEC-T12/13 |
+| VAL-IT23 | Native media/SDR with phone, network and Nina absent | Eligible FM/media volume works, unavailable functions explicit | V3,V4 · SW T2, INF-T01 |
 | VAL-IT24 | Independent cluster link drops during navigation and OTA | Cluster retains mandatory display; stale optional guidance cleared by receiver | V6,V7; VEH-T17, HMI-T19 |
-| VAL-IT25 | Permission revoked while PBAP/MAP/ASR query is in flight | No further egress, access or late private output | V1,V5; SEC-T04/07/26 |
-| VAL-IT26 | Q6A layer metadata parses but device cannot render or boot | Board remains BLOCKED until cold boot, frame and input evidence | V4; PLT-T01, SW T1 |
+| VAL-IT25 | Revoke PBAP/MAP/ASR mid-transfer. Inject callbacks during and after cleanup, then restart mid-revocation. | No stale reads or publications. Account for prior transfers separately. Verify zero unauthorized egress after enforced cutoff and no restored grants. | V1,V4,V5 · SEC-T04/07/26/28 |
+| VAL-IT26 | Q6A metadata passes, then exercise boot and rendering | Record V0 separately. A measured boot/render regression is FAIL. Missing prerequisites are BLOCKED. An unattempted V4 run is NOT_RUN. Gate remains blocked until qualified. | V4 · PLT-T01, SW T1 |
 | VAL-IT27 | Equal-rank L8 requests interleave under seeded scheduler | Deterministic permitted outcome; bounded queue and no stale permission | V1; EXP-T34/42 |
-| VAL-IT28 | Fault-inject malformed schema, clock mismatch, stale revision, duplicate command | Reject without unapproved dispatch; recover by snapshot | V1,V4; API draft, EXP §12, SEC-T01–04 |
+| VAL-IT28 | Attempt wrong IPC peer, malformed schema, clock mismatch, stale revision, duplicate command | Reject unauthorized work before dispatch, deduplicate identical retries and recover by snapshot | V1,V3,V4 · EXP §12, SEC-T01–04 |
 | VAL-IT29 | Production image accidentally contains test credentials/remote debug | Release gate fails; no promotion | V0,V4; SEC-T23 |
 | VAL-IT30 | Diagnostics contain synthetic contact, route, transcript or token | Redaction guard fails unsafe artifact, PASS only when no leak | V0,V4; SEC-T24 |
 
-**No execution results are implied by this table.** In particular PR #5's FM research is only model-level evidence and has an open review; mapping a test to an INF draft does not mark its architecture as merged.
+**Enforcement gate.** V1 doubles test policy decisions only. Run SEC-T01–04 against authenticated target IPC and SEC-T12–15 against actual OS, ALSA and audio graph restrictions at V3 and V4. Record peer identity, denied access and backend evidence separately for each board. V5 additionally verifies each licensed receiver. Missing or inconclusive enforcement evidence blocks the applicable gate even if all mocks pass.
 
 ### 5.1 Fault-injection matrix
 
@@ -249,9 +237,11 @@ Evidence should be **append-only** when used to justify a release: if a prior ru
 
 ### 8.1 Dashboard and progress arithmetic
 
-Use a status table by **document family, test ID, tier and target**. Publish numerator and denominator for required gates, separately for host and hardware; do not aggregate a single “percent tested” from planned cases. Highlight P0/critical blockers and expired waivers. A test with one PASS at V1 and no Q6A run appears PASS(V1) and NOT_RUN(V4), not globally PASSED.
+Index each result by document and authority revision, case, tier, target and immutable candidate identity. The identity binds the integration lock, source, image, package, firmware and relevant provider and receiver configuration digests. Record applicable synthetic fixture and toolchain digests. A missing required identity field invalidates the evidence.
 
-The documentation progress report tracks 15 planned families separately from engineering test coverage. INF remains “draft PR” until GitHub merge changes its baseline status.
+**Regression check.** Store a PASS for image A. Change only the image digest to B or the receiver configuration. The new candidate must show NOT_RUN until tested, while A retains its historical PASS. A missing prerequisite can then produce BLOCKED. Never carry forward reviewer approval. Publish separate host and target counts, outstanding blockers and waiver expiry.
+
+Track document coverage independently of executed cases. The FM host model does not qualify an RF provider.
 
 ## 9. Milestone release and qualification gates
 
@@ -326,7 +316,7 @@ The [IVX-IMP repo inventory](../IVX-IMP/IVX_Implementation_Roadmap_v0.1.md#2-ver
 | [CON v0.1 §7](../IVX-CON/IVX_Connectivity_v0.1.md#7-packaging-privacy-and-acceptance) | CON-T01–10 | HFP and two licensed receivers |
 | [VEH v0.1 §11](../IVX-VEH/IVX_Vehicle_Integration_v0.1.md#11-proposed-acceptance-tests) | VEH-T01–22 | Freshness, zero writes and cluster |
 | [PLT v0.1 §7](../IVX-PLT/IVX_Platform_and_Deployment_v0.1.md#7-acceptance-and-implementation-order) | PLT-T01–09 | Pi/Q6A, one supervisor, OTA |
-| [INF PR #5](https://github.com/ivx-dev/ivx-docs/pull/5) | INF-T01–15 (draft, not main) | Provider-effect radio and navigation cases only after merge/review |
+| [INF v0.1 §7](../IVX-INF/IVX_Native_Infotainment_Architecture_v0.1.md#7-acceptance-cases) | INF-T01–15 | Native controls, provider effects and snapshot reconciliation |
 | [IMP v0.1](../IVX-IMP/IVX_Implementation_Roadmap_v0.1.md) | M0–M6 / G0–G6 | Work and evidence gate alignment |
 
-**Revision 0.1:** Establishes 12 validation principles, eight-plus evidence environments, 30 cross-subsystem scenarios, ten implementation work packages, ten ADRs and tier-specific release gates. Status remains a **proposed review draft**; no IVX runtime, board, phone/receiver, vehicle or OTA acceptance result is claimed.
+**Revision 0.1** · Reviewed 30 integration scenarios across nine evidence tiers. Includes revocation races, physical input ordering, backend enforcement and build-specific release decisions. No target acceptance is claimed.

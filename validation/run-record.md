@@ -1,6 +1,6 @@
 # Validation run record
 
-Use one immutable run ID per **test × evidence tier × target × build**. Copy this template to a run-specific file or attach a machine-readable record to the [validation strategy](../design/IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.1.md). Link the evidence from the [validation index](README.md).
+Use one immutable run ID per **test × evidence tier × target × candidate**. Copy this template to a run-specific file or attach a machine-readable record to the [validation strategy](../design/IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.1.md). Link the evidence from the [validation index](README.md).
 
 **Allowed result:** NOT_RUN, BLOCKED, PASS, FAIL, INCONCLUSIVE, INVALID, WAIVED. Only a documented PASS counts for the exact target and tier. A simulator pass never substitutes for Q6A, real phone/receiver, mic graph, vehicle or OTA evidence. A waiver does not establish a passed mandatory requirement.
 
@@ -10,6 +10,7 @@ Use one immutable run ID per **test × evidence tier × target × build**. Copy 
 | Case and authority | Original test ID, owning design revision/requirement, work package and approved criterion |
 | Environment and evidence tier | V0 static, V1 host, V2 desktop, V3 Pi 4, V4 Q6A, V5 licensed receiver, V6 read-only vehicle, V7 OTA lab or V8 human factors |
 | Execution status | NOT_RUN / BLOCKED / PASS / FAIL / INCONCLUSIVE / INVALID / WAIVED |
+| Candidate ID | Immutable integration lock, source, image, firmware, packages, toolchain, fixture and relevant provider configuration digests. A changed identity starts NOT_RUN. |
 | Source and build | Owning repository commit SHA, integration manifest SHA, image/package/SBOM digests |
 | Target | Board variant, firmware, peripheral identifiers, simulator flag and environment configuration |
 | External provider | Phone/OS, receiver version and rights, source endpoint, service grant, actual permissions |
