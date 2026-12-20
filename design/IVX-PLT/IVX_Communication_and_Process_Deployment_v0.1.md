@@ -75,7 +75,7 @@ L7 SHALL join view data and L8 decision regardless of arrival order. Display act
 
 Keep upstream endpoints and lifecycle unchanged. Examples: audio via PipeWire/WirePlumber, Bluetooth via BlueZ D-Bus, vehicle observation via KUKSA, application/compositor management via supported AGL interfaces. Validate each API and endpoint against the pinned image. An IVX adapter owns translation, bounded queues, timeout/cancellation, correlation, error mapping, identity binding, snapshot recovery and stale-state handling. No automatic replay of uncertain operations. Native service remains authoritative for observed results. Except for the required KUKSA/VSS abstraction, later IVX-native implementations may replace an adapter/backend behind the same contract; no consumer rewrite or dual authority. Preserve independent safety cluster and live vehicle read-only boundary.
 
-For the Vimba radio T02 profile, pin [radio.proto](https://git.automotivelinux.org/apps/agl-service-radio/tree/protos/radio.proto?id=3720c2c4888b75ed7ca4c01bf6cf1903b551c4eb) and [RadioImpl.cc](https://git.automotivelinux.org/apps/agl-service-radio/tree/src/RadioImpl.cc?id=3720c2c4888b75ed7ca4c01bf6cf1903b551c4eb). RPC OK and a matching frequency event without request identity do not establish causal effect. L5 permits one active change per resource, explicit deadlines and method-specific retry policy; no automatic replay after ambiguous dispatch. If causality cannot be established, retain UNCONFIRMED with appropriate uncertainty reason, reconcile fresh scoped state without rewriting historical outcome. Advertise provider evidence limits. Test OK without effect, another writer reaching target, effect before lost reply, overlapping requests and expiry; count admissions and effects in both local and remote profiles. Codex reported an overlapping-request regression at ivx 10762bc; implementation fix remains separate.
+T02 is connectivity-only: use a pinned upstream gRPC schema and simulated endpoint to demonstrate connection, typed read/response, bounded timeout, disconnect and reconnection. Record protocol revision, endpoint and receiver-side trace. Domain behavior and operation confirmation remain in the owning subsystem specifications.
 
 ### 5.1 Required vehicle abstraction and parameter plane
 
@@ -89,13 +89,12 @@ Bazel/Bzlmod builds and tests shared C++/Qt/QML, Artheia-generated interfaces an
 
 | Test | Required M0 evidence |
 |---|---|
-| PLT-COM-T01 | One supervisor, two independently restartable PIDs, registered AF_TIPC endpoints, generated remote routes, synchronous snapshot and asynchronous tune/outcome with receiver trace; disable route and require failure without local fallback. Remote cast return is not delivery proof. Preserve local regression profile; remote NOT_RUN until passed, BLOCKED if capability missing. |
-| PLT-COM-T02 | Pinned Vimba radio protocol against simulated endpoint; §5 fault cases, backend admission/effect counters, no automatic replay. Run local and remote overlap/expiry regression. No upstream AGL modification. |
+| PLT-COM-T01 | One supervisor, two independently restartable PIDs, registered AF_TIPC endpoints, generated remote routes, typed read/response and asynchronous event with receiver trace; disable route and require failure without local fallback. Remote cast return is not delivery proof. Preserve local regression profile; remote NOT_RUN until passed, BLOCKED if capability missing. |
+| PLT-COM-T02 | Using a pinned upstream gRPC schema and simulated endpoint, demonstrate connection, typed read and response, bounded timeout, disconnect and successful reconnection. Record endpoint, protocol revision and receiver-side trace. |
 | PLT-COM-T03 | Native Qt/C++ fake Presenter: opposite arrival orders, changed option, stale click, reconnect and native survival; preserve AC05 interactive dial-to-radio. Actual Nina integration separately BLOCKED. |
 | PLT-COM-T04 | Inventory process, executable, owner, endpoint, readiness, restart and dependencies; reject duplicate owner, restart affected child after dispatch, fence old generations and require fresh synchronization. |
 | PLT-COM-T05 | Audit selected direct/transitive dependencies for SOME/IP and ara::com separately from negative tests proving zero unauthorized commands, capture and vehicle writes. |
 | PLT-COM-T06 | One clean pinned candidate; report legacy suite and integrated S01–S08 separately, link IMP, VAL-G0 and requirements register. Archive evidence. |
-
 | PLT-COM-T07 | PER configuration fault test: unavailable etcd at boot, volatile write not durable, restart and verified resynchronization; fail closed for permissions and mappings. |
 
 The simulated gRPC endpoint in T02 need not be KUKSA. The real KUKSA/VSS mapper SITL slice is a separate vehicle work package before M4; do not confuse generic gRPC smoke evidence with vehicle integration evidence.
@@ -110,4 +109,4 @@ References: [AGL Vimba documentation](https://docs.automotivelinux.org/en/vimba/
 
 ## 8. Revision record
 
-v0.1 review revision: addresses [consolidated Codex review](https://github.com/ivx-dev/ivx-docs/pull/10#pullrequestreview-6432935051), including PER, lifecycle, local/remote binding, presentation join, uncertain outcomes and pre-M4 vehicle gate. Tests are requirements, not results.
+v0.1 review revision: addresses [consolidated Codex review](https://github.com/ivx-dev/ivx-docs/pull/10#pullrequestreview-6432935051), including PER, lifecycle, local/remote binding, presentation join, uncertain outcomes and pre-M4 vehicle gate. Tests are requirements, not results. Follow-up review narrows T01/T02 to connectivity and adds strict validation register coverage.
