@@ -1,19 +1,28 @@
 # IVX-SEC — Security & Privacy Architecture
 
-**Status:** Planned — specification not yet written.
+**Current design:** [IVX-SEC-001 v0.1 — Security & Privacy Architecture](IVX_Security_and_Privacy_Architecture_v0.1.md)
 
-**Priority:** High
+**Status** · Reviewed v0.1 requirements. Hardware and runtime qualification remain open.
 
-**Implementation ownership:** Cross-repository (proposed).
+**Priority:** High.
 
-## Scope
+**Ownership:** Cross-repository security coordination; domain owners enforce their own services.
 
-Trust boundaries, credentials, permissions, personal data and update trust.
+This specification grounds security in the existing [AI](../IVX-AI/IVX_Intelligence_Architecture_v0.1.md), [HMI](../IVX-HMI/IVX_HMI_Architecture_v0.2.md), [Experience](../IVX-EXP/IVX_Experience_Orchestration_v0.1.md), [Audio](../IVX-AUD/IVX_Audio_Architecture_v0.1.md), [Vehicle](../IVX-VEH/IVX_Vehicle_Integration_v0.1.md), [Connectivity](../IVX-CON/IVX_Connectivity_v0.1.md), [Platform](../IVX-PLT/IVX_Platform_and_Deployment_v0.1.md) and [Implementation Roadmap](../IVX-IMP/IVX_Implementation_Roadmap_v0.1.md) designs.
 
-## Starting point
+## What to implement
 
-Use [Software Stack v0.3](../IVX-SW/IVX_Software_Stack_v0.3.md) and the [documentation baseline](../../README.md). Reconcile related subsystem designs, identify unresolved decisions, define contracts and measurable acceptance criteria. Record evidence separately from proposals.
+- Authenticated IPC caller identity, object/purpose/profile-scoped authorization and stale-session fencing at authoritative domain services.
+- Separate and enforceable Nina, HMI, WebView, mic/audio, KUKSA, phone and projection boundaries.
+- Personal data inventory, per-purpose permissions, revocation, redaction and proposed privacy retention decisions.
+- Signed release, key/trust-anchor policy and Theia package/migration recovery qualification.
+- Nine work packages, 28 proposed tests (SEC-T01–28) and 12 ADRs.
 
-## Deliverable
+## Design review gates
 
-Initial versioned architecture specification v0.1 for review. No implementation or validation is claimed.
+1. Approve an identity and permission matrix with IVX-API; inventory actual IPC and OS controls.
+2. Agree privacy defaults and inspect Nina memory/cloud/data flows before asserting retention or deletion.
+3. Prove capture bypass denial, read-only vehicle zero-dispatch and WebView isolation on the actual targets.
+4. Define release signing and key storage only after board/vendor evidence.
+
+**Evidence note:** All SEC acceptance scenarios are proposed and NOT RUN. See [IVX-VAL](../IVX-VAL/) and the [run record](../../validation/run-record.md).

@@ -38,22 +38,14 @@ System concept, subsystem designs, ADRs and specifications for Intelligent Vehic
 | [IVX-INF](design/IVX-INF/IVX_Native_Infotainment_Architecture_v0.1.md) | 0.1 | Reviewed draft baseline | High | Confirm native contracts and qualify FM, media and navigation providers |
 | [IVX-EXP](design/IVX-EXP/IVX_Experience_Orchestration_v0.1.md) | 0.1 | Initial architecture proposal | High | Review L8 policy, IPC contracts, dial synchronization and human-factors qualification |
 | [IVX-IMP](design/IVX-IMP/IVX_Implementation_Roadmap_v0.1.md) | 0.1 | Practical delivery plan for review | Medium | Confirm repository ownership, enable CI, implement host simulator, qualify boards and receivers |
+| [IVX-SEC](design/IVX-SEC/IVX_Security_and_Privacy_Architecture_v0.1.md) | 0.1 | Reviewed requirements | High | Verify identity, revocation, capture and backend enforcement |
+| [IVX-VAL](design/IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.1.md) | 0.1 | Reviewed strategy | Medium | Run per-build validation and collect target evidence |
 
-## Planned specifications — work queue
-
-| Document | Revision | Status | Priority | Next deliverable |
-|---|---|---|---|---|
-| [IVX-API — Service & Interface Contracts](design/IVX-API/) | — | Planned / placeholder | High | Common typed IPC and operation semantics |
-| [IVX-SEC — Security & Privacy Architecture](design/IVX-SEC/) | — | Planned / placeholder | High | Trust, authorization and personal data |
-| [IVX-VAL — Integration & Validation Strategy](design/IVX-VAL/) | — | Planned / placeholder | Medium | Simulation, qualification and failure tests |
-
-Review EXP v0.1 alongside INF v0.1, with API and SEC contract work coordinated from the outset. VAL consolidates the acceptance strategy as contracts mature; IMP v0.1 supplies the proposed engineering sequence, repo layout, CI and test gates. High means next design/qualification work; Medium means subsequent consolidation, not optional scope. Priorities are planning proposals, not implementation commitments.
-
-All nine foundational documents are on main. The merged research and design documents leave runtime qualification open. The consolidated architecture review and executable model updates remain outstanding.
+Fourteen document families have versioned specifications here. [IVX-API v0.1 is in PR #7](https://github.com/ivx-dev/ivx-docs/pull/7). The [implementation roadmap](design/IVX-IMP/IVX_Implementation_Roadmap_v0.1.md) defines the engineering gates. Document review and host model checks leave product qualification open.
 
 Previous Software Stack revisions: [v0.2](design/IVX-SW/IVX_Software_Stack_v0.2.docx), [v0.1](design/IVX-SW/archive/IVX_Software_Stack_v0.1.docx). Current [v0.3 Word version](design/IVX-SW/IVX_Software_Stack_v0.3.docx).
 
-System Concept v0.6 governs scope. [Software Stack v0.3](design/IVX-SW/IVX_Software_Stack_v0.3.md) reconciles the software and device designs. The [consistency review](design/IVX-SW/consistency-review-v0.3.md) records the findings, decisions and remaining engineering work.
+System Concept v0.6 governs scope. [Software Stack v0.3](design/IVX-SW/IVX_Software_Stack_v0.3.md) reconciles software/device designs. The [consistency review](design/IVX-SW/consistency-review-v0.3.md) records remaining architecture work.
 
 ## Supporting documentation
 

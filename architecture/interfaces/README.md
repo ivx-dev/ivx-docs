@@ -8,6 +8,7 @@ This register identifies the authoritative owner, consumers and failure behavior
 
 | Producer → consumer | Exchange | Boundary and source |
 |---|---|---|
+| Service caller ↔ domain owner | Authenticated principal, operation/resource/purpose, permission revision, deadline and denial | [SEC §4](../../design/IVX-SEC/IVX_Security_and_Privacy_Architecture_v0.1.md#4-identity-authorization-and-session-contract) proposes a transport-authenticated authorization context; final schema and selected IPC still belong to IVX-API. |
 | L8 Experience ↔ L7 HMI, Nina and services | `ExperienceSnapshot`, `ActivityOffer`, `AttentionDecision`, `PresentationDecision`, `BindingDescriptor`, `BindingApplied` | [Experience v0.1 §12](../../design/IVX-EXP/IVX_Experience_Orchestration_v0.1.md#12-public-logical-interfaces-and-consistency-contract) defines proposed epoch, revision, admission, applied-ack and recovery semantics; final wire schema awaits IVX-API. |
 | L5 native services ↔ apps, L8 and Nina | `CapabilityCatalog`, `DomainSnapshot`, `ActionRequest`, `DomainOutcome` | [Native Infotainment §3](../../design/IVX-INF/IVX_Native_Infotainment_Architecture_v0.1.md#3-shared-service-contract) covers per-resource revisions, duplicate suppression, provider replacement and proof of effect. |
 | Peripheral service ↔ L7 shell ↔ L8 Experience | Physical input, binding descriptor and synchronized feedback | [HMI §§6–7](../../design/IVX-HMI/IVX_HMI_Architecture_v0.2.md#7-context-binding-manager-cbm) assigns meaning to the active binding. A dial cannot invoke raw operations. |
