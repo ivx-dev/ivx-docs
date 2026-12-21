@@ -224,7 +224,7 @@ Assign exactly one supervisor to each process in IVX-PLT, with Perotheia owning 
 
 ## 12. Implementation decomposition
 
-Suggested project ownership: Nina's existing repositories implement agent internals; `ivx-experience` implements L8 orchestration and the Nina adapter contract (subject to repo planning); `ivx-hmi` owns web persona hosting and cards; `ivx-vehicle`, `ivx-audio` and native service repos own authoritative domain capabilities. Do not put an IVX-specific fork of Nina inside the HMI.
+Suggested project ownership: Nina's existing repositories implement agent internals; `ivx-experience` implements L8 orchestration and the Nina adapter contract (subject to repo planning); `ivx-hmi` owns the persona component's supervision and placement (`ivx.persona/1`) and the card plugins, while Nina's own view (nina-kiosk `qt/`, `nina-car`) renders her persona; `ivx-vehicle`, `ivx-audio` and native service repos own authoritative domain capabilities. Do not put an IVX-specific fork of Nina inside the HMI.
 
 | WP | Deliverable | Acceptance evidence |
 |---|---|---|
@@ -232,7 +232,7 @@ Suggested project ownership: Nina's existing repositories implement agent intern
 | AI-WP02 | External Nina–IVX contract | Typed schemas, authenticated identity, compatibility and cancellation |
 | AI-WP03 | Capability registry and service adapter | Denied, unavailable, stale revision, idempotency tests |
 | AI-WP04 | Semantic presentation and results | Schema validation; common voice/touch/rotary choice |
-| AI-WP05 | Persona host integration | Existing web frontend, independent minimize/crash/restart |
+| AI-WP05 | Persona component integration | Native view `nina-car` in its own window under `ivx.persona/1`; independent minimize/crash/restart; no cards over her face |
 | AI-WP06 | L8 Experience Orchestrator | Nina-offline, attention, activity and conservative fallback |
 | AI-WP07 | Context Binding Manager | Temporary bindings, revocation, reconnect and gesture stability |
 | AI-WP08 | Audio/FSTTM integration | Capture preemption, TTS cancellation, manual pause tests |

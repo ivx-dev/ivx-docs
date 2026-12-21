@@ -31,10 +31,10 @@ The ten layers describe responsibility. A service may use several layers without
 
 | Layer | Responsibility and principal components |
 | --- | --- |
-| L9 Applications | Navigation, Media, Radio, Phone, Nina, Climate, Vehicle, Settings, CarPlay and Android Auto. Apps display state and request operations. |
-| L8 Experience | Nina-independent activity and attention policy. Choose the active surface and permitted interruptions even when L6 is offline. |
-| L7 HMI | Qt Quick/QML, candidate Neptune 3 UI controls and templates, AGL layout and compositor, input routing, local and remote surfaces. |
-| L6 Intelligence | Nina runtime, Metis reasoning, context, memory, tasks, routines and conversational floor management through FSTTM. |
+| L9 Applications | Navigation, Media, Radio, Phone, Nina (her persona component is mandatory and starts with L8), Climate, Vehicle, Settings, CarPlay and Android Auto. Apps display state and request operations. |
+| L8 IVX Experience | Activity, attention and contextual controls: Nina-independent activity and attention policy. Choose the active surface and permitted interruptions even when L6 is offline. |
+| L7 HMI & IVI Core | System UI, IVI Core (Qt plugins, feature discovery and lifecycle, backend processes), presentation and placement, including the persona component's window. Qt Quick/QML, candidate Neptune 3 UI controls and templates, AGL layout and compositor, input routing, local and remote surfaces. |
+| L6 Agentic intelligence | Nina runtime, Metis and semantic reasoning, context, memory, tasks, routines and conversational floor management through FSTTM. |
 | L5 Infotainment | Audio focus, voice, media, radio, navigation, telephony, contacts, messaging, notifications, settings and the common Projection Service. |
 | L4 Connectivity | BlueZ, HFP, A2DP, AVRCP, PBAP, MAP, Wi-Fi, USB, Ethernet and the two projection receivers. Manage transport and profile sessions. |
 | L3 Vehicle abstraction | KUKSA Databroker and VSS for observations. Capability gateway and Vehicle API for operations. Existing read-only FlexRay gateway feeds the required KUKSA provider/mapper; VSS is canonical. |
