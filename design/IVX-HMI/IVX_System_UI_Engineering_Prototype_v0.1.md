@@ -1,0 +1,162 @@
+# IVX System UI — Engineering Prototype v0.1
+
+**Status:** implementation-oriented living prototype; not a production specification or validation result.  
+**Implementation:** [ivx-hmi](https://github.com/ivx-dev/ivx-hmi), building on [PR #2](https://github.com/ivx-dev/ivx-hmi/pull/2).  
+**Traceability:** [HMI v0.2](IVX_HMI_Architecture_v0.2.md), HMI-WP03/WP10, HMI-T26–28; [Experience](../IVX-EXP/), [Platform](../IVX-PLT/), [Connectivity](../IVX-CON/), [Implementation roadmap](../IVX-IMP/). Related evolving [UX architecture PR #12](https://github.com/ivx-dev/ivx-docs/pull/12) and [QtIF research PR #13](https://github.com/ivx-dev/ivx-docs/pull/13).
+
+## 1. Purpose and scope
+
+Build the persistent native Qt Quick System UI, not a standalone launcher or replacement compositor. The prototype establishes the visual shell and contracts between launcher, IVI Core, L8 and AGL by executable iteration. Use Bazel and existing pinned Qt tooling. Begin with stub feature backends and a Nina presentation fixture; preserve existing generator and Core tests. No real receiver, microphone, LLM or vehicle dependency is required for the first slice.
+
+Nina is intended as a mandatory, independently evolvable system plugin (including its Pi agentic loop, Metis and Semantic World), not an optional voice accessory. This is a proposed evolution of the existing baseline's native-independence wording, not an amendment to it. Minimizing Nina never stops her runtime. Mandatory installation does not imply mandatory cloud availability or permission to bypass policy during failure. Production dependency/degraded-operation decisions remain with the owning architecture; UCM retains deployment authority.
+
+## 2. Visual reference and mockups
+
+![Original IVX cockpit concept](../../assets/ivx-cockpit-concept-v0.6.png)
+
+Preserve the asymmetric original layout, not a left sidebar or a full-width bar above expanded Nina. Reference display: 1280 × 400 logical pixels. The following orthographic wireframes are implementation guides; exact dimensions, typography and theme tokens are provisional. The original image governs visual character; the minimized state is a new agreed behavior.
+
+### A — Home, Nina expanded
+
+```text
++---------------------------------------------------------+----------------------+
+| Home | Nav | Media | Phone | Vehicle | 13:33 | Status   | Nina          [ — ]  |
++------------------+-------------------+------------------+                      |
+|                  | Media             | Vehicle          | Persona visualization|
+| Navigation       | artwork / controls| range / state    |                      |
+| map + maneuver   +------------+------+-----+------------+ Conversation         |
+|                  | Appointment| Coffee stop| Activity   | Suggested actions    |
+| ETA / distance   |            |            |            |                      |
++------------------+------------+------------+------------+----------------------+
+```
+
+Nina occupies the entire right region including her own header. Top bar belongs only to the main region. Navigation spans both dashboard rows; media and vehicle occupy the upper right; three contextual cards occupy the lower right. Cards are supplied by registered features, not hardcoded functional implementations in the shell.
+
+### B — Home, Nina minimized
+
+```text
++--------------------------------------------------------------------------------+
+| Home | Navigation | Media | Phone | Vehicle |      13:33 | Status | [Nina mic] |
++------------------------+--------------------------+----------------------------+
+|                        | Media                    | Vehicle                    |
+| Navigation             | artwork / controls       | range / state              |
+| map + maneuver         +-----------------+--------+-------+--------------------+
+|                        | Appointment     | Coffee stop    | Activity           |
+| ETA / distance         |                 |                |                    |
++------------------------+-----------------+----------------+--------------------+
+```
+
+No persistent right rail remains. Both top bar and application surface expand. Pressing the upper-right Nina mic icon restores the persona panel; it does not by itself grant microphone capture. Preserve conversation and activity across the transition.
+
+### C — Full native application, Nina expanded
+
+```text
++---------------------------------------------------------+----------------------+
+| Home | [Navigation] | Media | Phone | 13:33 | Status    | Nina          [ — ]  |
++---------------------------------------------------------+                      |
+|                                                         | Persona              |
+|       Full native navigation map / plugin QML           |                      |
+|       replaces dashboard cards                          | Conversation         |
+|                                                         |                      |
++---------------------------------------------------------+----------------------+
+```
+
+### D — Independent projection, Nina minimized
+
+```text
++--------------------------------------------------------------------------------+
+| Home | Nav | Media | Phone | [Projection] |       13:33 | Status | [Nina mic]   |
++--------------------------------------------------------------------------------+
+|                                                                                |
+|            CarPlay OR Android Auto independent Wayland surface                 |
+|            (receiver fixture initially; no real receiver claim)                |
+|                                                                                |
++--------------------------------------------------------------------------------+
+```
+
+Projection also needs expanded-Nina geometry, subject to receiver-approved viewport constraints. If dynamic resize is unsupported, report the limitation and qualify an approved alternative; do not silently crop, distort or cover the shell. Home returns to the dashboard. Native full presentations and projection are distinct hosting modes, not separate launcher implementations.
+
+### Initial geometry fixture
+
+Use a root RowLayout: main ColumnLayout (TopBar + ApplicationSurface) and optional full-height PersonaPanel. Example expanded geometry with no outer margins: main width 910, Nina width 370, top bar height 64, application rect (0,64,910,336). Minimized: main width 1280, application rect (0,64,1280,336), mic button inside top bar. These numbers are suggested test fixtures, not fixed design requirements. Actual geometry comes from the rendered layout and is shared with the AGL adapter. Home uses a responsive asymmetric grid; navigation spans two rows. Avoid absolute pixel positioning of individual controls. Reuse existing Nina persona WebView when qualified; native QML cards and separate on-demand content WebView follow HMI §5.1. Use a placeholder first, never privileged external web content.
+
+## 3. Logical decomposition
+
+```mermaid
+flowchart TD
+  U[User input] --> L[Launcher and shell controls]
+  L --> E[L8 presentation policy]
+  E --> H[System UI layout and presentation host]
+  C[IVI Core registry and lifecycle] --> L
+  C --> H
+  E --> C
+  H --> Q[Embedded Qt Quick content]
+  H --> A[AGL shell adapter]
+  Q --> W[System UI Wayland surface]
+  A --> G[Native AGL compositor]
+  W --> G
+  P[Independent app or projection surface] --> G
+```
+
+| Owner | Responsibility |
+|---|---|
+| System UI / L7 | Persistent shell, launcher, layout manager, presentation host, status, input interpretation, applied layout acknowledgement |
+| IVI Core | Generic registry, plugin lifecycle, feature APIs and host-owned UX projections |
+| L8 | Activity, attention, contextual controls and presentation selection; not raw gesture interpretation |
+| Feature | Declares available presentations and supplies QML or approved external surface identity |
+| AGL shell adapter | Translates selected layout into supported surface role, activation and geometry requests |
+| AGL compositor | Final surface composition, positioning, window focus and input routing |
+| Platform / UCM | Supervision of Core and independent functional daemons; verified deployment |
+
+The launcher is a persistent subsystem of System UI. Home is a shell-owned entry; other buttons derive from Core's validated registry. Nina is a special persistent presentation, not an ordinary foreground app. The layout manager owns QML geometry, not attention policy. The presentation host creates/destroys QML instances and coordinates external surfaces; it does not own service state.
+
+## 4. Provisional launcher and presentation contracts
+
+Implement the smallest typed contract needed by the prototype; names below are illustrative, not frozen ABI or new functional IDL. Use stable IDs, not translated labels or array indexes. Artheia remains authoritative for functional contracts.
+
+| Contract | Minimum information / behavior |
+|---|---|
+| Application descriptor | feature ID, display name, icon reference, launcher visibility/order, availability and reason, mandatory/optional classification, presentation IDs |
+| Presentation descriptor | stable ID, owning feature, kind (card/full/persona/external), approved QML component reference or external app ID, supported region/size constraints, readiness |
+| Registry snapshot | revision, feature generations, validated descriptors; change notification; reject duplicates and stale registrations |
+| Layout descriptor | revision, Nina expanded/minimized, main/top bar/application/persona rectangles, selected presentation IDs and region constraints |
+| Selection request | request ID, origin, selected feature/presentation, current activity/layout generation; selection is not authorization for domain effects |
+| Activation result | correlated request ID, feature generation, readiness or failure reason; distinguish loaded, ready, visible and active |
+| Applied presentation | decision ID, layout revision, feature generation, actual region and input binding acknowledgement; report failures rather than claiming success |
+| Shell lifecycle | initializing, ready, degraded, stopping; initial Home layout, mandatory feature readiness, fallback and restart reconciliation |
+
+Registry exposes a Qt model suitable for QML binding. A launcher button submits selection through the experience boundary; it never calls QPluginLoader or starts a process. For M0 use a deterministic L8 fixture behind the same boundary, explicitly labelled as a fixture. Keep actual L8 policy and existing dial binding/acknowledgement semantics intact. Do not invent a second policy engine.
+
+Selection sequence: user selects Radio → L7 interprets gesture → typed selection request → L8 selects presentation → Core ensures feature readiness → host attaches QML → shell acknowledges applied presentation. For external windows, wait for compositor/surface readiness before acknowledging. A newer decision or removed feature invalidates an older pending activation. Failure returns to a valid Home/previous presentation; no stale input, action or mic grant replay.
+
+## 5. Process and lifecycle model
+
+Target hierarchy (not all implemented in M0): platform supervisor manages IVI Core; Core loads trusted native app .so through QPluginLoader and owns its associated isolated backend process. Backend hosts presentation adaptation, future WASM and Metis LLP/RPC bridge. App/backend share a logical activation/deactivation transaction; functional daemon is independently installed and supervised by Theia or systemd, one owner per process. Radio playback may survive closing Radio UI. A native in-process app crash can terminate Core; do not claim isolation from QPluginLoader. Shell/Core process co-location is acceptable for initial trusted prototype, subject to review. Backend stubs are sufficient now. Actual child-process cleanup, restart and production admission remain separate qualification tasks.
+
+## 6. Native AGL integration
+
+Keep AGL as the only Wayland compositor. Initial approach: one persistent Qt Quick shell surface, registered using the supported AGL shell protocol. Embedded QML cards, full presentations and Nina are internal content, not independent Wayland windows. External applications (including projection) supply separate surfaces over the application region; the top bar and Nina must remain accessible. The shell adapter requests roles, activation and geometry; the compositor owns actual placement/focus. Investigate set_background, ready, activate_app, deactivate_app, set_activate_region and relevant geometry/state events in the pinned protocol XML and implementation. Reference: https://docs.automotivelinux.org/ and https://github.com/ivx-dev/ivx-hmi.
+
+Do not assume set_activate_region supports post-ready resizing. Inspect actual image/protocol versions and demonstrate expanded/minimized transitions on the compositor. If unsupported, document the blocker and investigate supported geometry mechanisms before changing compositor code. No replacement compositor. For projection, qualify receiver viewport, touch mapping, focus, audio and microphone ownership separately; fixture surfaces do not establish CarPlay/Android Auto support. Projection and Nina microphone grants are independent, revocable and never restored by merely changing layout.
+
+## 7. Implementation increments and evidence
+
+| ID | Increment / acceptance | Initial status |
+|---|---|---|
+| UI-P01 | Host Qt shell at 1280×400; compare screenshot to A; original asymmetry, no left rail | NOT_RUN |
+| UI-P02 | Registry-driven buttons for two independently generated plugins; add/remove entry without shell source edits; reject duplicate identity | NOT_RUN |
+| UI-P03 | Home cards and full native presentation switch; preserve shell and Nina; unavailable plugin fallback | NOT_RUN |
+| UI-P04 | Minimize/restore Nina; compare A/B screenshots; bar and content expand, top-right mic restores panel, no mic grant or agent restart | NOT_RUN |
+| UI-P05 | Delayed readiness, stale activation, backend failure and removal while active; no stale presentation or input binding | NOT_RUN |
+| UI-P06 | Native AGL Wayland shell startup and Home; record actual protocol/version and compositor logs | NOT_RUN |
+| UI-P07 | Independent test Wayland client; activate/deactivate, correct region, focus/touch and Home return | NOT_RUN |
+| UI-P08 | Resize independent fixture through both Nina states; verify actual geometry and input mapping, no shell overlap | NOT_RUN |
+| UI-P09 | Projection fixtures for CarPlay/Android Auto; validate selection, unavailable fallback and mic separation; real receiver qualification separate | NOT_RUN |
+
+P01–P05 may run in host SITL; P06–P09 require actual AGL compositor (QEMU acceptable for initial evidence). Offscreen tests cannot qualify Wayland behavior. Preserve existing Core/generator regression tests. Record screenshot artifacts, commands, exact commits, environment, protocol versions, expected/observed results, logs and limitations. No board qualification is implied.
+
+## 8. Living engineering record
+
+Update this document alongside implementation PRs. Record date, experiment ID, code/document revisions, command, environment, result (PASS/FAIL/BLOCKED/NOT_RUN), evidence links, limitations and next action. Refine descriptors from working code, with migration notes; do not silently change agreed layout or architecture. Escalate conflicts to owning HMI/EXP/PLT/CON/AI design rather than declaring a new baseline.
+
+Initial entry (2026-12-21): agreed visual states and provisional contract recorded; no build, rendering, protocol or receiver tests performed for this document. Open: actual Core API, process placement, pinned AGL geometry support, persona WebView integration, production mandatory-Nina failure policy and receiver-approved viewports.
