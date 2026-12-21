@@ -81,3 +81,17 @@ An exploratory manual build on a host provisioned with the required Qt 6.12 modu
 6. Can plugin load/recovery remain independent from L8, Metis director and the authoritative radio-service?
 
 **Next gate:** require actual generation/build evidence before choosing Qt Interface Framework as an IVX implementation dependency.
+
+## 7. Living engineering record
+
+This document is the evolving record of coding-agent exploration, separate from the UX architecture decision document. Native AGL compositor ownership is a fixed architectural constraint, not an experiment or an alternative to evaluate. Neptune's compositor is excluded from adoption.
+
+The coding agent shall update this record with each substantive experiment, including failed attempts. Keep the current experiment matrix synchronized with the evidence log; do not silently discard negative findings. Each entry records date, experiment ID, source and dependency revisions, commands, environment, actual results and evidence links, limitations, reusable components, rejected approaches, and the next experiment. Distinguish observed results from hypotheses and proposed design changes. Use PASS, FAIL, BLOCKED or NOT_RUN; a scaffold or successful unrelated CI job is not a successful experiment.
+
+For each candidate, record whether IVX can reuse upstream code (subject to licensing), adapt a pattern, generate equivalent code, or should reject it. Record integration cost and any conflict with accepted IVX boundaries. The coding agent may propose architecture changes but must not silently promote experimental findings into accepted architecture. Link reviewed decisions back to the UX architecture only after approval.
+
+### 7.1 Evidence log
+
+| Date | Experiment | Evidence and result | Next action |
+|---|---|---|---|
+| 2026-12-21 | Initial source inspection / QTIF-E01 | Neptune source inspected at revision recorded in §2; [draft generator probe](https://github.com/ivx-dev/ivx-hmi/pull/1) created. Qt IF dependency absent from pinned SDK; build BLOCKED. No generated or runtime evidence. | Provision matching Qt IF and generator, run E02–E03, record actual artifacts and failures. |
