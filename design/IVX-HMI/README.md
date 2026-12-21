@@ -9,3 +9,7 @@ The document includes 12 implementation work packages and 31 planned acceptance 
 Version 0.2 records the accepted persistent minimizable persona WebView, native QML cards, independent content WebView and Nina black-box integration (including the internal Pi agentic loop as context, not an IVX dependency).
 
 Previous revision: [v0.1](IVX_HMI_Architecture_v0.1.md).
+
+## Engineering prototypes
+
+- [IVX System UI — Engineering Prototype v0.1](IVX_System_UI_Engineering_Prototype_v0.1.md): living implementation guide for HMI-WP03/WP10, original cockpit layout, launcher/presentation contracts and native AGL integration. Prototype evidence is not baseline adoption or product qualification.
