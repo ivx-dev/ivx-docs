@@ -38,7 +38,11 @@ def references(field):
     match = re.fullmatch(r"V[0-8](?:,V[0-8])*(?:; | · )(.+)", field)
     if not match:
         raise ValueError(f"Bad evidence tier or missing references: {field}")
-    for group in match[1].split(", "):
+    yield from expand_cases(match[1])
+
+
+def expand_cases(ids):
+    for group in ids.split(", "):
         if re.fullmatch(r"SW T[1-7]", group):
             yield group[3:]
             continue
@@ -53,6 +57,28 @@ def references(field):
             yield f"{ref[1]}{number:02}"
 
 
+def check_ota_handoffs(docs, cases):
+    """Each OTA case needs one decision, owner and evidence tier in both registers."""
+    def handoffs(doc):
+        result = {}
+        for row in doc.splitlines():
+            if not row.startswith("| PLT-OTA-T"):
+                continue
+            _, ids, decision, owner, tier, _ = map(str.strip, row.split("|"))
+            if not decision or not owner or not tier:
+                raise ValueError(f"Incomplete OTA handoff: {row}")
+            for case in expand_cases(ids):
+                if case in result:
+                    raise ValueError(f"Duplicate OTA handoff: {case}")
+                result[case] = (decision, owner, tier)
+        if set(result) != cases:
+            raise ValueError(f"Missing or unknown OTA handoffs: {cases ^ set(result)}")
+        return result
+
+    if handoffs(docs["IMP"]) != handoffs(docs["VAL"]):
+        raise ValueError("OTA handoffs disagree between IVX-IMP and IVX-VAL")
+
+
 def check_cases(docs):
     case_ids = check_series(docs["SW"], "T", 7, digits=1)
     for family, count in COUNTS.items():
@@ -61,7 +87,9 @@ def check_cases(docs):
     case_ids.update(check_series(communication_doc, "PLT-COM-T", 7))
     ota_doc = (ROOT / "design/IVX-PLT/IVX_Image_Composition_and_OTA_v0.1.md").read_text(encoding="utf-8")
     check_series(ota_doc, "PLT-OTA-", 6)
-    case_ids.update(check_series(ota_doc, "PLT-OTA-T", 8))
+    ota_cases = check_series(ota_doc, "PLT-OTA-T", 8)
+    check_ota_handoffs(docs, ota_cases)
+    case_ids.update(ota_cases)
     total = 0
     for row in docs["VAL"].splitlines():
         if not row.startswith("| VAL-IT"):

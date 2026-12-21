@@ -4,7 +4,7 @@
 
 These procedures are planned. This directory contains no completed board, phone or receiver acceptance runs. Use the original test ID and record the design revision with each result. A model check, an offline image inspection and a live hardware run answer different questions.
 
-Run `python3 validation/check_register.py` from the repository root to check the current baseline, owner registers and VAL v0.2 integration cases and owner case references. This V0 check cannot certify the behavior of any referenced case.
+Run `python3 validation/check_register.py` from the repository root to check the current baseline, owner registers and VAL v0.2 integration cases and owner case references. It also checks that every PLT-OTA case appears exactly once in the IMP and VAL §9.1 tables with matching decision, owner and tier. This V0 check cannot certify the behavior of any referenced case.
 
 ## Acceptance plan
 
