@@ -23,3 +23,7 @@ The specification defines 19 sections, 21 architecture decisions, 14 work packag
 Approve policy ordering and activity recovery; qualify the IVX-API and IVX-SEC bindings; prove the actual dial input/feedback synchronization barrier, define human-factors constraints and establish measurable target-specific acceptance thresholds. All numerical timing, licensing and device details remain subject to qualification.
 
 Previous revision · [v0.1](IVX_Experience_Orchestration_v0.1.md)
+
+## Engineering foundation
+
+- [IVX Experience (L8) — Foundation and Engineering Integration v0.1](IVX_Experience_Foundation_v0.1.md): minimal executable L8, launcher contract and future Metis/ontology extension points; proposed evolution, not baseline replacement.
