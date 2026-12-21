@@ -44,7 +44,7 @@ System concept, subsystem designs, ADRs and specifications for Intelligent Vehic
 
 All 15 document families have versioned specifications. The [implementation roadmap](design/IVX-IMP/IVX_Implementation_Roadmap_v0.2.md) defines the engineering gates. Document review and host model checks leave product qualification open.
 
-See the [independent review and disposition register](architecture/IVX_Architecture_Reconciliation.md) for the amendments, evidence and unresolved implementation questions. Family indexes retain prior revisions.
+See the [independent review and disposition register](architecture/IVX_Architecture_Reconciliation.md) for the amendments, evidence and unresolved implementation questions. The [practice review](architecture/IVX_Practice_Review_v0.1.md) checks every family against what was built and run in December 2026: the System UI, L8, IVI Core, the AGL emulator image and Nina as an on-board component. Family indexes retain prior revisions.
 
 System Concept v0.6 governs scope. Markdown is the maintained design source. The original SYS, DEV and SW Word editions remain historical snapshots. Record the Git revision alongside the document version when citing a baseline.
 
