@@ -160,3 +160,7 @@ P01–P05 may run in host SITL; P06–P09 require actual AGL compositor (QEMU ac
 Update this document alongside implementation PRs. Record date, experiment ID, code/document revisions, command, environment, result (PASS/FAIL/BLOCKED/NOT_RUN), evidence links, limitations and next action. Refine descriptors from working code, with migration notes; do not silently change agreed layout or architecture. Escalate conflicts to owning HMI/EXP/PLT/CON/AI design rather than declaring a new baseline.
 
 Initial entry (2026-12-21): agreed visual states and provisional contract recorded; no build, rendering, protocol or receiver tests performed for this document. Open: actual Core API, process placement, pinned AGL geometry support, persona WebView integration, production mandatory-Nina failure policy and receiver-approved viewports.
+
+### L8 implementation companion
+
+Use [IVX Experience Foundation v0.1](../IVX-EXP/IVX_Experience_Foundation_v0.1.md) for the initial separately testable L8 component and selection/acknowledgement contract. The deterministic L8 fixture described above is the initial reference implementation behind that boundary, not policy embedded in the launcher. Future Metis composition replaces its decision implementation without introducing a second writer.
