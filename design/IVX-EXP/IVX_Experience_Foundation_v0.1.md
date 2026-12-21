@@ -117,16 +117,33 @@ The exact ontology, port signatures, linear resources, rule precedence, audio/ac
 
 | ID | Evidence required | Status |
 |---|---|---|
-| L8-P01 | Independently build/test L8; initial Home and explicit selection without Qt Quick or feature-specific policy | NOT_RUN |
-| L8-P02 | Launcher uses L8 for two registered feature identities and Home; no direct loader selection path | NOT_RUN |
-| L8-P03 | Pending, applied and failed selection distinguished; delayed readiness and stale acknowledgement tests | NOT_RUN |
-| L8-P04 | Removal/failure and rapid selection reconcile to valid presentation; no stale input/action replay | NOT_RUN |
-| L8-P05 | Nina minimize/restore independent of active presentation; no runtime stop or capture grant | NOT_RUN |
-| L8-P06 | Same contract for embedded and external fixture presentations; actual AGL evidence tracked in UI-P06–09 | NOT_RUN |
-| L8-P07 | Decision implementation replaceable through the boundary; no policy duplicated in QML or Core | NOT_RUN |
+| L8-P01 | Independently build/test L8; initial Home and explicit selection without Qt Quick or feature-specific policy | PASS (record 2026-12-21) |
+| L8-P02 | Launcher uses L8 for two registered feature identities and Home; no direct loader selection path | PASS (host SITL) |
+| L8-P03 | Pending, applied and failed selection distinguished; delayed readiness and stale acknowledgement tests | PASS (host SITL) |
+| L8-P04 | Removal/failure and rapid selection reconcile to valid presentation; no stale input/action replay | PASS (host SITL) |
+| L8-P05 | Nina minimize/restore independent of active presentation; no runtime stop or capture grant | PASS (host SITL) |
+| L8-P06 | Same contract for embedded and external fixture presentations; actual AGL evidence tracked in UI-P06–09 | OPEN (contract accepts `external`; no compositor yet) |
+| L8-P07 | Decision implementation replaceable through the boundary; no policy duplicated in QML or Core | PASS (by structure; no second implementation yet) |
 
 Coding agents should inspect current Core APIs, implement the smallest compatible typed boundary, add Bazel targets and regression tests, integrate with the System UI prototype, and record exact revisions, commands and observed results. Do not expand the current lifecycle PR solely to implement this new increment. Do not claim real Metis, projection or board qualification from host tests.
 
 ## 8. Open engineering record
 
 Initial entry, 2026-12-21: foundational direction and prototype contract recorded. No code, tests or Metis port implementation performed. Decisions still open: concrete API naming, process placement, ontology vocabulary and composition, mandatory Nina failure semantics, focus policy, timing and production qualification. Reconcile the future semantic execution model with EXP v0.2 and parent designs through explicit review; do not silently supersede their existing invariants.
+
+Entry 2026-12-21, the first executable L8.
+- **Revision:** [ivx-hmi #3](https://github.com/ivx-dev/ivx-hmi/pull/3), commit `12441af` on main `0e0ba2f`. The PR is under review, not merged.
+- **Code:**
+  - `experience/` is the Bazel target `//experience:experience`, with no Qt dependency. `Experience.h` holds the §4 contract as plain C++ values: registry input, intent, decision, feedback and projection. `Reference.{h,cpp}` is the deterministic reference implementation, the single decision writer.
+  - It runs linked into the System UI host process; no daemon, transport or Metis.
+- **Commands:**
+  - `scripts/bazel test //experience:reference_test`: PASS. It covers Home at start, denials, pending until a matching acknowledgement, foreign and late acknowledgements ignored, fencing by a newer selection, failure keeping the applied presentation, generation-change fencing, removal selecting Home, failed targets denied, and persona intents independent of the presentation.
+  - `//tests/system-ui:system_ui_test`: PASS, 10/10 runs. It covers L8-P02–P05 through the real launcher (see the System UI prototype §8).
+- **Behavior as built:**
+  - L7 executes a decision only while it is still L8's pending decision, and acknowledges it with the decision ID and the feature generation.
+  - Core generations change at discovery and on failure.
+  - Activity identity is `activity:<feature>`, one-to-one with native selections. Activities end when their feature is removed or fails, never on Home.
+- **Limitations:**
+  - Denial reasons use feature IDs, not display names.
+  - The `external` kind is accepted by L8, but L7 acknowledges it as failed until the compositor work (UI-P07).
+  - No Metis adapter yet; the contract tests are meant to run against it before ownership switches.

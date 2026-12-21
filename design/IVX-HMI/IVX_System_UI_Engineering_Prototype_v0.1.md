@@ -141,13 +141,13 @@ Do not assume set_activate_region supports post-ready resizing. Inspect actual i
 
 ## 7. Implementation increments and evidence
 
-| ID | Increment / acceptance | Initial status |
+| ID | Increment / acceptance | Status |
 |---|---|---|
-| UI-P01 | Host Qt shell at 1280×400; compare screenshot to A; original asymmetry, no left rail | NOT_RUN |
-| UI-P02 | Registry-driven buttons for two independently generated plugins; add/remove entry without shell source edits; reject duplicate identity | NOT_RUN |
-| UI-P03 | Home cards and full native presentation switch; preserve shell and Nina; unavailable plugin fallback | NOT_RUN |
-| UI-P04 | Minimize/restore Nina; compare A/B screenshots; bar and content expand, top-right mic restores panel, no mic grant or agent restart | NOT_RUN |
-| UI-P05 | Delayed readiness, stale activation, backend failure and removal while active; no stale presentation or input binding | NOT_RUN |
+| UI-P01 | Host Qt shell at 1280×400; compare screenshot to A; original asymmetry, no left rail | PASS (host SITL, record 2026-12-21) |
+| UI-P02 | Registry-driven buttons for two independently generated plugins; add/remove entry without shell source edits; reject duplicate identity | PASS (host SITL, record 2026-12-21) |
+| UI-P03 | Home cards and full native presentation switch; preserve shell and Nina; unavailable plugin fallback | PASS (host SITL, record 2026-12-21) |
+| UI-P04 | Minimize/restore Nina; compare A/B screenshots; bar and content expand, top-right mic restores panel, no mic grant or agent restart | PASS (host SITL, record 2026-12-21) |
+| UI-P05 | Delayed readiness, stale activation, backend failure and removal while active; no stale presentation or input binding | PASS (host SITL, record 2026-12-21) |
 | UI-P06 | Native AGL Wayland shell startup and Home; record actual protocol/version and compositor logs | NOT_RUN |
 | UI-P07 | Independent test Wayland client; activate/deactivate, correct region, focus/touch and Home return | NOT_RUN |
 | UI-P08 | Resize independent fixture through both Nina states; verify actual geometry and input mapping, no shell overlap | NOT_RUN |
@@ -160,6 +160,30 @@ P01–P05 may run in host SITL; P06–P09 require actual AGL compositor (QEMU ac
 Update this document alongside implementation PRs. Record date, experiment ID, code/document revisions, command, environment, result (PASS/FAIL/BLOCKED/NOT_RUN), evidence links, limitations and next action. Refine descriptors from working code, with migration notes; do not silently change agreed layout or architecture. Escalate conflicts to owning HMI/EXP/PLT/CON/AI design rather than declaring a new baseline.
 
 Initial entry (2026-12-21): agreed visual states and provisional contract recorded; no build, rendering, protocol or receiver tests performed for this document. Open: actual Core API, process placement, pinned AGL geometry support, persona WebView integration, production mandatory-Nina failure policy and receiver-approved viewports.
+
+Entry 2026-12-21, UI-P01–P05 in host SITL.
+- **Revision:** [ivx-hmi #3](https://github.com/ivx-dev/ivx-hmi/pull/3), commit `12441af` on main `0e0ba2f`. The PR is under review, not merged.
+- **Environment:** GCC 15.3.0 (AGL 22.0.1 SDK), Qt 6.12.0, offscreen with Qt Quick's software renderer.
+- **Commands:**
+  - `scripts/bazel test --lockfile_mode=error //...`: 6/6 PASS.
+  - `--runs_per_test=10` for `//tests/system-ui:system_ui_test` and `//tests/lifecycle:lifecycle_test`: 10/10 PASS each.
+  - `scripts/ci host`: exit 0. `reports/system-ui/*.png` holds the screenshots.
+- **What was observed** (gestures are mouse clicks on the real items):
+  - Geometry is measured from the items. Expanded: application (0,64,910,336), top bar (0,0,910,64), Nina (910,0,370,400). Minimized: application (0,64,1280,336), with the mic at the top right.
+  - Launcher buttons come from Core for two generated plugins (radio, receiver). A third plugin is added and removed at run time with no shell edit, and a duplicate identity is refused.
+  - The Radio card sits in the media slot. The full presentation is applied only after L8 acknowledgement (state C). Home brings the card back and stops nothing.
+  - Unknown and disabled targets are denied and the reason is shown.
+  - Delayed readiness: the selection stays pending, and Home or a newer selection fences it without attaching. A backend crash, a QML failure after readiness, and removal while active all reconcile to Home, and the other feature is unharmed.
+  - The mic restores the panel only; `captureGranted` stays false.
+- **How the descriptors work in code:**
+  - A feature's manifest carries a `ui` block: name, icon, order, launcher, mandatory, and presentations with kind `full`/`card` and a card region (navigation | media | vehicle | context). Discovery checks it as part of the identity.
+  - Core gained `present(id, kind)` and feature generations (new at discovery and on failure).
+  - The launcher reaches presentations only through L8 intents.
+- **Limitations:**
+  - Offscreen only; no Wayland qualification.
+  - Navigation, Vehicle and the context slots show "no feature", because Radio is the only Snapshot route in the contract, so mockup parity is partial.
+  - Nina's panel is a placeholder.
+- **Next:** UI-P06–P08 under the AGL compositor in QEMU (the ivx-emu image). Then the Nina panel: per the user's decision of 2026-12-21, it is Nina's native Qt view (nina-kiosk `qt/`) adapted to 370×336 below the System UI's header, not a WebView.
 
 ### L8 implementation companion
 
