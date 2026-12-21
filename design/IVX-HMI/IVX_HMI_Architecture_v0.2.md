@@ -103,17 +103,17 @@ Native application structure: QML View → observable Presentation Model → typ
 
 Nina SHALL be persistently visible by default in an independently managed persona panel, with explicit user minimization and restoration. Minimizing or hiding the persona does not terminate the agent, cancel tasks, erase conversation or confer microphone permission. The primary panel hosts navigation, native applications and agentic interaction surfaces. Panel allocation is dynamic; expanding selection/action cards may occupy the primary panel subject to attention and projection constraints. Restore the previous valid activity after a temporary presentation ends.
 
-Reuse the existing Nina persona web frontend (HTML/JavaScript, rotating JPEG images and existing inputs) rather than rewriting it in QML for the initial design. Embed it in a controlled WebView. Native Qt Quick/QML is the default for agentic cards, selections, confirmations, navigation controls, task progress and other HMI interactions. Both panels have web-rendering capability: the persona WebView is persistent logically, while a separate primary-panel content WebView is available on demand for web resources or appropriate web-based presentation. Qt WebEngineView is a candidate, not a verified platform dependency.
+Render the Nina persona natively in Qt Quick, with Nina's own view (nina-kiosk `qt/`; corrected 2026-12-21, see HMI-ADR-030). The view only presents: it draws Nina's face (persona frames mixed in a shader, with a software-renderer fallback) and her conversation, and it sends user acts back. It holds no Nina logic. It talks to Nina's core only over the typed gRPC `panel.v1` contract (QtGrpc), the same panel her other screens use. The System UI hosts it in the persona panel. On the 1280×400 display that panel is 370×400: the System UI's header takes the top 64 px and the view fills the 370×336 below it. Native Qt Quick/QML is the default for agentic cards, selections, confirmations, navigation controls, task progress and other HMI interactions. A separate primary-panel content WebView stays available on demand for web resources or appropriate web-based presentation. Qt WebEngineView is a candidate for that content WebView, not a verified platform dependency. The persona does not depend on a web engine.
 
 | Surface | Responsibility | Lifecycle |
 |---|---|---|
-| Persona WebView | Existing Nina visual identity and expressions | Independent of foreground activity; user-minimizable |
+| Persona view (native Qt Quick) | Nina's visual identity, expressions and conversation, driven by `panel.v1` | Independent of foreground activity; user-minimizable; keeps running while hidden |
 | Native QML interaction | Typed cards, expanding details, selection and actions | Activity-scoped |
 | Content WebView | Web resources and appropriate web content | On demand, activity-scoped |
 
-Separate trusted persona content from potentially untrusted external content using isolated profiles and restricted bridges. External content must not access privileged Nina or vehicle interfaces. Validate navigation, permissions and native bridge messages. Persona rendering failure must not stop Nina or native applications; show a truthful fallback. Verify engine availability, licensing, GPU acceleration, memory, resizing and crash recovery on both targets. Exact geometry and resource budgets remain open.
+Keep the persona view and untrusted external content apart. The persona view is admitted native code whose only Nina interface is `panel.v1`; it has no vehicle interface and no capture authority. External content runs in an isolated content-WebView profile with no bridge to Nina or the vehicle. Validate navigation, permissions and any native bridge messages for the content WebView. Persona rendering failure must not stop Nina or native applications; show a truthful fallback. On both targets, verify the persona shader on the target GPU (with the software fallback), memory, resizing and crash recovery, and verify the content WebView's engine availability, licensing and sandbox. Exact geometry and resource budgets remain open.
 
-Example: Nina offers three destinations while navigation is active. Native cards show the options, expand selected details and expose permitted actions. Voice, touch and rotary selection produce the same semantic result; selection is not itself authorization to execute. The previous navigation activity is restored after dismissal. A web resource may instead be displayed in the primary WebView without replacing the persona.
+Example: Nina offers three destinations while navigation is active. Native cards show the options, expand selected details and expose permitted actions. Voice, touch and rotary selection produce the same semantic result; selection is not itself authorization to execute. The previous navigation activity is restored after dismissal. A web resource may instead be displayed in the primary-panel content WebView without replacing the persona.
 
 ## 5.2 Nina as an independent agentic subsystem
 
@@ -347,7 +347,7 @@ Additional planned acceptance scenarios:
 | ID | Scenario | Expected result |
 |---|---|---|
 | HMI-T26 | Minimize and restore persona during conversation | Agent and task continuity preserved |
-| HMI-T27 | Persona WebView crashes | Native HMI and agent remain independent; honest fallback |
+| HMI-T27 | Persona view crashes or loses its `panel.v1` connection | Native HMI and agent remain independent; honest fallback |
 | HMI-T28 | External WebView attempts privileged bridge access | Denied |
 | HMI-T29 | Expand/select card by voice, touch or rotary | Equivalent semantic result; authorization remains independent |
 | HMI-T30 | Temporary card dismissed | Previous valid activity restored |
@@ -379,13 +379,14 @@ Additional planned acceptance scenarios:
 | 020 | Temporary agent-driven bindings | Proposed detailed design |
 | 021 | Predictable ownership/restoration | Foundational direction |
 | HMI-ADR-022 | Persistent user-minimizable persona panel | Agreed |
-| HMI-ADR-023 | Reuse existing persona through embedded WebView | Agreed |
+| HMI-ADR-023 | Reuse existing persona through embedded WebView | Superseded by HMI-ADR-030 (2026-12-21) |
 | HMI-ADR-024 | Native QML agentic cards and action selection | Agreed |
 | HMI-ADR-025 | Independent on-demand content WebView | Agreed |
 | HMI-ADR-026 | Semantic presentation independent of renderer | Agreed |
 | HMI-ADR-027 | Dynamic panels and expanding cards | Agreed |
 | HMI-ADR-028 | Separate persona, content and native interaction lifecycles | Agreed |
 | HMI-ADR-029 | Nina black-box integration; internal reasoning independently evolves | Agreed |
+| HMI-ADR-030 | Nina persona rendered by Nina's native Qt Quick view over typed gRPC `panel.v1`, hosted in the System UI persona panel; no persona WebView | Agreed (2026-12-21) |
 
 ## 17. Open design and verification items
 
@@ -405,3 +406,5 @@ Select AGL release and confirm Q6A BSP; audit Neptune and Godwit at pinned revis
 Revision 0.1 consolidates the accepted HMI philosophy and earlier logical architecture proposals. Detailed contracts and examples are deliberately included to support later decomposition; they must not be mistaken for implemented or validated features.
 
 Revision 0.2 records the accepted hybrid WebView/QML presentation design and Nina black-box integration boundary. No implementation or platform validation is implied.
+
+Correction 2026-12-21 (HMI-ADR-030): the persona is rendered natively in Qt Quick by Nina's own view, not a WebView. Native rendering performs better, and Nina's typed `panel.v1` contract already serves her other screens. The content WebView is unchanged.

@@ -6,7 +6,7 @@
 
 **Priority:** High.
 
-**Implementation:** `ivx-experience` for deterministic L8 coordination, attention, activity, presentation and logical Context Binding Manager (CBM); `ivx-hmi` for QML/WebView rendering, physical input and feedback; services remain authoritative for actions.
+**Implementation:** `ivx-experience` for deterministic L8 coordination, attention, activity, presentation and logical Context Binding Manager (CBM); `ivx-hmi` for QML rendering (including hosting Nina's native persona view) and the content WebView, physical input and feedback; services remain authoritative for actions.
 
 The specification defines 19 sections, 21 architecture decisions, 14 work packages and 46 planned scenarios. It covers Nina-independent native operation, activity restoration, bounded temporary cards, synchronized dynamic rotary controls, calls and projection, privacy/vehicle context, failure cleanup and typed contract proposals.
 

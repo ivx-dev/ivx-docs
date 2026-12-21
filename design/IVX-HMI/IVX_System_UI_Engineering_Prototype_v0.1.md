@@ -78,7 +78,7 @@ Projection also needs expanded-Nina geometry, subject to receiver-approved viewp
 
 ### Initial geometry fixture
 
-Use a root RowLayout: main ColumnLayout (TopBar + ApplicationSurface) and optional full-height PersonaPanel. Example expanded geometry with no outer margins: main width 910, Nina width 370, top bar height 64, application rect (0,64,910,336). Minimized: main width 1280, application rect (0,64,1280,336), mic button inside top bar. These numbers are suggested test fixtures, not fixed design requirements. Actual geometry comes from the rendered layout and is shared with the AGL adapter. Home uses a responsive asymmetric grid; navigation spans two rows. Avoid absolute pixel positioning of individual controls. Reuse existing Nina persona WebView when qualified; native QML cards and separate on-demand content WebView follow HMI §5.1. Use a placeholder first, never privileged external web content.
+Use a root RowLayout: main ColumnLayout (TopBar + ApplicationSurface) and optional full-height PersonaPanel. Example expanded geometry with no outer margins: main width 910, Nina width 370, top bar height 64, application rect (0,64,910,336). Minimized: main width 1280, application rect (0,64,1280,336), mic button inside top bar. These numbers are suggested test fixtures, not fixed design requirements. Actual geometry comes from the rendered layout and is shared with the AGL adapter. Home uses a responsive asymmetric grid; navigation spans two rows. Avoid absolute pixel positioning of individual controls. The persona panel hosts Nina's native Qt Quick view (HMI §5.1, HMI-ADR-030), adapted to the area below the System UI's header (370×336 in the expanded fixture). Native QML cards and the separate on-demand content WebView follow HMI §5.1. Use a placeholder first, never privileged external web content.
 
 ## 3. Logical decomposition
 
@@ -159,7 +159,7 @@ P01–P05 may run in host SITL; P06–P09 require actual AGL compositor (QEMU ac
 
 Update this document alongside implementation PRs. Record date, experiment ID, code/document revisions, command, environment, result (PASS/FAIL/BLOCKED/NOT_RUN), evidence links, limitations and next action. Refine descriptors from working code, with migration notes; do not silently change agreed layout or architecture. Escalate conflicts to owning HMI/EXP/PLT/CON/AI design rather than declaring a new baseline.
 
-Initial entry (2026-12-21): agreed visual states and provisional contract recorded; no build, rendering, protocol or receiver tests performed for this document. Open: actual Core API, process placement, pinned AGL geometry support, persona WebView integration, production mandatory-Nina failure policy and receiver-approved viewports.
+Initial entry (2026-12-21): agreed visual states and provisional contract recorded; no build, rendering, protocol or receiver tests performed for this document. Open: actual Core API, process placement, pinned AGL geometry support, persona view integration, production mandatory-Nina failure policy and receiver-approved viewports.
 
 Entry 2026-12-21, UI-P01–P05 in host SITL.
 - **Revision:** [ivx-hmi #3](https://github.com/ivx-dev/ivx-hmi/pull/3), commit `12441af` on main `0e0ba2f`. The PR is under review, not merged.

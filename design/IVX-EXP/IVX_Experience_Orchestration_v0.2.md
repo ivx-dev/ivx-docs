@@ -47,7 +47,7 @@ The following are **established parent directions**, not new approvals: L8 separ
 ```mermaid
 flowchart TB
   U[Driver or passenger: voice, touch, rotary]
-  UI[L7 IVX-HMI: QML shell, persona WebView, cards, input routing]
+  UI[L7 IVX-HMI: QML shell, persona view, cards, input routing]
   PER[Peripheral service: physical events and face/RGB transport]
   N[L6 Nina: semantic core, Metis, Pi loop, memory, FSTTM]
   X[L8 IVX Experience: Activity Manager, Attention Policy, Presentation Manager, Context Binding Manager]
@@ -79,7 +79,7 @@ Arrows are **logical exchanges**, not deployment, IPC or process-per-box prescri
 | Presentation Manager | L8 | Admit/queue/reject/dismiss structured cards, notifications and temporary surfaces | Does not render QML or arbitrary HTML |
 | Context Binding Manager (CBM) | L8 | Map stable left/right physical controls to contextual semantic capabilities and feedback descriptors | No raw encoder decoding, HAL duplication or vehicle write |
 | Experience Session/State Coordinator | L8 | Epoch/revision, snapshots, owner/session invalidation, bounded reconciliation | Does not persist private Nina memory or service truth |
-| Persona and cards host | L7 / `ivx-hmi` | Existing Nina persona WebView, native cards, independent content WebView, gestures, ack of applied layout/binding | No policy-authoritative grants or AI reasoning |
+| Persona and cards host | L7 / `ivx-hmi` | Nina's native persona view (hosted), native cards, independent content WebView, gestures, ack of applied layout/binding | No policy-authoritative grants or AI reasoning |
 | Peripheral service | L0/L2/PLT assignment | Enumerate devices, raw touch/detents, face/RGB transport, session and sequence | No fixed climate/audio semantics or automatic command retries |
 | Nina | L6 | Conversational context, agentic actions, task intent and semantic presentation offers | Does not bypass domain service authorization |
 | Domain service owners | L5/L3 | Actual capability discovery, permissions, state, requests, correlation, final effects | L8 cannot claim their operation succeeded |
@@ -198,7 +198,7 @@ For confirmation, return a typed `InteractionResult` with `presentationId`, sele
 
 ### 6.3 Persona and web placement
 
-Default presentation includes a persistent logically active Nina persona in a user-minimizable area, and a native primary activity surface. Layout allocation is **dynamic**, not a hardcoded permanent pixel split across the 1280 × 400 Waveshare display. Existing Nina HTML/JS/JPEG persona remains in a restricted trusted WebView; QML provides preferred typed cards; external content uses a separate isolated on-demand WebView. Exact Qt WebEngine/View integration, performance, licensing and sandbox process behavior require validation. A persona WebView crash does not terminate Nina; external web cannot reach the privileged bridge. Listening and speaking indicators are verified against actual capture/focus state rather than persona animation alone.
+Default presentation includes a persistent logically active Nina persona in a user-minimizable area, and a native primary activity surface. Layout allocation is **dynamic**, not a hardcoded permanent pixel split across the 1280 × 400 Waveshare display. Nina's persona is her native Qt Quick view over typed gRPC `panel.v1` (HMI-ADR-030, 2026-12-21). QML provides preferred typed cards, and external content uses a separate isolated on-demand WebView. The persona shader's GPU budget, and the content WebView's integration, performance, licensing and sandbox process behavior, require validation. A persona view crash does not terminate Nina, and external web content cannot reach Nina's interfaces. Listening and speaking indicators are verified against actual capture/focus state rather than persona animation alone.
 
 For CarPlay/Android Auto, never promise an embedded projection viewport until that receiver permits it. Fullscreen fallback needs an approved native return, and may hide/minimize persona **without killing the underlying Nina runtime**. Projection input, touch transforms and video lifecycle remain the receiver/L7 responsibilities.
 
@@ -380,7 +380,7 @@ No URL, arbitrary QML, raw command or client-declared authorization is accepted 
 | Trigger | L8 / L7 recovery | Mandatory invariant |
 |---|---|---|
 | Nina process crash or degraded | Revoke Nina-owned offers/bindings/cards, retain native activity; show honest persona state | Native controls never depend on Nina |
-| Persona WebView crash | Recreate restricted presentation session; keep Nina runtime and native QML available | Renderer != intelligence |
+| Persona view crash | Restart the view and its `panel.v1` session; keep Nina runtime and native QML available | Renderer != intelligence |
 | External WebView crash | Dismiss only its web activity; revoke associated presentation lease | No privileged bridge |
 | L8 crash | L7 enters preapproved conservative native mode, invalidates all agentic/temporary claims, resumes only after fresh epoch snapshot | No stale binding or dual policy authority |
 | L7 shell crash | Platform supervisor restarts its assigned process; L8 invalidates L7 applied state and denies unacknowledged input | No blind visual/input grant |
@@ -460,7 +460,7 @@ These are **unexecuted proposed tests**. Each run must identify revision, config
 | EXP-T24 | USB projection disconnect during call | Native return; only verified surviving HFP call path retained |
 | EXP-T25 | Receiver rejects split viewport | Permitted fullscreen + native return, or explicit blocked result |
 | EXP-T26 | Minimize and restore Nina persona | Agent/task continuity; no mic grant change |
-| EXP-T27 | Persona WebView crashes | Native shell/cards and Nina runtime independent |
+| EXP-T27 | Persona view crashes | Native shell/cards and Nina runtime independent |
 | EXP-T28 | External WebView tries native bridge | Denied |
 | EXP-T29 | Lost/stale vehicle speed or gear | Conservative driving-context presentation; never parked assumption |
 | EXP-T30 | Gateway disconnect | Dependent context expires; native media and calling remain |
@@ -484,7 +484,7 @@ These are **unexecuted proposed tests**. Each run must identify revision, config
 ### 16.1 Required evidence tiers
 
 - **Contract/simulation:** policy reducer, event generator, recorded input log and expected deterministic output (including deliberate reordering); no live hardware claim.
-- **Integration/desktop:** QML layout, persona WebView separation and mocked domain services; still not evidence of Q6A GPU/WebEngine fitness or licensed projection behavior.
+- **Integration/desktop:** QML layout, persona view separation and mocked domain services; still not evidence of Q6A GPU fitness (persona shader, content WebEngine) or licensed projection behavior.
 - **Board bench:** Pi 4 and Q6A separately, real Elecrow controls and USB, measured sync/focus/latency, display readability, crash/restart and acoustic interactions.
 - **Phone/receiver:** per-device approved CarPlay and Android Auto sessions, HFP routing, overlays/viewport and certified constraints; simulator cannot pass receiver acceptance.
 - **Vehicle read-only:** authorized actual gateway/KUKSA observations only; never use live actuation as a test shortcut.
@@ -506,7 +506,7 @@ These are **unexecuted proposed tests**. Each run must identify revision, config
 | EXP-ADR-010 | Active gesture latching unless invalidated | Established direction; timing open |
 | EXP-ADR-011 | Background Nina cannot seize rotary controls | Established direction |
 | EXP-ADR-012 | Temporary Nina offers are bounded and revocable | Established direction; lease schema proposed |
-| EXP-ADR-013 | Native QML cards, restricted persona WebView and isolated content WebView | Established HMI v0.2 |
+| EXP-ADR-013 | Native QML cards, Nina's native persona view and isolated content WebView | Established HMI v0.2; persona corrected by HMI-ADR-030 (2026-12-21) |
 | EXP-ADR-014 | Dynamic persona minimization without agent lifecycle coupling | Established HMI v0.2 |
 | EXP-ADR-015 | Driving UNKNOWN uses conservative visual policy | Established direction; thresholds open |
 | EXP-ADR-016 | No stale restoration or command replay after loss | Established direction |
@@ -531,7 +531,7 @@ These are **unexecuted proposed tests**. Each run must identify revision, config
 | Driving context thresholds and trusted signals | IVX-VEH / EXP | Live KUKSA mapping, unit/quality/freshness and failure tests |
 | Audio focus and capture timing | IVX-AUD / EXP | Measured graph enforcement and interruption traces |
 | CarPlay and Android Auto permissible layouts | IVX-CON / HMI | Receiver agreements, certifications and target tests |
-| Persona/content WebView availability and isolation | IVX-HMI / PLT / SEC | Qt module/license, GPU/memory tests and sandbox constraints |
+| Persona view GPU/memory budget; content WebView availability and isolation | IVX-HMI / PLT / SEC | Persona shader on target GPU and software fallback; WebView module/license, GPU/memory tests and sandbox constraints |
 | Perotheia package recovery | IVX-PLT / EXP | Signed package and schema migration power-loss evidence |
 | Optional cluster transport and expiry | IVX-HMI / CON / VEH | Receiving cluster timeout/removal agreement |
 

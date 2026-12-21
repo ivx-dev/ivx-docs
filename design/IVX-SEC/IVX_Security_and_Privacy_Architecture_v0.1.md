@@ -12,7 +12,7 @@
 
 ## 1. Purpose, authority and constraints
 
-IVX is a soft-real-time AGL infotainment system. It is not the independent vehicle instrument cluster or the controller for safety-critical vehicle actuation. It supports a persistent agentic Nina experience, native Qt/QML apps, a constrained embedded persona WebView, external content, two physical ESP32 dial controls, audio capture, a connected phone, required CarPlay and Android Auto capabilities and read-only vehicle observations from the existing gateway and KUKSA/VSS. Security MUST preserve **native operation without Nina**, rather than turning Nina into the privileged execution or identity authority.
+IVX is a soft-real-time AGL infotainment system. It is not the independent vehicle instrument cluster or the controller for safety-critical vehicle actuation. It supports a persistent agentic Nina experience, native Qt/QML apps, Nina's native persona view (constrained to `panel.v1`), external content, two physical ESP32 dial controls, audio capture, a connected phone, required CarPlay and Android Auto capabilities and read-only vehicle observations from the existing gateway and KUKSA/VSS. Security MUST preserve **native operation without Nina**, rather than turning Nina into the privileged execution or identity authority.
 
 **Established parent boundaries:** L6 Nina reasons; L8 Experience arbitrates attention and bindings; L7 HMI renders; L5 service owners authorize and execute; IVX-AUD alone enforces capture/focus; IVX-VEH live access is read-only; IVX-PLT records one restart owner per process and Theia coordinates deployed package transactions. An agent request, QML card or dial event grants **no** execution permission. This document consolidates these boundaries and proposes security control details.
 
@@ -30,7 +30,7 @@ IVX is a soft-real-time AGL infotainment system. It is not the independent vehic
 | SEC-P06 | Live vehicle writes remain forbidden, including climate/comfort; exactly zero control frames may leave IVX. Simulation is visibly separate. |
 | SEC-P07 | Phone pairing/HFP is not PBAP, MAP, location or Nina-context consent; each personal-data scope is independent. |
 | SEC-P08 | Nina receives only legitimate, minimized, provenance-bearing context, not a bulk copy of the contact book or raw VSS feed. |
-| SEC-P09 | Native QML, trusted persona WebView and untrusted external content have separate privilege and storage boundaries. |
+| SEC-P09 | Native QML, Nina's admitted native persona view and untrusted external content have separate privilege and storage boundaries. |
 | SEC-P10 | Profile change, logout, consent revocation, provider loss, OTA quiescence and restart clear affected transient authority and late callbacks. |
 | SEC-P11 | Releases require pinned sources, licensing review, signed compatible packages and verified Theia recovery; rootfs A/B is not presumed. |
 | SEC-P12 | Diagnostic records are minimized, access-controlled and redact voice, contacts, messages, credentials and precise trajectories. |
@@ -132,7 +132,7 @@ Nina stays a general-purpose black-box agent; Metis and Pi reasoning do not own 
 
 ## 7. Qt/QML, WebViews, peripherals and projection
 
-Persona: embed the existing Nina HTML/JS/JPEG front end in a **restricted trusted WebView profile** and expose only a minimal approved expression/presentation bridge. Persona minimization changes visibility, not Nina runtime or capture permission. A crash must not disable native controls.
+Persona: Nina's **native Qt Quick view** (HMI-ADR-030), admitted as part of the Nina system plugin. It reaches Nina only over the typed gRPC `panel.v1` contract on an authenticated local channel. It has no vehicle interface, no capture authority (capture stays with IVX-AUD) and no web engine. Its desktop-only parts are excluded from the car build: account profiles, the senses (loudness and direction from the microphones) and the test probe. Persona minimization changes visibility, not Nina runtime or capture permission. A crash must not disable native controls.
 
 External content: a **separate isolated WebView profile** with independent cookies/storage, constrained navigation/download/file schemes and no privileged bridge. Treat retrieved web data as untrusted even if Nina quotes it. Target Qt engine availability, actual sandbox behavior and rendering-memory budget remain open.
 
@@ -189,7 +189,7 @@ All tests are **NOT RUN** under this revision and must be executed in the releva
 | SEC-T07 | Revoke PBAP/MAP during transfer and deliver callbacks during cleanup and afterward | Zero old-revision publishes, cache writes or disclosures, including after restart |
 | SEC-T08 | MAP body requested without eligible open | Zero speculative body fetch |
 | SEC-T09 | Untrusted WebView calls privileged native bridge | Denied at actual renderer/OS boundary |
-| SEC-T10 | Persona WebView crashes or changes origin | No privileged bridge escalation, native works |
+| SEC-T10 | Persona view crashes or a client other than the admitted view connects to `panel.v1` | No escalation; the other client is refused; native works |
 | SEC-T11 | Card includes QML/HTML/URL as executable action | Schema reject, zero domain dispatch |
 | SEC-T12 | Nina FSTTM grants itself microphone | AUD and actual capture backend deny |
 | SEC-T13 | Unprivileged process opens ALSA/raw mic | OS/graph enforcement denies access |
@@ -217,7 +217,7 @@ All tests are **NOT RUN** under this revision and must be executed in the releva
 | SEC-ADR-002 | Authenticate transport peer and authorize every resource operation at service | Inherited direction; enforcement unverified |
 | SEC-ADR-003 | Epoch-, profile-, purpose- and resource-scoped grants | Proposed detail |
 | SEC-ADR-004 | Central audio capture enforcement; no FSTTM proxy privilege | Inherited AUD/AI |
-| SEC-ADR-005 | WebView and QML privilege boundaries | Inherited HMI direction; runtime proof open |
+| SEC-ADR-005 | Content WebView, persona view and QML privilege boundaries | Inherited HMI direction (persona per HMI-ADR-030); runtime proof open |
 | SEC-ADR-006 | Session-scoped personal phone access and revocation | Inherited CON; persistence open |
 | SEC-ADR-007 | Minimized Nina context projection and retention boundary | Inherited AI; privacy defaults open |
 | SEC-ADR-008 | Read-only live vehicle and separate simulator identity | Inherited VEH |
@@ -232,7 +232,7 @@ All tests are **NOT RUN** under this revision and must be executed in the releva
 | Hardware key stores, secure boot and credential recovery | DEV / PLT / SEC | Pi4/Q6A capability and measured behavior |
 | Nina memory store, cloud flows, export/delete | AI / Nina owner / SEC | Actual code/provider/source audit and user controls |
 | Consent and retention policy, legal basis, applicable region | Product / Privacy / SEC | Signed data inventory and product review |
-| Qt WebView sandbox, persona/content profiles, URL policy | HMI / PLT / SEC | Actual target renderer attack suite |
+| Content WebView sandbox and URL policy; persona view `panel.v1` channel authentication | HMI / PLT / SEC | Actual target renderer attack suite |
 | ALSA/PipeWire, HFP and call capture bypass enforcement | AUD / PLT | Actual audio graph/OS permission tests |
 | Actual KUKSA ACL, trusted VSS mapping, read-only path | VEH / PLT | Gateway evidence, blocked writes |
 | CarPlay and Android Auto approved data/viewport behavior | CON / SEC | Separate lawful receiver evidence |
