@@ -124,6 +124,8 @@ The deployment manifest SHALL record executable, owner, launch mechanism, depend
 
 ## 6. Package deployment and recovery
 
+[IVX-PLT-003](IVX_Image_Composition_and_OTA_v0.1.md) proposes the factory image contents, launcher split, package eligibility and independent repair path for this transaction.
+
 Perotheia/Theia owns the deployed package transaction. Yocto creates the initial image and package inputs. RPM/DNF in the reference image and the [Theia SWP implementation](https://github.com/perotheia/theia/blob/60e029ec796c860c53fffa669fd1106943b3a189/platform/runtime/ota/README.md) are integration evidence. Any Mender transport or installer is subordinate to the transaction owner. The design assumes no A/B root filesystem switch.
 
 | Stage | Accountable owner | Required handoff or durable evidence |

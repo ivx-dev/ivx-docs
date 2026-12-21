@@ -297,7 +297,7 @@ Store an ordered canonical fixture in `ivx/integration/scenarios/` and expected 
 | S05 · Denial vs confirmation | Nina volume request, async ack, out-of-order actual state | No false `CONFIRMED`, current manual revision wins | AI §4, EXP-T17–19 |
 | S06 · Vehicle stale | valid cabin sample → expired → gateway outage | Unavailable/unknown not parked; zero live write | VEH, EXP-T29–30 |
 | S07 · Profile change | cards, contacts, pending confirmation and rotary lease | All old-profile privileges/frames rejected | AI §10, EXP-T36 |
-| S08 · Package recover | interrupt activation/migration | Journal and compatible package/data restored or forward recovery isolated | SW §3.1, PLT §6 |
+| S08 · Package recover | interrupt activation/migration | V1 model restores compatible package/data or isolates failed forward recovery. Field tests remain separate | SW §3.1, PLT §6, PLT-003 §5 |
 
 For a trace, compare **semantic normalized events** (and correlation IDs) rather than fragile render frames alone. Randomized event scheduling should produce identical decisions given identical causal order and policy version; where independent events commute, compare permitted partial-order outcomes instead of naively expecting one global order. Record seeded permutations to reproduce failures. Require explicit evidence for user gesture “begin/end” semantics and audio capture close before applying real physical claims.
 
@@ -305,10 +305,10 @@ For a trace, compare **semantic normalized events** (and correlation IDs) rather
 
 - **Gate G0:** All repos pinned, tests labeled by evidence tier, compile and unit/contract checks reproducible.
 - **Gate G1:** Native HMI, fake services and L8 operate without Nina, with no wrong-capability input.
-- **Gate G2:** Actual board capabilities documented; Pi4 and Q6A use common API and independently passed required display/input/USB/audio tests.
+- **Gate G2:** Actual board capabilities documented; Pi4 and Q6A use common API and independently passed required display/input/USB/audio tests. Product-image promotion separately requires PLT-OTA-T01–02 per board (§9.1).
 - **Gate G3 · M2** requires FM and media provider effects, measured audio policy and native coverage below.
 - **Gate G4 · M3 and M4** requires independent Nina isolation and recovery evidence plus verified phone, physical controls, read-only KUKSA and cluster isolation. Apply the split in [VAL §9](../IVX-VAL/).
-- **Gate G5:** Both projection receivers have licensing/technical evidence; Theia signed package update and recovery proven with power cuts.
+- **Gate G5:** Both projection receivers have licensing/technical evidence; Theia signed package update and recovery proven with power cuts. Require PLT-OTA-T03–07 before field OTA (§9.1).
 - **Gate G6 · M6** requires G0–G5 evidence and a signed Q6A candidate with complete privacy, security and hardware acceptance, zero unresolved P0 and no unaccepted P1 blocker.
 
 Use [VAL §9](../IVX-VAL/) as the gate authority. G0 maps to M0, G1 to M1, G2 to P1 and P2 together and G5 to M5. Record status per build, target and tier. M2 development can start with fakes while both board reports are pending.
@@ -379,6 +379,22 @@ Owners should convert these into GitHub issues **only after choosing repo owners
 
 **Hardware/product constraints:** physical Pi4 and Q6A acceptance separately; Q6A vendor firmware, boot chain and acceleration need proof; RTL-SDR reception, USB microphone AEC reference, rotary touch+RGB protocol need real bench tests. AGL Vimba 22.0.1 is **offline-inspected reference material**, not verified IVX runtime. The TrailCurrent Godwit reference is explicitly unfinished and not ready for deployment in a vehicle. Both CarPlay and Android Auto require separate lawful receiver access, approval and behavior testing.
 
+### 9.1 Image and update acceptance
+
+Use [PLT-003 §5](../IVX-PLT/IVX_Image_Composition_and_OTA_v0.1.md#5-acceptance-and-handoff) and [VAL §9.1](../IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.2.md#91-image-and-update-acceptance) for the following handoffs.
+
+| Required cases | Decision | Accountable repository | Evidence |
+|---|---|---|---|
+| PLT-OTA-T01–02 | Product image promotion | `meta-ivx` | V0 + V3 or V4 |
+| PLT-OTA-T03–07 | M5 / G5 before field OTA | `ivx-platform` | V7 |
+| PLT-OTA-T08 | Board repair before field deployment | `meta-ivx-bsp` | V3 or V4 |
+
+- **IMP-WP08** produces the resolved recovery manifest (V0) and proves offline startup and recovery on the actual product image for each board. V3 applies to Pi 4 and V4 to Q6A. A reference image can support bring-up without qualifying the product image.
+- **IMP-WP16** records signed, isolated fault trials on each supported deployment profile. Include separate third-party and cockpit failures, interrupted publication, security floor changes and a complete recovery trace through the first normal write. Retain the existing PLT, SEC, SW and VAL cases.
+- **IMP-WP09** owns the independent service entry and repair rehearsal per board, including replacement of an unbootable base and handling of identity and data. A successful package rollback cannot substitute for board repair.
+
+`ivx` indexes the records by candidate, board, tier and decision. M0 S08 remains a required V1 simulation under IMP-WP17. It supplies no field approval.
+
 ## 10. Decision log, blockers, risk treatment and stop/go rules
 
 | Risk ID / priority | Concrete blocker or design gap | Immediate action | Do not claim until |
@@ -423,6 +439,8 @@ Owners should convert these into GitHub issues **only after choosing repo owners
 **Revision 0.1** establishes a **practical suggested implementation sequence** grounded in the architecture and the **observed** GitHub organization structure. The repo inventory was verified via GitHub at writing; proposed paths, scripts, workflows, product targets and gate thresholds are **not implemented**. All new coding repositories are explicitly *planned*.
 
 **Revision 0.2** aligns gates and evidence with VAL, maps native work to INF, and distinguishes documentation checks from proposed CI.
+
+**0.2 review amendment · 21 December 2026** assigns PLT-003 product-image, OTA and service-repair evidence separately in §9.1.
 
 **First actionable engineering sprint, without calendar assumptions:**
 

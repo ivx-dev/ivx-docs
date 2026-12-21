@@ -131,9 +131,9 @@ Cross-subsystem IDs below are **new integration additions** (VAL-ITxx). They do 
 | VAL-IT16 | USB dial disconnect/reconnect, stale session and touch bounce | Fresh identity/session, synchronized face, no duplicate/wrong operation | V1,V3,V4; PLT-T03, HMI-T09/24, SEC-T19 |
 | VAL-IT17 | CarPlay receiver denies split viewport or returns unsupported input | Approved fallback fullscreen/native return or explicit blocked; no invented mode | V5; CON-T05, HMI-T13 |
 | VAL-IT18 | Android Auto receiver denies split viewport or loses video | Independent receiver-specific fallback/test record | V5; CON-T06, HMI-T14 |
-| VAL-IT19 | Power cut during signed package activation and reversible migration | Journal and matching package+data set, health before first write | V7; PLT-T06/07, SW T6 |
-| VAL-IT20 | Power cut during irreversible migration, then health failure | Verified compatible forward recovery or safe isolation | V7; PLT-T07, SEC-T22 |
-| VAL-IT21 | Invalid signature, wrong target, stale package or unavailable dependencies | Rejected before quiescence/activation with durable reason | V7; PLT-T06, SEC-T21 |
+| VAL-IT19 | Power cut during signed package activation and reversible migration | Journal and matching package+data set, health before first write | V7; PLT-T06/07, SW T6, PLT-OTA-T05 |
+| VAL-IT20 | Power cut during irreversible migration, then health failure | Verified compatible forward recovery or safe isolation | V7; PLT-T07, SEC-T22, PLT-OTA-T06 |
+| VAL-IT21 | Invalid signature, wrong target, stale package or unavailable dependencies | Rejected before quiescence/activation with durable reason | V7; PLT-T06, SEC-T21, PLT-OTA-T03 |
 | VAL-IT22 | Restart PipeWire and WirePlumber separately while Nina holds the floor | Reconcile routes, no stale capture, honest listening state | V1,V3,V4 · AUD-T24/25, PLT-T05, SEC-T12/13 |
 | VAL-IT23 | Native media/SDR with phone, network and Nina absent | Eligible FM/media volume works, unavailable functions explicit | V3,V4 · SW T2, INF-T01 |
 | VAL-IT24 | Independent cluster link drops during navigation and OTA | Cluster retains mandatory display; stale optional guidance cleared by receiver | V6,V7; VEH-T17, HMI-T19 |
@@ -256,10 +256,10 @@ Align with [IVX-IMP §5 and §7.2](../IVX-IMP/IVX_Implementation_Roadmap_v0.2.md
 |---|---|---|
 | VAL-G0 | M0 engineering foundations | Source locks and fixture schemas, actual CI runner and first passing host negative tests; IMP M0 criteria and PLT-COM-T01–07 with separate local/remote results |
 | VAL-G1 | M1 deterministic native HMI | Nina-stopped native controls, EXP/CBM races, cards and service-denial traces on V1/V2 |
-| VAL-G2 | P1 Pi 4 and P2 Q6A | PLT-T01–03 and SW T1 on both targets. Independent V3 and V4 reports. A metadata parse cannot pass P2. |
+| VAL-G2 | P1 Pi 4 and P2 Q6A | PLT-T01–03 and SW T1 on both targets. Independent V3 and V4 reports. A metadata parse cannot pass P2. For product image promotion also require PLT-OTA-T01–02 per board (§9.1). |
 | VAL-G3 | M2 native domains and audio | FM, media, volume and PipeWire evidence. INF-WP04/07 with VAL-IT33/34 and simulated portion of VAL-IT13. Verify basic local guidance, documented offline limits, settings persistence, notification expiry and read-only climate. |
 | VAL-G4 | M3 Nina and M4 phone and read-only vehicle | Require both records below. Neither stream completes the other. |
-| VAL-G5 | M5 projection and Theia OTA | Separate legally approved CarPlay and Android Auto acceptance, signed packages and interrupted migration evidence |
+| VAL-G5 | M5 projection and Theia OTA | Separate legally approved CarPlay and Android Auto acceptance, signed packages and interrupted migration evidence including PLT-OTA-T03–07 (§9.1) |
 | VAL-G6 | M6 Q6A release candidate | G0–G5 evidence on applicable builds, pinned signed artifacts, reviewed privacy/security, latency, acoustics and human factors, no unresolved P0 or unaccepted P1 blocker |
 
 **G4 evidence split.** M3 requires Nina agent and renderer isolation, card authority and loss/recovery evidence (VAL-IT02/03/10/31/35). M4 requires HFP duplex audio and capture isolation (VAL-IT07/09), permissions (VAL-IT11/25), real input (VAL-IT16), read-only vehicle and cluster independence (VAL-IT12–14/24). At G4 use the HFP, native vehicle and native cluster portions. Record projected transport combinations separately at G5 and update interruption evidence at G5/G6. A partial exercise never closes the full integration case.
@@ -269,6 +269,22 @@ Align with [IVX-IMP §5 and §7.2](../IVX-IMP/IVX_Implementation_Roadmap_v0.2.md
 A gate disposition is APPROVED, REJECTED or BLOCKED and includes reviewer, rationale, evidence IDs, outstanding risks and next decision date. The gate may progress with an explicit bounded exception only if policy permits; an unqualified mandatory receiver, failed mic isolation or live vehicle write cannot be quietly waived into “passed”.
 
 Before M4 require VEH-T23–25 real KUKSA mapper SITL evidence under IMP-WP14; M0 S06 and generic gRPC smoke do not qualify it. [PLT-COM-T01–07](../IVX-PLT/IVX_Communication_and_Process_Deployment_v0.1.md#6-build-deployment-and-m0-acceptance) are planned G0 checks; remote capability missing is BLOCKED, not a local fallback pass.
+
+### 9.1 Image and update acceptance
+
+Apply [PLT-003 §5](../IVX-PLT/IVX_Image_Composition_and_OTA_v0.1.md#5-acceptance-and-handoff) with [IMP §9.1](../IVX-IMP/IVX_Implementation_Roadmap_v0.2.md#91-image-and-update-acceptance). The board tier is fixed by the target. Use V3 on Pi 4 and V4 on Q6A.
+
+| Required cases | Decision | Accountable repository | Evidence |
+|---|---|---|---|
+| PLT-OTA-T01–02 | Product image promotion | `meta-ivx` | V0 + V3 or V4 |
+| PLT-OTA-T03–07 | M5 / G5 before field OTA | `ivx-platform` | V7 |
+| PLT-OTA-T08 | Board repair before field deployment | `meta-ivx-bsp` | V3 or V4 |
+
+1. **Image promotion.** Require the V0 inventory for T01 and board evidence for T01 and T02 against the exact product image and seed. Run with candidate absent and corrupt, no network and no remote store. Keep the two boards independent. G2 bring-up alone cannot promote a product image.
+2. **Field OTA.** Require all five V7 cases for each supported board and candidate profile before enabling the first field campaign. Retain PLT-T06/07, SEC-T21/22, SW T6 and VAL-IT19–21. Record each cut point before and after each persistence barrier, recovered pair, observed floor, elapsed budget, hold state and first permitted write or isolation. Run third-party and cockpit failures separately. A failed subcase fails its parent.
+3. **Field deployment.** Require separate T08 evidence for each target's approved repair procedure on disposable media. Include the starting failure, service authorization, measured result, protected identity and data disposition. V7 package tests do not establish boot repair.
+
+For each decision, require PASS for every applicable case on the same candidate and target. Missing or blocked evidence prevents promotion. Record a reason and the owning repository for each gap. Neither a V0 document check nor the M0 S08 V1 simulation qualifies a board or field update.
 
 ## 10. Repository responsibilities and executable work packages
 
@@ -326,6 +342,7 @@ The [IVX-IMP repo inventory](../IVX-IMP/IVX_Implementation_Roadmap_v0.2.md#2-ver
 | [AI v0.1 §13](../IVX-AI/IVX_Intelligence_Architecture_v0.1.md#13-acceptance-scenarios) | AI-T01–28 | Nina black-box task/authority |
 | [CON v0.1 §7](../IVX-CON/IVX_Connectivity_v0.1.md#7-packaging-privacy-and-acceptance) | CON-T01–10 | HFP and two licensed receivers |
 | [VEH v0.1 §11](../IVX-VEH/IVX_Vehicle_Integration_v0.1.md#11-proposed-acceptance-tests) | VEH-T01–22 | Freshness, zero writes and cluster |
+| [PLT-003 §5](../IVX-PLT/IVX_Image_Composition_and_OTA_v0.1.md#5-acceptance-and-handoff) | PLT-OTA-T01–08 | Product image, V7 package recovery and independent repair |
 | [PLT v0.1 §7](../IVX-PLT/IVX_Platform_and_Deployment_v0.1.md#7-acceptance-and-implementation-order) | PLT-T01–09 | Pi/Q6A, one supervisor, OTA |
 | [API v0.1 §10](../IVX-API/) | API-T01–10 | Compatibility, lifecycle, authorization, input and recovery |
 | [INF v0.1 §7](../IVX-INF/IVX_Native_Infotainment_Architecture_v0.1.md#7-acceptance-cases) | INF-T01–15 | Native controls, provider effects and snapshot reconciliation |
@@ -334,3 +351,5 @@ The [IVX-IMP repo inventory](../IVX-IMP/IVX_Implementation_Roadmap_v0.2.md#2-ver
 **Revision 0.1** · Reviewed 30 integration scenarios across nine evidence tiers. Includes revocation races, physical input ordering, backend enforcement and build-specific release decisions. No target acceptance is claimed.
 
 **Revision 0.2** adds VAL-IT31–35, separates routing from service effects and maps platform and integration evidence to IMP. All new acceptance cases require candidate-specific runs.
+
+**0.2 review amendment · 21 December 2026** adds PLT-003 owner references and separates promotion, field OTA and service repair in §9.1.
