@@ -1,0 +1,132 @@
+# IVX Experience (L8) — Foundation and Engineering Integration v0.1
+
+**Status:** foundational engineering direction and living prototype; not a replacement for the current design baseline.  
+**Related:** [Experience Orchestration v0.2](IVX_Experience_Orchestration_v0.2.md), [Software Stack v0.4](../IVX-SW/IVX_Software_Stack_v0.4.md), [System UI Engineering Prototype](../IVX-HMI/IVX_System_UI_Engineering_Prototype_v0.1.md).  
+**Initial implementation:** [ivx-hmi](https://github.com/ivx-dev/ivx-hmi); logical component identity `ivx-experience`. Repository, process and production ABI placement remain open.
+
+## 1. Concept
+
+IVX Experience is Layer 8 of the IVX software stack. It represents the current user experience as a coherent relationship among activities, attention, presentations and contextual controls. An activity is not an application or a window: navigation, playback, communication and agent tasks can coexist independently of which surface is visible.
+
+L8 is an explicit architectural component, not a collection of launcher callbacks. It receives observations and intentions, determines admissible experience transitions and exposes a current experience projection. It does not render pixels, manage plugin processes or own functional service state.
+
+The long-term direction is to express experience domain rules using Metis linear logic, composed through the Metis Director and shared ontology ports. Concrete domains upcast events and intentions into abstract semantic ports. The ontology supplies the common vocabulary and admissibility relationships; the Director executes composed logic. L8 remains the owner of the experience-domain definition even when its reasoning executes within the Director. Do not introduce a competing permanent imperative policy engine.
+
+This is a proposed evolution of EXP v0.2, particularly EXP-P01/P05 and the existing L6 independence model. Nina is intended to be a mandatory, independently updatable system plugin containing the Pi agentic loop, Metis Director and Semantic World. Production dependency, offline operation and failure policies require coordinated EXP/SW/AI review. The initial prototype uses a local deterministic implementation, not a claim that the target Metis integration is operational.
+
+## 2. Component boundaries
+
+```mermaid
+flowchart TD
+  U[User interaction] --> H[L7 System UI and launcher]
+  H -->|Typed selection intent| X[L8 IVX Experience]
+  C[IVI Core registry and lifecycle] -->|Readiness and descriptors| X
+  X -->|Experience decision| H
+  H -->|Prepare and present| C
+  H -->|Applied or failed acknowledgement| X
+  H --> A[AGL shell adapter and native compositor]
+  D[Domain observations and intentions] -. Future ontology ports .-> M[Metis Director within Nina]
+  N[Pi agentic loop and Semantic World] -. Semantic inputs .-> M
+  X <-. Future experience domain composition .-> M
+```
+
+Arrows are logical contracts, not process topology. The target Director executes L8 domain rules; the diagram does not imply two simultaneous policy writers.
+
+| Component | Ownership |
+|---|---|
+| L8 Experience | Activity identity, experience decisions, attention/presentation selection, contextual binding intent and experience projection |
+| L7 System UI | Gesture interpretation, registry-driven launcher, layout, rendering, actual presentation/input acknowledgement |
+| IVI Core | Discovery, trusted plugin loading, readiness, lifecycle, presentation descriptors and feature generations |
+| AGL | Native surface composition, positioning and actual window focus |
+| Nina / Metis | Agentic proposals, semantic reasoning and future composed execution of experience rules |
+| Domain services | Actual functional state, authorization and execution outcomes; audio/capture authority stays with IVX-AUD |
+
+## 3. First implementation: minimal L8
+
+Create a separately identifiable build target and testable component in the existing HMI workspace (suggested name `ivx-experience`). It may be linked into the same host process as Core and System UI initially. Do not require a new daemon, transport or Metis runtime for this increment. Keep Qt Quick, QML, QPluginLoader and Wayland details outside the decision implementation.
+
+Implement a small deterministic reference implementation behind the experience interface. This is the first executable L8, not merely a mock launcher and not the final policy engine. It owns the desired experience state and publishes correlated decisions. Only one decision producer is active at a time.
+
+Initial behavior:
+
+- Start at Home, with Nina expanded (prototype default). Home is a shell-owned presentation.
+- Accept explicit selection of a registered eligible presentation by stable identity. Request preparation through L7/Core; commit the applied presentation only after matching acknowledgement. Readiness may be pending; data availability is distinct from lifecycle readiness.
+- Home returns to dashboard without automatically stopping unrelated activities or services.
+- Accept Nina minimize/restore as a layout intent independent of selected application. Minimization never stops Nina or grants/revokes capture by itself. Restore icon does not grant capture.
+- Reject unknown, disabled, failed or removed targets; retain a valid applied presentation or select Home. If a target is registered but not ready, allow preparation and await result.
+- On newer selection, removal, failure or generation change, fence older pending decisions; ignore late acknowledgements and reconcile actual shell state. Do not replay old commands.
+- Use explicit selection order for this prototype only. No automatic call preemption, audio focus arbitration, dial remapping, autonomous actions or production ontology policies are introduced.
+
+Activity identity and presentation identity remain separate even if the first slice has a simple one-to-one mapping for native selections. An independent projection fixture uses the same selection contract as embedded QML.
+
+## 4. Minimal logical contract
+
+The following names describe semantics, not fixed C++ signatures, wire schemas or a new functional IDL. Reuse existing Core descriptors and Artheia contracts where applicable. Keep the interface asynchronous in semantics even if the first implementation is in-process.
+
+| Exchange | Minimum semantics |
+|---|---|
+| Registry input | Registry revision; stable feature/presentation IDs; generation; eligibility/readiness and reason; hosting kind |
+| Experience intent | Unique request ID, origin, target presentation or Home, or Nina visibility intent; current experience epoch/revision and relevant source scope |
+| Experience decision | Decision ID, originating request, epoch/revision, target identity/generation, desired persona visibility, desired presentation mode; pending/denied reason where applicable |
+| Application feedback | Decision ID, epoch/revision, feature generation, applied/failed outcome and actual presentation identity/layout revision |
+| Experience projection | Current epoch/revision, desired and applied presentation, pending decision, activity reference, desired/applied persona state, degraded/readiness status |
+| Invalidation | Feature/session removal, changed generation, expiry or restart; fence affected pending decisions and bindings |
+
+L7 calculates actual geometry, selects the approved QML component or external app ID from Core, and acknowledges the applied result. L8 does not carry pixel rectangles or load executable paths. The launcher highlights confirmed selection, may indicate pending selection, and does not present an unacknowledged decision as applied.
+
+For future contextual controls preserve the existing EXP binding identity, generation and applied feedback barrier. Do not implement speculative control mappings now. Functional actions remain distinct from presentation selection and require their own authorized service path.
+
+## 5. Launcher integration
+
+```mermaid
+sequenceDiagram
+  participant L as L7 Launcher
+  participant X as L8 Experience
+  participant C as IVI Core
+  participant H as Presentation Host
+  L->>X: Select registered presentation
+  X->>H: Correlated desired presentation
+  H->>C: Ensure feature readiness
+  C-->>H: Ready or failed
+  H->>H: Attach QML or activate external surface
+  H-->>X: Applied or failed with decision identity
+  X-->>L: Updated experience projection
+```
+
+Core registry changes feed both launcher discovery and L8 eligibility. QML buttons submit intents rather than directly changing the application loader or starting a process. The host checks that the decision is still current before attachment; if a superseded operation completes, reconcile and remove its stale presentation. External surfaces require actual compositor readiness before applied acknowledgement. Preserve the existing System UI mockups, including full-width minimized Nina layout.
+
+## 6. Extension points
+
+These are architectural seams, not requests to implement empty subsystems or freeze APIs prematurely.
+
+| Extension | Future direction |
+|---|---|
+| Decision implementation | Replace the local reference logic with an adapter to the Metis Director; preserve one authoritative decision writer and observable contract |
+| Ontology ports | Map concrete typed events, intentions and results into shared abstract vocabulary; define provenance, scope, freshness and downcast bindings |
+| Activity model | Concurrent activity lifecycles, interruption, restoration and user intent |
+| Attention | Admissibility, bounded claims, visual/input resource arbitration and human-factors constraints |
+| Contextual controls | Stable instrument identities, semantic bindings, gesture fencing and applied feedback |
+| Audio and capture | Semantic coordination with authoritative audio/capture owners; no direct L8 grants |
+| Semantic World | Freshness-qualified beliefs and context, distinct from confirmed service observations and authorization |
+| Plugin composition | Admitted domain rules and ontology bindings; verify compatibility and prevent competing resource owners |
+| Failure and recovery | Director/LLM/Core/service failure distinctions, bounded reconciliation, epoch handoff and approved degraded behavior |
+
+The exact ontology, port signatures, linear resources, rule precedence, audio/activity focus policy and runtime integration are intentionally deferred. When introducing Metis, run the same selection contract tests against the new implementation; compare observable decisions and acknowledgements, then switch ownership explicitly. Never silently fall back to an imperative engine for actions requiring unavailable semantic authorization.
+
+## 7. Engineering acceptance
+
+| ID | Evidence required | Status |
+|---|---|---|
+| L8-P01 | Independently build/test L8; initial Home and explicit selection without Qt Quick or feature-specific policy | NOT_RUN |
+| L8-P02 | Launcher uses L8 for two registered feature identities and Home; no direct loader selection path | NOT_RUN |
+| L8-P03 | Pending, applied and failed selection distinguished; delayed readiness and stale acknowledgement tests | NOT_RUN |
+| L8-P04 | Removal/failure and rapid selection reconcile to valid presentation; no stale input/action replay | NOT_RUN |
+| L8-P05 | Nina minimize/restore independent of active presentation; no runtime stop or capture grant | NOT_RUN |
+| L8-P06 | Same contract for embedded and external fixture presentations; actual AGL evidence tracked in UI-P06–09 | NOT_RUN |
+| L8-P07 | Decision implementation replaceable through the boundary; no policy duplicated in QML or Core | NOT_RUN |
+
+Coding agents should inspect current Core APIs, implement the smallest compatible typed boundary, add Bazel targets and regression tests, integrate with the System UI prototype, and record exact revisions, commands and observed results. Do not expand the current lifecycle PR solely to implement this new increment. Do not claim real Metis, projection or board qualification from host tests.
+
+## 8. Open engineering record
+
+Initial entry, 2026-12-21: foundational direction and prototype contract recorded. No code, tests or Metis port implementation performed. Decisions still open: concrete API naming, process placement, ontology vocabulary and composition, mandatory Nina failure semantics, focus policy, timing and production qualification. Reconcile the future semantic execution model with EXP v0.2 and parent designs through explicit review; do not silently supersede their existing invariants.
