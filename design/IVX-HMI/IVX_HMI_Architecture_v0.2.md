@@ -514,6 +514,16 @@ Shown so far, once, in an emulator guest set up by hand (s-231e13df step 5): the
 | Qt message and client classes | `qtprotobufgen`, `qtgrpcgen` |
 | Go message and service code | `protoc-gen-go`, `protoc-gen-go-grpc` |
 
+What the generator gives and what we add, from the `theia` agent's reading of Artheia `82dbf93` (23 December 2026):
+
+| Point | Rule for IVX |
+|---|---|
+| The `.proto` holds messages and enums only, `proto3`, the package name with dots as underscores, no options | The gRPC service file (which call, which stream) is written by hand and imports the generated `.proto`; it is the only hand-written part. Go's import path is given to its generator as a flag |
+| A field's number is its position in the message | A message only grows at its end. A removed field stays as `reserved`. Inserting or reordering is a new message |
+| Nothing promises this across Artheia versions | The Artheia commit is pinned, the generated `.proto` is committed beside the model, and CI fails when a regeneration changes it or when a change breaks the wire |
+| Field names are kept as written | No field is named like a keyword of C, C++, Go or QML (`class`, `switch`, `type`, `default`, …); the check that guards the model refuses one |
+| Bounds are only in the `.options` file, which only nanopb reads | An end that does not use nanopb enforces nothing by itself. Where both ends are Qt and Go (a view and its plugin host), the bound is checked by code generated from the same `.options`, or the proof (s-1fe70fc0) shows another way; an unbounded message between two processes is not accepted |
+
 The encoders:
 
 | End | Encoder |
