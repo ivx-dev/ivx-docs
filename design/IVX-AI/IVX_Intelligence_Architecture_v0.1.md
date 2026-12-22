@@ -91,6 +91,28 @@ Follow [API §6](../IVX-API/) for recovery. Reserve outcome capacity before disp
 
 Transport is deliberately open: existing Nina IPC, Perotheia message interfaces or a local adapter may be reused after inspection. Avoid a new protocol façade if the actual ports already satisfy the contract. Authenticate the caller from the transport, not from caller-written JSON. Use explicit schema/version negotiation and unknown-message behavior. Retries are allowed only for read-only/idempotent operations or a service-proven deduplicated request ID.
 
+### 4.0 What Nina's cabin world reads, and what IVX does not give yet (22 December 2026)
+
+Nina's rules for the cabin and for how she asks while driving read a world of three port sets, each a contract with no command in it (nina-narratives `interfaces/car/`: `car_state`, `car_signals`, `car_cabin`; not merged). Every reading has a named unknown or is withdrawn, and unknown always concludes less. The table is what those ports need from IVX and what she does until it exists; it is the input to the next contract profile (IVX-API-001 v0.3) for the vehicle and the audio slices.
+
+| Needed from IVX | Owner | Until it exists |
+|---|---|---|
+| The car's state, readable at start and after a reconnect | Platform State Management (merged in Theia; not yet in the image), set by the vehicle observer of IVX-VEH (open) | `state_unknown`: she starts nothing of her own and asks by voice only |
+| The vehicle projection's fields: logical signal, the area or position it covers, value and unit, kind (observed, never a target), quality, validity on the receiver's clock, vehicle session, provenance (live or simulated) | IVX-VEH | Every level is unsensed and every seat not known |
+| What a reading may be used for: to reason on, to say | IVX-VEH with IVX-SEC | An adapter tells a reading that may not be disclosed as unknown |
+| Seat occupancy per position, as an observation | IVX-VEH (candidate in §4.2) | Nobody is present to her rules: nothing is concluded for any seat |
+| Readbacks for what the vehicle keeps: that it is there and which way it can still move; by zone where the car has zones | IVX-VEH | No referral about the air; a request is answered that she cannot help with it here |
+| The audio service's own state: what plays in which area, at what level | IVX-AUD | She has no idea of her own of "quieter"; a request is still answered |
+| The seat a spoken turn came from | IVX-AUD (capture) | She asks whose place is meant |
+| The capability catalog as a contract: whether she may use a thing in this context now | IVX-AI with IVX-SEC and L8 | Nothing is concluded about any thing |
+| A change of vehicle session or profile, told | IVX-PLT and IVX-VEH | Every reconnect is treated as a change: stays and wishes are lost |
+| A place for her outcomes: L8's decision for a card she proposes, the note to the owner's seat | IVX-EXP | She says it if speech is granted, otherwise it is logged and dropped; nothing is dispatched in any case |
+| Her speech's level and a speaker's direction for her view | IVX-AUD, over `panel.v1` | The view runs without them and says so in its log |
+| Configuration that changes at run time (the seat table, the thresholds) | Platform persistency | A change is not seen until restart; with no configuration every seat is a guest's |
+| Where a lost provider of a port set is recorded | Platform health | The port set reads unknown and her own log says so |
+
+Not asked for, on purpose: speed and gear (the car's state has its own authority), and any write.
+
 ### 4.1 Proposed action request and outcome
 
 ```json
