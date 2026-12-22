@@ -35,6 +35,19 @@ So the demo image cannot become a product image by removing a few packages: the 
 | Development image (the emulator's, the bench board's) | The AGL demo image with IVX added | Built with `--development`; its record lists the findings it carries. Installing plugins from the unsigned marketplace is allowed here only (IVX-HMI §19.1) |
 | Product image | An image recipe of IVX's own, on AGL's platform packages without the demo applications | Must pass the product check with no finding. Not started: it follows the first board bring-up, and M0 and M1 are shown on development images |
 
+### No Python on the device (owner's decision, 22 December 2026)
+
+The head unit is short of memory and storage, and an interpreter with its library on the device is a tool for whoever gets in. So nothing that runs on the device is written in Python.
+
+| Where | Rule |
+|---|---|
+| What IVX brings to any image: services, tools, plugin parts, the installer of plugins, update and repair helpers, unit hooks | Not Python, and no dependency on a Python package. C++ or Go |
+| What a test puts into a running device or emulator guest: a client, a probe, a stand-in for another process | Not Python. A stand-in is built from the same sources as the real part or is a small compiled program |
+| Product image | Carries no Python interpreter and no Python package. The product check reports each one as a finding |
+| Development image | The AGL demo image brings Python with its demo tools (91 `python3` packages in the emulator image of 22 December). They stay until the product image recipe, and nothing of IVX's may use them |
+
+This rule is about the device. The checks that run on a build machine (the contract oracle, the emulator rig's runner, the register check) are not on the device and are outside it.
+
 ### Which AGL launcher?
 
 The [Vimba 22.0.1 Pi 4 inventory](../../research/agl/evidence/pi4-packages.csv) and [offline unit inspection](../../research/agl/evidence/README.md) identify distinct components. The stock demo starts `launcher.service` with dependencies on `homescreen.service` and `applaunchd`. The demo homescreen in turn needs the compositor and launch daemon. The [upstream app template](https://git.automotivelinux.org/AGL/meta-agl/tree/meta-app-framework/recipes-core/applaunchd/applaunchd/agl-app@.service?id=ccb02d52238be73282b85e10099b3f4dd5b68467) runs a named application. Verify the actual unit graph on each built image.
@@ -208,3 +221,4 @@ Archive the inventory, signed release references, versions and hashes, superviso
 |---|---|---|
 | 0.1 | 21 December 2026 | Proposed image boundary, launcher decision, third-party eligibility, transaction and recovery tests. |
 | 0.1 review revision | 21 December 2026 | [PR #11 review](https://github.com/ivx-dev/ivx-docs/pull/11#pullrequestreview-6436439153) · Defined durable ordering, provisional launch, confinement, offline recovery and evidence gates. |
+| 0.1 amendment | 22 December 2026 | Development image and product image; no Python on the device. |
