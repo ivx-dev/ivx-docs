@@ -415,19 +415,20 @@ Correction 2026-12-21 (HMI-ADR-030): the persona is rendered natively in Qt Quic
 
 ## 19. Plugin model and manifest (decision of 22 December 2026)
 
-The owner's decision. An IVX plugin is a Nina plugin with a native view and, where it needs one, a system part. It has one manifest, Nina's `plugin.yaml`, and is listed in the same marketplace ([nina-ai-dev/nina-plugins](https://github.com/nina-ai-dev/nina-plugins)). This replaces the separate IVX feature manifest; Qt Application Manager's package manifest was compared and is not adopted (its `id`, `version`, `categories`, `capabilities` and `intents` correspond to `name`, `version`, `category`, `needs` and the module's `tools`).
+The owner's decision, with its second part of the same day. An IVX plugin is built on Nina's plugin contract and has a native view and, where it needs them, rules of hers and a system part. It has one manifest, `plugin.yaml`, in the car's own form. **Car plugins are packages of their own, listed in a marketplace of the car's** (below): nothing packaged for Nina Live is installed in a car, because a car plugin carries Qt binaries, her rules and a presenter in WASM together, and a Live plugin carries none of the first. What the two share is source: her ontology, her plugin contract, and the logic of a plugin that is ported. This replaces the separate IVX feature manifest; Qt Application Manager's package manifest was compared and is not adopted (its `id`, `version`, `categories`, `capabilities` and `intents` correspond to `name`, `version`, `category`, `needs` and the module's `tools`).
 
 | Part | What it is | Where it runs | Manifest |
 |---|---|---|---|
 | Module | The presenter and the domain logic, a WASM module on Nina's plugin contract (nina-live `wasmplug/ABI.md`): tools, `/ui` routes, a tick, events | A plugin host process of its own, in a WASM interpreter | `module:` (exists) |
 | View | What the person sees: a Qt/QML plugin in a shared library, with its presentations (card, full), icon and launcher entry | Loaded by IVI Core into the System UI process | `view:` (new) |
+| Rules | Her rules for the plugin's field, where it has any: a Metis composition built into an image | Her agent, beside her other images. In the car it is accepted only when built on the car's director | `skill:` |
 | System part | What must exist on the device outside the plugin: a daemon, a package, a device. For the radio, `mpd`, which plays the stream | A service of the platform, provided by the image | `system:` (new) |
 
 Manifest additions, all optional for a plugin that has no such part:
 
 | Key | Meaning |
 |---|---|
-| `targets: [..., ivx]` | The target platform: `ivx` beside `host`, `android` and `ios`. The store offers a plugin only on a device it names |
+| `targets: [ivx]` | The target platform. A car plugin names `ivx`, and the machines its view is built for; a manifest that names no target of the car is skipped |
 | `needs: [name/version, ...]` | The facilities the device must offer (`ivx-view/1`, `audio-focus/1`). System parts are named under `system`, not here. Checked at install and at activation, never found missing at the first call |
 | `brings: [plugin, ...]` | Plugins installed with it (as today) |
 | `category: branch/group` | Its group in the store and the launcher; branches and groups are the marketplace's |
@@ -444,11 +445,24 @@ Runtime rules:
 5. **Sound and vehicle go through the platform.** A module asks the audio service for focus through a host facility and obeys the answer; it never sets a volume. IVX's typed contracts (Artheia) remain the interface of platform services: audio, L8, the dial, the vehicle.
 6. **A system part is the image's.** A plugin names what it needs; installing a plugin never installs a daemon. Activation is refused when a named part is absent.
 
+### 19.1 The car's marketplace, installing and loading (decision of 22 December 2026)
+
+The owner's decision: the car has a marketplace of its own to redistribute its plugins, for now a Git repository without signatures; signatures and proper redistribution come later. Plugins that are useful at home are ported, not shared: the internet radio is the first, the personalities (eight, each with its voice) are next, then cards such as weather and the plugins that rest on a person's online services. Porting them is how the marketplace, the installer and the loader get built.
+
+| Question | Decision |
+|---|---|
+| Where it is | `ivx-dev/ivx-plugins`: the listing, and the tools that check it. A plugin's source stays in its own repository; the listing names it by commit |
+| What a listing entry holds | Name, version, title, group, what it needs and brings, the machines its view is built for, and for every file of the package its size and SHA-256 |
+| Without signatures | A package is still identified by its hashes: nothing is unpacked whose hash differs from the listing, and the listing is read from a pinned commit. That protects against a wrong or damaged file, not against whoever can write the repository; until listings are signed, installing from the marketplace is for development images only (the bench, the emulator), and a product image loads only what the image carries |
+| Installing | A platform tool, not IVI Core and not a plugin, fetches, checks and unpacks a package into the installed-plugins directory and removes it again. Installing a plugin never installs a system part: a plugin whose system parts the image lacks is refused at install, by name |
+| Loading | IVI Core scans the image's directory, and on a development image the installed one, and loads as §19 says. A name present in both is the image's: the installed copy is refused and logged |
+| Defaults | What the image carries is default and not removable: Nina's personality in the car is one of these. The marketplace may list such a plugin for its version; it cannot remove it |
+
 Settled by the first plugin, the internet radio (`web-radio`; the Qt fixture keeps the id `radio`), from the proposals of both sides:
 
 | Question | Decision |
 |---|---|
-| Where a plugin is installed | One copy, one directory per plugin, read by IVI Core and by the plugin host alike. Until listings are signed, only the image's directory (`/usr/share/ivx/plugins/<name>/`) is scanned: a view is native code inside the System UI, so `ivx-view/1` is compatibility, not isolation |
+| Where a plugin is installed | One copy, one directory per plugin, read by IVI Core and by the plugin host alike: the image's (`/usr/share/ivx/plugins/<name>/`) and, on a development image only until listings are signed, the installed one (`/var/lib/ivx/plugins/<name>/`). A view is native code inside the System UI, so `ivx-view/1` is compatibility, not isolation |
 | Reading the manifest | Strict YAML: duplicate keys, anchors, aliases and tags refused. Unknown keys under `view` and `system` are refused; elsewhere they are Nina's and ignored. A plugin whose `targets` lacks `ivx` is skipped |
 | The plugin host | Nina's plugin runtime as a process of its own, one per plugin, interpreting the module with bounds from its first version. Built in nina-live (GPL-3.0) today; a separate process, so the licence does not reach the System UI |
 | Who owns the host process | Two fixed unit templates of the image, started by the first connection, restarted on failure with a limit. Nothing is generated from a manifest. A process manager other than systemd starts the same command, so the host can also make its sockets itself |
