@@ -22,7 +22,7 @@ The main console combines native applications on the left with Nina on the right
 | Nina / Metis | Persistent context, conversation, agentic tasks and contextual presentation; local/cloud split to be designed. |
 | Phone integration | Bluetooth hands-free calling and media; Apple CarPlay and Android Auto are mandatory product capabilities. |
 | Displays | Main console; optional auxiliary displays; supplementary remote virtual navigation output. |
-| Vehicle integration | Existing FlexRay gateway feeds KUKSA/VSS. Live vehicle access is read-only. Label simulations separately. |
+| Vehicle integration | An existing FlexRay gateway is assumed to feed KUKSA/VSS; its host interface and KUKSA provider are not yet identified. Live vehicle access is read-only. Label simulations separately. |
 | Deferred | Cabin camera and external surround-camera belt; future visualization and perception integrations. |
 
 ### System boundary
@@ -37,7 +37,7 @@ Cameras are not required for initial acceptance. Preserve extension interfaces w
 
 | Component | Selected baseline |
 |---|---|
-| Main display | Waveshare 7.9-inch capacitive IPS, 1280 × 400 landscape; HDMI and USB touch. |
+| Main display | Waveshare 7.9-inch capacitive IPS, 1280 × 400 landscape (native panel mode 400 × 1280, rotated by the compositor); USB touch; HDMI versus DSI unresolved. |
 | Rotary controls | 2 × Elecrow CrowPanel ESP32, 1.28-inch circular displays; stable left and right identities with [contextual bindings](../../design/IVX-HMI/). The pictured functions are illustrative. |
 | Microphones | Sipeed 6+1 USB array; one central and six peripheral apertures. |
 | Primary compute | Radxa Dragon Q6A, Qualcomm QCS6490; prototype 8 GB configuration. |
@@ -60,7 +60,7 @@ Previous device specification records €380.37 ordered subtotal and €427.06�
 |---|---|
 | L9 Applications | Navigation, Media, Radio, Phone, Nina, Climate, Vehicle, Settings, CarPlay, Android Auto |
 | L8 Experience | Activity, attention, interaction policy, contextual presentation and native/projection switching |
-| L7 HMI | Qt Quick/QML, Neptune 3 UI-derived templates, AGL layout/compositor, input routing, local and remote surfaces |
+| L7 HMI | Qt Quick/QML, templates that take Neptune 3 UI as a design reference (its sources are GPL-3.0 or commercial), AGL layout/compositor, input routing, local and remote surfaces |
 | L6 Intelligence | Nina runtime, Metis, personal context, memory, agentic tasks, FSTTM |
 | L5 Infotainment | Audio focus, media, radio, navigation, telephony, contacts, messaging, notifications, voice, projection service |
 | L4 Connectivity | BlueZ, HFP, A2DP, AVRCP, PBAP, MAP, Wi-Fi, USB, Ethernet, CarPlay and Android Auto receivers |

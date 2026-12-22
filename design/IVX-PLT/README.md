@@ -4,7 +4,7 @@
 
 It covers the downstream AGL build, Raspberry Pi 4 and Dragon Q6A qualification, the existing HAL, contextual peripheral contracts, supervision and Theia package recovery. The nine acceptance cases are planned.
 
-[IVX-PLT-003 v0.1 — Image composition and OTA](IVX_Image_Composition_and_OTA_v0.1.md) proposes which components ship in the serviced base and which can change through Theia. It covers the launcher, factory provisioning, interrupted updates and board repair.
+[IVX-PLT-003 v0.1 — Image composition and OTA](IVX_Image_Composition_and_OTA_v0.1.md) proposes which components ship in the serviced base and which can change through an update that Mender delivers and Theia UCM admits and activates. It covers the launcher, factory provisioning, interrupted updates and board repair.
 
 Implementation ownership spans `ivx-platform`, `meta-ivx` and `meta-ivx-bsp`. See also [Connectivity](../IVX-CON/) and [HMI Architecture](../IVX-HMI/).
 

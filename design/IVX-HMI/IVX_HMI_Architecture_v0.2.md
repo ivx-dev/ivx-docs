@@ -85,7 +85,7 @@ flowchart TD
 | Audio focus and microphone arbitration | Audio service, distinct resources |
 | Device discovery, USB protocol, feedback delivery | Host peripheral service |
 | Encoder/touch acquisition and local rendering | ESP32 dial firmware |
-| Process supervision and deployed package updates | Assigned systemd/AGL/Theia lifecycle owners; Perotheia package deployment |
+| Process supervision and deployed package updates | Assigned systemd/AGL/Theia lifecycle owners. Mender delivers packages; UCM admits, activates and recovers them (IVX-PLT-003) |
 
 These are logical responsibilities, not mandated process boundaries. Assign exactly one restart/supervision authority per process in the platform specification. Experience policy must survive Nina loss. Service-level authorization remains independent of presentation grants. A visual focus grant never implies microphone, audio, conversational floor or vehicle command authority.
 
@@ -93,9 +93,9 @@ These are logical responsibilities, not mandated process boundaries. Assign exac
 
 The approved device uses an upper 7.9-inch 1280 × 400 landscape capacitive touchscreen and a lower enclosure with two Elecrow CrowPanel ESP32 1.28-inch 240 × 240 rotary displays and central 6+1 microphone array. Dragon Q6A is the primary target; Pi 4 is a development/validation target. No additional climate display is required.
 
-The asymmetric main display has a primary application region on the left and Nina presence on the right, with logical system controls, notifications and modal overlays. Exact pixel allocations, styling and animation are deferred. Nina presence communicates availability, interaction state and relevant contextual cards; it must not imply listening when capture is inactive. Native mode retains conventional controls; projection may occupy the primary region only if the receiver permits it, otherwise use an approved full-screen viewport. When Nina is unavailable, show an honest degraded state and preserve native navigation between applications.
+The asymmetric main display has a primary application region on the left and Nina presence on the right, with logical system controls, notifications and modal overlays. Exact pixel allocations, styling and animation are deferred. Nina presence communicates availability, interaction state and her conversation; it must not imply listening when capture is inactive. Her contextual cards are IVI Core plugins shown in the primary region, never over her face (§5.1). Native mode retains conventional controls; projection may occupy the primary region only if the receiver permits it, otherwise use an approved full-screen viewport. When Nina is unavailable, show an honest degraded state and preserve native navigation between applications.
 
-Application categories: native (navigation, media, radio, phone, climate, vehicle, settings), intelligent (Nina presence, tasks, cards), projected (CarPlay, Android Auto), system (launcher, notifications, connectivity, diagnostics). Applications request logical roles rather than physical connectors.
+Application categories: native (navigation, media, radio, phone, climate, vehicle, settings), intelligent (Nina presence and tasks; her cards are IVI Core plugins), projected (CarPlay, Android Auto), system (launcher, notifications, connectivity, diagnostics). Applications request logical roles rather than physical connectors.
 
 Native application structure: QML View → observable Presentation Model → typed Service Client → authoritative Domain Service. QML must not implement vehicle bus logic, Bluetooth protocol, audio arbitration or agentic reasoning. Desktop simulation substitutes service clients, not the domain contracts.
 
@@ -103,7 +103,7 @@ Native application structure: QML View → observable Presentation Model → typ
 
 Nina SHALL be persistently visible by default in an independently managed persona panel, with explicit user minimization and restoration. Minimizing or hiding the persona does not terminate the agent, cancel tasks, erase conversation or confer microphone permission. The primary panel hosts navigation, native applications and agentic interaction surfaces. Panel allocation is dynamic; expanding selection/action cards may occupy the primary panel subject to attention and projection constraints. Restore the previous valid activity after a temporary presentation ends.
 
-Render the Nina persona natively in Qt Quick, with Nina's own view (nina-kiosk `qt/`; corrected 2026-12-21, see HMI-ADR-030). The view only presents: it draws Nina's face (persona frames mixed in a shader, with a software-renderer fallback) and her conversation, and it sends user acts back. It holds no Nina logic. It talks to Nina's core only over the typed gRPC `panel.v1` contract (QtGrpc), the same panel her other screens use. The view runs as a separate process with its own window (`nina-car`), a mandatory persona component started together with L8 and not discovered by IVI Core (HMI-ADR-031). The System UI supervises it and places its window over the persona region under contract `ivx.persona/1`. On the 1280×400 display that region is 370×400: the System UI's header (her name and the minimize control) takes the top 64 px and her window covers the 370×336 below it. No cards are drawn over her face: every card is a separate feature plugin loaded by IVI Core, and Nina supplies typed card data only. Native Qt Quick/QML is the default for agentic cards, selections, confirmations, navigation controls, task progress and other HMI interactions. A separate primary-panel content WebView stays available on demand for web resources or appropriate web-based presentation. Qt WebEngineView is a candidate for that content WebView, not a verified platform dependency. The persona does not depend on a web engine.
+Render the Nina persona natively in Qt Quick, with Nina's own view (built from the `nina-car` repository, whose Qt sources descend from nina-kiosk `qt/`; corrected 2026-12-21, see HMI-ADR-030). The view only presents: it draws Nina's face (persona frames mixed in a shader, with a software-renderer fallback) and her conversation, and it sends user acts back. It holds no Nina logic. It talks to Nina's core only over the typed gRPC `panel.v1` contract, the same panel her other screens use. Her view uses Qt GRPC for this; Qt GRPC is offered under GPL-3.0 or a commercial Qt licence only, so shipping it is a distribution decision still open under [practice review decision 7](../../architecture/IVX_Practice_Review_v0.1.md#owner-direction-and-decisions). The view runs as a separate process with its own window (`nina-car`), a mandatory persona component started together with L8 and not discovered by IVI Core (HMI-ADR-031). The System UI supervises it and places its window over the persona region under contract `ivx.persona/1`. On the 1280×400 display that region is 370×400: the System UI's header (her name and the minimize control) takes the top 64 px and her window covers the 370×336 below it. No cards are drawn over her face: every card is a separate feature plugin loaded by IVI Core, and Nina supplies typed card data only. Native Qt Quick/QML is the default for agentic cards, selections, confirmations, navigation controls, task progress and other HMI interactions. A separate primary-panel content WebView stays available on demand for web resources or appropriate web-based presentation. Qt WebEngineView is a candidate for that content WebView, not a verified platform dependency. The persona does not depend on a web engine.
 
 | Surface | Responsibility | Lifecycle |
 |---|---|---|
@@ -121,7 +121,7 @@ Treat Nina as a black box at the IVX integration boundary. Her internal architec
 
 The external contract covers observations, capability discovery, typed action requests, correlated execution results (confirmed/rejected/unconfirmed), semantic presentation requests, modality-independent interaction events, persona state and lifecycle/health. Experience Orchestration determines presentation policy; HMI renders and enforces it; domain services independently authorize execution. Nina may request presentation but does not directly control layout or execute arbitrary QML. Native operation remains independent of Nina.
 
-Potential Nina refactoring is limited initially to embedding/resizing the existing persona, separating presentation from runtime lifecycle, exposing semantic presentation and interaction events, and integrating capability discovery and correlated results. The actual refactoring scope requires inspection of Nina; detailed external contracts belong in IVX-AI. Preserve Nina as a general-purpose agent rather than making its reasoning architecture automotive-specific.
+Potential Nina refactoring is limited initially to placing and resizing her separate persona window, separating presentation from runtime lifecycle, exposing semantic presentation and interaction events, and integrating capability discovery and correlated results. The actual refactoring scope requires inspection of Nina; detailed external contracts belong in IVX-AI. Preserve Nina as a general-purpose agent rather than making its reasoning architecture automotive-specific.
 
 ## 6. Context-aware multimodal feedback and physical interaction
 
@@ -256,7 +256,7 @@ Vehicle access uses existing HAL, KUKSA/VSS, FlexRay gateway and deterministic c
 | Qt Core, Quick, QML, Controls | Primary UI technology |
 | Qt Multimedia | Evaluate against AGL/PipeWire services |
 | AGL compositor, layout, application management | Reuse; reconcile lifecycle ownership with Theia |
-| Neptune 3 UI | Extract eligible controls, cards, lists, dialogs, media/climate patterns and templates |
+| Neptune 3 UI | Adapt its patterns for controls, cards, lists, dialogs, media/climate and templates. Its QML is GPL-3.0 or commercial ([research](../../research/neptune3/README.md)), so copy no source without a licence decision |
 | Qt Interface Framework | Evaluate against existing HAL/service interfaces |
 | Qt Application Manager | Evaluate only if AGL insufficient |
 | Qt Quick 3D / Surrounding Reality | Deferred/reference |
@@ -266,11 +266,11 @@ Vehicle access uses existing HAL, KUKSA/VSS, FlexRay gateway and deterministic c
 | Nina / Metis | Persistent intelligence |
 | Perotheia / Theia | AUTOSAR-inspired middleware; package-based OTA, not A/B |
 
-Godwit is MIT-licensed per prior repository inspection; preserve notices for reused code and audit dependencies. It is an experimental, substantially agent-developed project; review and test independently. Investigate dial-common, dial-left, dial-right, dial-common/docs/protocol.md, hmi/src/dials.cpp, hmi/src/knobs.*, hmi/qml/Simulator.qml and os/boards/dragon-q6a. These are candidate paths from prior inspection, not a pinned reuse inventory. Evaluate vendor-defined USB HID and CDC diagnostics. Do not copy its direct EGLFS architecture into the agreed AGL/Wayland design. Verify exact upstream revision, license and dependency compatibility before extraction. Neptune similarly requires per-file license and Qt-version audit.
+Godwit's own sources are MIT-licensed per prior repository inspection, but its recipes also declare GPL-2.0-or-later components ([research](../../research/godwit/README.md)); preserve notices for reused code and audit dependencies. It is an experimental, substantially agent-developed project; review and test independently. Investigate dial-common, dial-left, dial-right, dial-common/docs/protocol.md, hmi/src/dials.cpp, hmi/src/knobs.*, hmi/qml/Simulator.qml and os/boards/dragon-q6a. These are candidate paths from prior inspection, not a pinned reuse inventory. Evaluate vendor-defined USB HID and CDC diagnostics. Do not copy its direct EGLFS architecture into the agreed AGL/Wayland design. Verify exact upstream revision, license and dependency compatibility before extraction. Neptune similarly requires per-file license and Qt-version audit.
 
 ## 13. QML and repository organization
 
-Proposed modules: IVX.Theme (tokens), IVX.Controls (basic controls), IVX.Components (cards/lists/media), IVX.Layouts (layout primitives), IVX.Templates (ordinary reusable pages), IVX.Models (observable presentation state), IVX.Intelligence (Nina presence/cards). Use standard QML composition, not a proprietary template language.
+Proposed modules: IVX.Theme (tokens), IVX.Controls (basic controls), IVX.Components (cards/lists/media), IVX.Layouts (layout primitives), IVX.Templates (ordinary reusable pages), IVX.Models (observable presentation state), IVX.Intelligence (Nina's card plugins; her presence is her own window). Use standard QML composition, not a proprietary template language.
 
 ```qml
 import QtQuick
@@ -285,9 +285,9 @@ ApplicationPage {
 }
 ```
 
-Illustrative API only. Proposed ivx-hmi structure: shell/{layouts,activities,notifications,displays,input}; modules/{IVX.Theme,IVX.Controls,IVX.Components,IVX.Layouts,IVX.Templates,IVX.Models,IVX.Intelligence}; apps/{launcher,navigation,media,radio,phone,climate,vehicle,settings,nina,projection}; integration/{agl,experience,services,peripherals}; simulation; assets; examples; tests; LICENSES; CMakeLists.txt and presets.
+Illustrative API only. The structure first proposed here (shell/, modules/, apps/, integration/, with CMake presets) was not built. The ivx-hmi repository as it stands is `system-ui/` (shell, layout manager, presentation host, persona supervision), `ivi-core/` (registry, plugin and backend lifecycle), `experience/` (the L8 reference), `framework/` (the feature plugin interface), `features/` (feature packages, Radio first), `tools/feature/` (the feature generator) and `tests/`. Bazel is the build entry point; Qt's CMake runs behind it.
 
-Experience policy belongs in ivx-experience, firmware in ivx-firmware, domain implementations in corresponding service repositories, and platform integration in meta-ivx/meta-ivx-bsp and ivx-platform. These are planned ownership boundaries, not claims that all repositories exist.
+Experience policy is the logical component `ivx-experience`; its reference implementation currently lives in ivx-hmi `experience/`, and its repository placement is open. Firmware belongs in ivx-firmware, domain implementations in corresponding service repositories, and platform integration in meta-ivx/meta-ivx-bsp and ivx-platform. These are planned ownership boundaries, not claims that all repositories exist.
 
 ## 14. Implementation decomposition for coding agents
 

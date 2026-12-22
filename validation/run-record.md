@@ -1,6 +1,6 @@
 # Validation run record
 
-Use one immutable run ID per **test × evidence tier × target × candidate**. Copy this template to a run-specific file or attach a machine-readable record to the [validation strategy](../design/IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.1.md). Link the evidence from the [validation index](README.md).
+Use one immutable run ID per **test × evidence tier × target × candidate**. Copy this template to a run-specific file or attach a machine-readable record to the [validation strategy](../design/IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.2.md). Link the evidence from the [validation index](README.md).
 
 **Allowed result:** NOT_RUN, BLOCKED, PASS, FAIL, INCONCLUSIVE, INVALID, WAIVED. Only a documented PASS counts for the exact target and tier. A simulator pass never substitutes for Q6A, real phone/receiver, mic graph, vehicle or OTA evidence. A waiver does not establish a passed mandatory requirement.
 
@@ -36,4 +36,4 @@ Use one immutable run ID per **test × evidence tier × target × candidate**. C
 
 Record unmet prerequisites, case-to-environment limitations, scenario outcomes, unexpected negative effects, defect severity, cleanup and rerun requirements. Do not copy private contacts, phone numbers, transcripts, unredacted microphone/call audio, tokens, certificates or precise private location into a public repository. A block, missing workflow or missing receiver is **not** a passed test. For a corrected run, retain the original record and link a new run rather than silently editing history.
 
-**Authority:** [IVX-VAL v0.1](../design/IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.1.md) §2 and §8; [IVX-SEC v0.1](../design/IVX-SEC/IVX_Security_and_Privacy_Architecture_v0.1.md) for sensitive-data handling.
+**Authority:** [IVX-VAL v0.2](../design/IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.2.md) §2 and §8; [IVX-SEC v0.1](../design/IVX-SEC/IVX_Security_and_Privacy_Architecture_v0.1.md) for sensitive-data handling.

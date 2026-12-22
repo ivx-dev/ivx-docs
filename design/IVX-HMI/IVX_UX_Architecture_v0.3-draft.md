@@ -3,7 +3,9 @@
 **Status:** Working draft — conceptual architecture  
 **Revision:** 0.3-draft  
 **Review scope:** Accepted platform, generator and agentic Experience concepts; state architecture under review; detailed interfaces remain open.  
-**Date:** 2026-12-21
+**Date:** 2026-12-21, reconciled 2026-12-22
+
+> **Standing of this draft.** It is the conceptual parent of the [System UI prototype](IVX_System_UI_Engineering_Prototype_v0.1.md) and the [Experience Foundation](../IVX-EXP/IVX_Experience_Foundation_v0.1.md). Where it differs from HMI, EXP, API, AUD, SEC or PLT, those specifications prevail. The 22 December reconciliation corrected the command path of UC-01, the surface model and Nina's standing, and marked unified agency (§5.2) as a proposed direction: which native controls keep working while the Metis Director is down is an open owner decision (§5.2).
 
 ## 1. Purpose
 
@@ -62,7 +64,7 @@ flowchart TD
     BACK <--> LOGIC
     LOGIC <--> PLATFORM
     PLATFORM <--> Hardware
-    APP -. Wayland surfaces .-> Compositor
+    Framework -. System UI surface .-> Compositor
     Framework -. Application launch .-> Launch
     Experience -. Presentation policy .-> Framework
     AGL <--> Native
@@ -75,7 +77,7 @@ flowchart TD
     class Experience,Core orchestration
 ```
 
-*Logical architecture. Application surfaces connect directly to the AGL compositor through Wayland, independently of the functional service path.*
+*Logical architecture. Feature plugins render as QML inside the System UI's single Wayland surface. Only the System UI, Nina's persona window and external or projection applications own Wayland surfaces. Presentation is independent of the functional service path.*
 
 | Architectural element | Conceptual responsibility |
 |---|---|
@@ -88,13 +90,13 @@ flowchart TD
 | AGL platform infrastructure | Native compositor, Wayland, shell and launch infrastructure, audio and native services; platform integration with KUKSA and Theia |
 | Linux / BSP / Hardware | Operating system and hardware foundation |
 
-The diagram represents logical relationships, not mandatory process boundaries or transport routes. Theia and Nina services need not execute through native AGL functional services. Application surfaces use AGL compositor infrastructure independently of the functional service path. IVX does not introduce a competing compositor.
+The diagram represents logical relationships, not mandatory process boundaries or transport routes. Theia and Nina services need not execute through native AGL functional services. Surfaces use AGL compositor infrastructure independently of the functional service path. IVX does not introduce a competing compositor.
 
 ### 2.1 Functional and presentation paths
 
 The functional path starts with an application consuming a typed feature interface. Effectful user intents enter the unified agency path described in section 5. Once admitted, a backend adapter translates the request into the appropriate service contract. Passive state subscriptions do not require a new agency decision for each observation. The functional service performs the operation and owns the resulting domain state. The response and subsequent state changes travel back through the adapter and feature interface to the application. A transport acknowledgment is not necessarily confirmation that a requested operation succeeded.
 
-The presentation path is separate: the application supplies a Wayland surface to the native AGL compositor. The IVX application framework provides shared presentation conventions and the visible launcher; Experience supplies activity and attention policy. AGL retains actual surface composition and native launch infrastructure. The diagram does not require every service call to traverse the compositor or every backend to traverse an LLP service before reaching a native provider.
+The presentation path is separate. A feature's frontend plugin is loaded into the System UI process and its QML is attached inside the System UI's Wayland surface; it is not a Wayland client. Nina's persona window and external or projection applications are separate Wayland clients that the compositor places. The IVX application framework provides shared presentation conventions and the visible launcher; Experience supplies activity and attention policy. AGL retains actual surface composition and native launch infrastructure. The diagram does not require every service call to traverse the compositor or every backend to traverse an LLP service before reaching a native provider.
 
 ### 2.2 Responsibility and authority
 
@@ -125,7 +127,7 @@ For Radio, a user selects a station in the frontend. The frontend submits a type
 
 ## 4. Modular user experience
 
-Users select the features they need. Supporting services and backend adapters do not inherently require visible launcher entries. Application availability and presentation should reflect the installed and enabled feature set, without unnecessary screen clutter. Shared dependencies may support multiple features. Nina participates both as a frontend application and as a backend integration; its optional presentation does not imply a separate infotainment stack.
+Users select the features they need. Supporting services and backend adapters do not inherently require visible launcher entries. Application availability and presentation should reflect the installed and enabled feature set, without unnecessary screen clutter. Shared dependencies may support multiple features. Nina is not a user-installed feature. She is a mandatory persona component in her own supervised window (HMI-ADR-031) and a backend integration; her cards are ordinary feature plugins. The Nina box in the §2 diagram stands for those card plugins. Minimizing her presentation does not stop her.
 
 ### 4.1 Installation and visibility
 
@@ -135,7 +137,7 @@ Shared dependencies must not be removed while another installed feature requires
 
 ### 4.2 Nina
 
-Nina may provide a persona/conversation frontend, a backend integration and agent-related services. Its presentation and background capability are conceptually separable. Native applications remain usable without Nina voice or LLM availability; the local Metis agency path remains operational. Nina accesses authorized functional capabilities through its system integration rather than bypassing domain ownership or invoking arbitrary QML internals. Agent presentation and domain execution remain distinct, including existing Experience attention and capture policies.
+Nina provides the persona and conversation window, a backend integration and agent-related services. Its presentation and background capability are conceptually separable. Native applications remain usable without Nina voice or LLM availability; the local Metis agency path remains operational. Nina accesses authorized functional capabilities through its system integration rather than bypassing domain ownership or invoking arbitrary QML internals. Agent presentation and domain execution remain distinct, including existing Experience attention and capture policies.
 
 ## 5. IVX Experience (L8)
 
@@ -149,11 +151,13 @@ IVX is the cockpit architecture, not a port of Nina's application. Nina contribu
 
 ### 5.2 Unified agency and ontology
 
-All effectful experience-level requests, whether originating from a native application, contextual encoder, voice, task, routine, persona or plugin, pass through a unified semantic agency decision point. The Metis director evaluates deeds and their classes against the automotive ontology, persona, domain compositions, resource constraints and applicable policies. Composition members contribute instruments and rules, and authorized hosts/adapters deliver admitted effects to the responsible services. Provider reports return the actual outcome; admission is not evidence of execution.
+**Proposed direction, not yet adopted.** All effectful experience-level requests, whether originating from a native application, contextual encoder, voice, task, routine, persona or plugin, pass through a unified semantic agency decision point. The Metis director evaluates deeds and their classes against the automotive ontology, persona, domain compositions, resource constraints and applicable policies. Composition members contribute instruments and rules, and authorized hosts/adapters deliver admitted effects to the responsible services. Provider reports return the actual outcome; admission is not evidence of execution.
 
 The ontology describes the domain independently of specific providers. Plugins map instruments, observations and actions to that ontology and contribute the rules required by their capabilities. Proactive proposals may arise from the persona or plugins without an LLM; Metis filters and correlates them against current beliefs, activities and policies. The exact rule artifact placement and certification process remain open. Downloaded plugins must not silently alter the governing composition. Nina's marketplace and certified composition model are references, not adopted deployment mechanisms; UCM retains existing release authority.
 
-Agency is distinct from rendering, passive observation, transport, service-local validation and safety interlocks. The scope is cockpit user-experience management, not safety-critical control or unrestricted vehicle actuation. Existing read-only vehicle boundary, audio/capture authority and security constraints remain in force. Direct native interaction must not require LLM inference. Latency and failure behavior of the mandatory local agency path require qualification; no bypass is implied if Metis is unavailable.
+Agency is distinct from rendering, passive observation, transport, service-local validation and safety interlocks. The scope is cockpit user-experience management, not safety-critical control or unrestricted vehicle actuation. Existing read-only vehicle boundary, audio/capture authority and security constraints remain in force. Direct native interaction must not require LLM inference. Latency and failure behavior of the local agency path require qualification.
+
+**Open owner decision.** HMI-P09 requires native infotainment to stay available independently of Nina, and the Metis Director runs inside Nina's agent. A gate that every native action must pass and that has no bypass cannot satisfy both. The [practice review fault model](../../architecture/IVX_Practice_Review_v0.1.md#fault-model-for-decision-5) gives the rule to apply: on Director loss, new semantic decisions fail closed while independently authorized service behavior, revocation and expiry continue. What remains to decide is the list: which controls (for example volume, mute, tuning, Home, answering a call) are independently authorized and so keep working without the Director, and whether the Director that gates native input runs outside Nina's agent. Until that is decided the current implementation stands: the System UI submits native operations to the owning service directly, and the deterministic L8 reference is the only decision writer.
 
 ### 5.3 Logical agentic extension
 
@@ -179,17 +183,17 @@ This is a supplementary logical view of the platform diagram in section 2. Arrow
 
 ### 5.4 UC-01 — Direct Radio interaction
 
-Precondition: Radio is active and the right encoder has an acknowledged tuning binding. The user rotates the encoder. L8 resolves the gesture against the applied binding, then submits a semantic tuning request. Metis evaluates it without LLM involvement. The Radio backend delivers the admitted request to the Radio service. The service validates and tunes, then reports actual state or refusal. IVI Core updates the application projection; L8 retains control of bindings. A stale gesture must not become a command for a newly bound feature.
+Precondition: Radio is active and the right encoder has an acknowledged tuning binding. The user rotates the encoder. L7 resolves the gesture against the binding that L8 selected and L7 applied, and submits one typed tuning request ([API §7](../IVX-API/IVX_Service_and_Interface_Contracts_v0.1.md#7-dynamic-control-protocol)). Under the proposed unified agency, Metis judges that same request without LLM involvement before dispatch; today no such gate exists. The Radio backend delivers the request to the Radio service. The service validates and tunes, then reports actual state or refusal. IVI Core updates the application projection; L8 retains control of bindings. A stale gesture must not become a command for a newly bound feature.
 
 ```mermaid
 sequenceDiagram
-    participant U as Encoder / IVI
+    participant U as Encoder / L7 System UI
     participant E as L8
-    participant M as Metis
+    participant M as Metis (proposed gate)
     participant R as Radio backend/service
-    U->>E: Gesture with applied binding context
-    E->>M: Semantic tuning request
-    M->>R: Admitted deed
+    E-->>U: Binding selected, then L7 applies and acknowledges it
+    U->>M: Typed tuning request under the applied binding
+    M->>R: Admitted request, same caller and request ID
     R-->>M: Execution outcome
     R-->>U: Authoritative state via IVI Core
     E-->>U: Experience and binding state
@@ -318,7 +322,7 @@ The same conceptual template applies to other features by substituting the featu
 
 IVX already uses Artheia interface contracts for distributed components. The generator should not introduce an independently maintained competing definition of the same system contract. The relationship between Artheia and Qt-facing feature definitions must be resolved during IVI Core design. A generated projection, an explicit mapping, or another controlled approach may be considered; no choice is made here.
 
-The generator should separate reproducible generated scaffolding from developer-owned behavior so that regeneration does not silently overwrite application or domain logic. The exact generator inputs, template language, versioning, regeneration strategy, build integration and generated API structure remain open. The existing native Qt/C++ and Bazel architecture remains applicable; the historical Qt reference does not establish a QMake requirement for IVX.
+The generator should separate reproducible generated scaffolding from developer-owned behavior so that regeneration does not silently overwrite application or domain logic. The prototype generator in ivx-hmi `tools/feature` reads the Artheia model directly, uses Python string templates and is a Bazel rule (`ivx_feature`). The production generator's inputs, template language, versioning, regeneration strategy and generated API structure remain open. The existing native Qt/C++ and Bazel architecture remains applicable; the historical Qt reference does not establish a QMake requirement for IVX.
 
 ### 7.4 Initial review criteria (proposed)
 

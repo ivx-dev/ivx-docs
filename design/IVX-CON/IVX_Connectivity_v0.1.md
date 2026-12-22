@@ -11,7 +11,7 @@
 
 ## 1. Scope and decisions
 
-IVX connects a selected phone for hands-free calls, media, permitted personal data and projection. Apple CarPlay and Android Auto are **independent mandatory product capabilities**. Receiver access, licensing, certification and supported layouts remain unresolved for each. Establish wired USB first and evaluate wireless operation separately. Native infotainment remains available during negotiation, denial and disconnect.
+IVX connects a selected phone for hands-free calls, media, permitted personal data and projection. Apple CarPlay and Android Auto are **independent mandatory product capabilities**. Receiver access, licensing, certification and supported layouts remain unresolved for each. Two hardware prerequisites follow from the licences and are not in the BOM or the board choice yet: CarPlay needs Apple's MFi programme and its authentication coprocessor on the board, and wired CarPlay needs a USB port that can take the device role (on the Pi 4 only the USB-C power port can; verify the Q6A). Both receivers also set a minimum video area that the 1280 × 400 panel may not meet; check the current receiver specifications before treating an embedded viewport as possible. Establish wired USB first and evaluate wireless operation separately. Native infotainment remains available during negotiation, denial and disconnect.
 
 The parent fixes these capabilities. This draft proposes the session, arbitration and integration contracts below. **SHALL** denotes a requirement for review. Protocol bindings, provider selection, timing and transport preferences require evidence.
 

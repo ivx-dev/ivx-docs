@@ -25,7 +25,7 @@ The following are **established parent directions**, not new approvals: L8 separ
 
 | ID | Invariant |
 |---|---|
-| EXP-P01 | Experience policy SHALL be deterministic, observable and functional without Nina, network or vehicle feed. |
+| EXP-P01 | Experience policy SHALL be deterministic and observable, and SHALL keep native controls functional without network or vehicle feed and when Nina's presenter, LLM or Pi loop is lost. Nina is a mandatory installed component (HMI-ADR-031); this principle is about losing her capabilities, not about leaving her out. If the Metis Director becomes the L8 decision writer ([Foundation §1](IVX_Experience_Foundation_v0.1.md#1-concept)), losing the Director is losing L8: L7 enters the conservative native mode of §4. Which controls that mode keeps is an open owner decision. |
 | EXP-P02 | L8 SHALL coordinate attention and activity, but SHALL NOT grant domain authorization, audio focus, microphone capture or safety-critical display authority. |
 | EXP-P03 | A user-visible state change SHALL be derived from authoritative domain results, never from Nina intention or a sent command alone. |
 | EXP-P04 | Voice, touch and rotary SHALL converge through a common semantic activity/selection identity; each modality keeps its own input ownership. |
@@ -94,7 +94,7 @@ A design implementation SHALL distinguish the following:
 | Term | Proposed meaning |
 |---|---|
 | `experienceEpoch` | A new non-reused generation on L8 startup or invalidation of the current service session. Old acks and grants are ignored. |
-| `experienceRevision` | Monotonic ordering within an epoch of L8's **decisions**, not domain state changes. |
+| `experienceRevision` | Orders L8's projection publications within an epoch; it is not a domain state revision and it does not identify a decision. A decision is fenced by its own decision ID, and a binding by its binding revision (the reference implementation and the API v0.1 profile already work this way). |
 | `profileSession` | Current authenticated occupant/profile scope; a change revokes transient claims and sensitive presentation. |
 | `activityId` / `activityRevision` | Logical activity (navigation, radio, call, task, settings, etc.) and its lifetime/version. |
 | `sourceSession` / `sourceRevision` | Session and revision from the authoritative phone, service, peripheral, projection or Nina source. |
@@ -349,7 +349,7 @@ The names below are **candidate logical contracts** to feed [IVX-API](../IVX-API
 
 Proposed common envelope fields: `schemaVersion`, authenticated principal from IPC, `originService`, `sourceSession`, `requestId` or `eventId`, `activityId` where applicable, `profileSession`, `experienceEpoch` and `experienceRevision` on L8 decisions, source-specific revision/sequence, optional monotonic expiry, `correlationId`, `reason` and capability version. **Not all fields appear on every message**; don't require L8 revision on a raw producer event before L8 has processed it.
 
-On subscription/reconnection, send an **atomic current snapshot first**, then ordered deltas for that epoch. If a sequence gap, unexpected schema or unknown epoch appears, pause interpretation and refetch a snapshot. All transient expiries should use the receiving host's monotonic clock or a verified clock conversion; never compare unsynchronized cross-host monotonic values. Define payload ceilings, backpressure, bounded queues and idempotent cancellation. Reject expired, duplicated and stale messages explicitly. If a peer can't ack a critical transition, switch to restricted fallback, not an optimistic state.
+On subscription/reconnection, the client first establishes event delivery and buffers, then reads an **atomic current snapshot** that names the last event it includes, then applies only the contiguous later events for that epoch ([API §3](../IVX-API/IVX_Service_and_Interface_Contracts_v0.1.md#3-discovery-and-compatibility)). A snapshot requested before the stream is established can miss an event, and a stream event can arrive before a unary reply. If a sequence gap, unexpected schema or unknown epoch appears, pause interpretation and refetch a snapshot. All transient expiries should use the receiving host's monotonic clock or a verified clock conversion; never compare unsynchronized cross-host monotonic values. Define payload ceilings, backpressure, bounded queues and idempotent cancellation. Reject expired, duplicated and stale messages explicitly. If a peer can't ack a critical transition, switch to restricted fallback, not an optimistic state.
 
 ### 12.2 Example decision (illustrative, not final schema)
 

@@ -67,8 +67,8 @@ The following names describe semantics, not fixed C++ signatures, wire schemas o
 |---|---|
 | Registry input | Registry revision; stable feature/presentation IDs; generation; eligibility/readiness and reason; hosting kind |
 | Experience intent | Unique request ID, origin, target presentation or Home, or Nina visibility intent; current experience epoch/revision and relevant source scope |
-| Experience decision | Decision ID, originating request, epoch/revision, target identity/generation, desired persona visibility, desired presentation mode; pending/denied reason where applicable |
-| Application feedback | Decision ID, epoch/revision, feature generation, applied/failed outcome and actual presentation identity/layout revision |
+| Experience decision | Decision ID, originating request, session epoch, target identity/generation, desired persona visibility, desired presentation mode; pending/denied reason where applicable |
+| Application feedback | Decision ID, session epoch, feature generation, applied/failed outcome and actual presentation identity/layout revision |
 | Experience projection | Current epoch/revision, desired and applied presentation, pending decision, activity reference, desired/applied persona state, degraded/readiness status |
 | Invalidation | Feature/session removal, changed generation, expiry or restart; fence affected pending decisions and bindings |
 
@@ -123,7 +123,7 @@ The exact ontology, port signatures, linear resources, rule precedence, audio/ac
 | L8-P04 | Removal/failure and rapid selection reconcile to valid presentation; no stale input/action replay | PASS (host SITL) |
 | L8-P05 | Nina minimize/restore independent of active presentation; no runtime stop or capture grant | PASS (host SITL) |
 | L8-P06 | Same contract for embedded and external fixture presentations; actual AGL evidence tracked in UI-P06–09 | OPEN (contract accepts `external`; no compositor yet) |
-| L8-P07 | Decision implementation replaceable through the boundary; no policy duplicated in QML or Core | PASS (by structure; no second implementation yet) |
+| L8-P07 | Decision implementation replaceable through the boundary; no policy duplicated in QML or Core | OPEN. No policy is duplicated in QML or Core, but the boundary is not yet replaceable as tested: `submit()` returns its decision synchronously and the host polls `projection()`, and the contract test constructs `Reference` directly and compares its English reason strings, so it cannot run against a Director adapter |
 
 Coding agents should inspect current Core APIs, implement the smallest compatible typed boundary, add Bazel targets and regression tests, integrate with the System UI prototype, and record exact revisions, commands and observed results. Do not expand the current lifecycle PR solely to implement this new increment. Do not claim real Metis, projection or board qualification from host tests.
 
@@ -142,7 +142,7 @@ Entry 2026-12-21, the first executable L8.
 - **Behavior as built:**
   - L7 executes a decision only while it is still L8's pending decision, and acknowledges it with the decision ID and the feature generation.
   - Core generations change at discovery and on failure.
-  - Activity identity is `activity:<feature>`, one-to-one with native selections. Activities end when their feature is removed or fails, never on Home.
+  - Activity identity is `activity:<feature>`, one-to-one with native selections. Activities end when their feature is removed, fails, is disabled or changes generation, never on Home.
 - **Limitations:**
   - Denial reasons use feature IDs, not display names.
   - The `external` kind is accepted by L8, but L7 acknowledges it as failed until the compositor work (UI-P07).
@@ -154,7 +154,7 @@ Entry 2026-12-21, the first executable L8.
 
 - The [reference](https://github.com/ivx-dev/ivx-hmi/blob/d551f133a9ace85b040466fd5fb167d3925da552/experience/Reference.cpp) assigns a stable process-local epoch per instance. Registry input and projection revisions advance independently. A fresh process can reuse an epoch. Test process restart within the same boot before relying on the epoch across IPC.
 - The [host](https://github.com/ivx-dev/ivx-hmi/blob/d551f133a9ace85b040466fd5fb167d3925da552/system-ui/PresentationHost.cpp) checks decision currency across reentrant calls. Home requires confirmation. An absent observation cannot confirm Home. Measured layout must accompany the observed presentation.
-- L8-P06 remains OPEN. L8-P07 establishes a replaceable boundary by structure only. Preserve one policy writer when porting to Metis. The [proposed fault model](../../architecture/IVX_Practice_Review_v0.1.md#fault-model-for-decision-5) separates presenter loss from loss of semantic authority. This run exercised neither a live Director nor an AGL compositor.
+- L8-P06 and L8-P07 remain OPEN (see §7). Preserve one policy writer when porting to Metis. The [proposed fault model](../../architecture/IVX_Practice_Review_v0.1.md#fault-model-for-decision-5) separates presenter loss from loss of semantic authority. This run exercised neither a live Director nor an AGL compositor.
 
 ### Audio integration companion — 22 December 2026
 

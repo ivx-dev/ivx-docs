@@ -25,6 +25,7 @@ These are proposals for the Vimba 22.0.1 **Qt Pi 4** snapshot. A package version
 | applaunchd 2.0 and agl-app@.service · PLT | ADAPT | Keep launch requests separate from restart ownership. Verify app registration, list, start, exit and cleanup after crash. |
 | homescreen, launcher and agl-shell-activator · HMI | REPLACE | Replace the demo shell role with the approved cockpit. Resolve launcher dependencies first. Keep activation tooling for comparison where useful. |
 | qtbase, qtdeclarative, qtwayland 6.12.0 · HMI | REUSE | Verify a Qt Quick client under the existing compositor using the matching SDK and Wayland plugin. |
+| qtgrpc, qtmultimedia, qtwebengine, qtinterfaceframework · HMI | ABSENT from the image | The package list has qtbase, qtdeclarative, qtwayland, qtsvg, qtshadertools, qtlocation, qtpositioning, qtserialport and qt5compat only. Nina's `panel.v1` client needs qtgrpc, and the content WebView needs a web engine: both have to be added by an IVX layer, with their licences settled ([Qt assessment](../qt-automotive/)). |
 | qtquickcontrols2-agl, qtquickcontrols2-agl-style · HMI | UNRESOLVED | Reference components only. IVX-HMI assesses style, module compatibility and rights. |
 | libqtappfw 2.0.1 · SW | ADAPT | Assess wrappers individually. Link success does not prove a working backend. See the disabled call path below. |
 | gRPC 1.80.0 and protobuf interfaces · SW | REUSE | Use the matching upstream protocol definitions for client probes. Version and authorize any later adapter separately. |

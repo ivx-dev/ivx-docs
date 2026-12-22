@@ -14,7 +14,7 @@
 
 IVX needs **repeatable proof of system behavior**, not a list of demos. The first target is a native Qt cockpit, deterministic L8 Experience policy and typed service simulator that operates without Nina; the hardware platform then progresses from Raspberry Pi 4 development/reference to Radxa Dragon Q6A product prototype. The core system must remain functional with network, Nina, projection and vehicle feeds unavailable. The final product includes independent mandatory CarPlay and Android Auto receivers, a controlled phone call/capture path, an RTL-SDR radio, two contextual rotary controls and read-only vehicle observations.
 
-The source of requirements is the **current versioned subsystem design**, not a test writer's interpretation. Use stable IDs: SW T1–T7, HMI-T01–31, AUD-T01–36, VEH-T01–22, AI-T01–28, PLT-T01–09, CON-T01–10, EXP-T01–46, API-T01–10 and SEC-T01–28. Use INF-T01–15 from [Native Infotainment v0.1](../IVX-INF/). The full authoritative case text remains in the source documents. Test IDs in this strategy add integration/system acceptance where an owner-to-owner seam requires independent proof; they do not silently rename or replace source cases.
+The source of requirements is the **current versioned subsystem design**, not a test writer's interpretation. Use stable IDs: SW T1–T7, HMI-T01–31, AUD-T01–36, VEH-T01–25, AI-T01–28, PLT-T01–09, CON-T01–10, EXP-T01–46, API-T01–10 and SEC-T01–28. Use INF-T01–15 from [Native Infotainment v0.1](../IVX-INF/). The full authoritative case text remains in the source documents. Test IDs in this strategy add integration/system acceptance where an owner-to-owner seam requires independent proof; they do not silently rename or replace source cases.
 
 **Unverified:** no IVX board boot, acoustic measurement, certified receiver, signed update power-loss run or actual hardware security enforcement is established by the reviewed documents. Historical offline AGL source inspections, finite research models and upstream host tests must be reported with their original scope, not promoted to hardware acceptance.
 
@@ -122,7 +122,7 @@ Cross-subsystem IDs below are **new integration additions** (VAL-ITxx). They do 
 | VAL-IT07 | Same ring on HFP and projection, active or pending capture by either assistant. Test decline and delayed release on answer. | One logical call, both grants revoked, no call capture before answer and verified release, zero overlap | V1,V4,V5 · CON-T07, AUD-T16–19, HMI-T11, EXP-T21/22, AI-T14, SEC-T14, API-T08 |
 | VAL-IT08 | Answer call, lose USB projection, retain eligible HFP | No duplicate answer/end; only verified audio route survives | V1,V5; CON-T07, EXP-T24 |
 | VAL-IT09 | End, miss or decline call. Replay grants for Nina and projected assistant. | Both require fresh activation and authorization. Passive wake follows its separate policy. | V1,V4,V5 · AUD-T17, AI-T15, EXP-T23, SEC-T14 |
-| VAL-IT10 | External web / persona requests a privileged native bridge or mic | No privileged dispatch/capture; separate stores and renderer lifetimes | V2,V4; HMI-T27/28, SEC-T09–13 |
+| VAL-IT10 | External web content requests a privileged native bridge or the microphone, or a client other than the admitted persona view connects to `panel.v1` | No privileged dispatch/capture; separate stores and renderer lifetimes | V2,V4; HMI-T27/28, SEC-T09–13 |
 | VAL-IT11 | Profile switch with pending phone contact callback, card and task | Zero cross-profile private data/action; new epoch and grant | V1,V5; AI-T10, CON-T04, SEC-T05–08 |
 | VAL-IT12 | Lose or expire KUKSA speed while showing web activity | Conservative unknown driving state, no parked inference | V1,V6 · VEH-T02/14, SEC-T18 |
 | VAL-IT13 | Climate requests from native app, Nina, dial and simulator | Zero live writes, visibly separate simulation | V1,V6 · VEH-T11–13, VEH-T15, SEC-T16–17, INF-T13, API-T09 |
@@ -288,7 +288,7 @@ For each decision, require PASS for every applicable case on the same candidate 
 
 ## 10. Repository responsibilities and executable work packages
 
-The [IVX-IMP repo inventory](../IVX-IMP/IVX_Implementation_Roadmap_v0.2.md#2-verified-github-snapshot-versus-intended-system) distinguishes seven **existing** organization repositories from proposed application/service repos. Do not claim a new repo or workflow was created solely by publishing IVX-VAL.
+The [IVX-IMP repo inventory](../IVX-IMP/IVX_Implementation_Roadmap_v0.2.md#2-verified-github-snapshot-versus-intended-system) distinguishes the nine **existing** organization repositories from proposed application/service repos. Do not claim a new repo or workflow was created solely by publishing IVX-VAL.
 
 | Package | Proposed owner / directory | Deliverable, minimum CI contract |
 |---|---|---|
@@ -341,7 +341,7 @@ The [IVX-IMP repo inventory](../IVX-IMP/IVX_Implementation_Roadmap_v0.2.md#2-ver
 | [AUD v0.1 §16](../IVX-AUD/IVX_Audio_Architecture_v0.1.md#16-planned-acceptance-scenarios) | AUD-T01–36 | Real capture, focus, AEC and call |
 | [AI v0.1 §13](../IVX-AI/IVX_Intelligence_Architecture_v0.1.md#13-acceptance-scenarios) | AI-T01–28 | Nina black-box task/authority |
 | [CON v0.1 §7](../IVX-CON/IVX_Connectivity_v0.1.md#7-packaging-privacy-and-acceptance) | CON-T01–10 | HFP and two licensed receivers |
-| [VEH v0.1 §11](../IVX-VEH/IVX_Vehicle_Integration_v0.1.md#11-proposed-acceptance-tests) | VEH-T01–22 | Freshness, zero writes and cluster |
+| [VEH v0.1 §11](../IVX-VEH/IVX_Vehicle_Integration_v0.1.md#11-proposed-acceptance-tests) | VEH-T01–25 | Freshness, zero writes and cluster |
 | [PLT-003 §5](../IVX-PLT/IVX_Image_Composition_and_OTA_v0.1.md#5-acceptance-and-handoff) | PLT-OTA-T01–08 | Product image, V7 package recovery and independent repair |
 | [PLT v0.1 §7](../IVX-PLT/IVX_Platform_and_Deployment_v0.1.md#7-acceptance-and-implementation-order) | PLT-T01–09 | Pi/Q6A, one supervisor, OTA |
 | [API v0.1 §10](../IVX-API/) | API-T01–10 | Compatibility, lifecycle, authorization, input and recovery |

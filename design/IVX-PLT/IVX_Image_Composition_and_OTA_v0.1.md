@@ -31,7 +31,7 @@ The [Vimba 22.0.1 Pi 4 inventory](../../research/agl/evidence/pi4-packages.csv) 
 | Component | Reference bring-up | Proposed IVX product profile |
 |---|---|---|
 | `agl-compositor`, its startup and socket units | Retain | Base. Provides the display and shell registration path. |
-| `applaunchd`, `applaunchd-template-agl-app` and approved unit aliases | Retain | Base. Keep launch policy, service identity, application IDs and allowed entry points stable. |
+| `applaunchd`, `applaunchd-template-agl-app` and approved unit aliases | Retain | Base. Keep launch policy, service identity, application IDs and allowed entry points stable. The retained template runs every application as the one user `agl-driver`, so peer credentials and the Wayland, PipeWire and D-Bus sockets cannot tell the System UI, Nina's presenter and other applications apart. Per-application identity (a distinct user or security domain per unit) is required before any check relies on who the peer is (SEC §7). |
 | `homescreen` and `launcher` from `agldemo` | Keep the pair on the unmodified reference image for comparison | Exclude both from the product after verifying the native replacement. Remove their enablement and dependencies together. Do not retain a competing shell or restart loop. |
 | IVX cockpit unit and fixed startup entry point | Absent from upstream demo | Base. systemd owns the unit. Boot selects a verified release through the recovery mechanism independently of the cockpit UI. |
 | IVX first frame, home surface, launcher UI, QML, private plugins and assets | Test as a candidate | Seed the complete cockpit in the factory release and update it as one compatible group. Keep a locally recoverable known-good set. |
@@ -116,7 +116,7 @@ Reserve recovery bytes and inodes independently of staging quotas. If either run
 
 ## 3. Package transaction
 
-Follow the [PLT-001 state model](IVX_Platform_and_Deployment_v0.1.md#61-transaction-state-model). The base-owned **Theia UCM** is the single transaction authority and the only writer of release and recovery selectors. Its boot reconciliation code runs under the same exclusive transaction lock. Installer, lifecycle owner, PER and fleet controller cannot independently declare success or select a release. An optional Mender module may fetch or unpack only within this contract. A module that switches `current` independently is incompatible with this profile.
+Follow the [PLT-001 state model](IVX_Platform_and_Deployment_v0.1.md#61-transaction-state-model). The base-owned **Theia UCM** is the single transaction authority and the only writer of release and recovery selectors. Its boot reconciliation code runs under the same exclusive transaction lock. Installer, lifecycle owner, PER and fleet controller cannot independently declare success or select a release. Mender is the delivery path. Its update module only stages the artifact and calls UCM. Mender's client keeps its own persisted state machine (download, install, commit or rollback) and reports the result to its server itself, so the module's install, commit and rollback results SHALL be derived from UCM's journal, and after a reboot UCM reconciles before Mender resumes. A module that switches `current` independently is incompatible with this profile.
 
 ### 3.1 Holds, migration and provisional launch
 
@@ -145,7 +145,7 @@ For every mutation, persist intent first, perform and persist the change, then r
 
 ### 3.3 Bounded recovery and repair
 
-Pin finite per-board attempt limits, watchdog windows and confirmation deadlines in the approved profile. Charge each attempt durably **before** starting it. Preserve the remaining count and original deadline across process restarts and reboots. Missing limits block activation. Without trusted time, refuse new time-dependent authorization and treat any unprovable pending deadline as expired. Never restart its window. Use an already authorized offline recovery path only when its eligibility can still be established. Otherwise isolate. Exhausted budgets require service intervention.
+Pin finite per-board attempt limits, watchdog windows and confirmation deadlines in the approved profile. Charge each attempt durably **before** starting it. Preserve the remaining count and original deadline across process restarts and reboots. Missing limits block activation. Without trusted time, refuse new time-dependent authorization and treat any unprovable pending deadline as expired. The Raspberry Pi 4 has no battery-backed clock, so every boot without a network starts without trusted time; either fit an RTC on both boards or base these rules on a signed monotonic version floor instead of wall-clock expiry (open). Never restart its window. Use an already authorized offline recovery path only when its eligibility can still be established. Otherwise isolate. Exhausted budgets require service intervention.
 
 At boot compare the last valid journal record with the actual selectors, digests, data checkpoints and protected floor. Resolve an incomplete intent by inspecting what persisted. Do not replay a non-idempotent step. If no trustworthy record survives, keep holds closed and retain base diagnostics.
 

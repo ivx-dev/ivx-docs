@@ -70,7 +70,7 @@ IVX-PLT assigns exactly one active supervisor per process in the deployment inve
 | Supervisor | Proposed scope |
 | --- | --- |
 | systemd | OS daemons and supervisor processes, including Theia itself. |
-| AGL app manager | Assigned native apps. Surface registration alone gives no restart authority over another supervisor’s clients. |
+| applaunchd (the AGL launcher) | It only asks systemd to start `agl-app@<id>.service`; systemd supervises the assigned native apps. Surface registration alone gives no restart authority over another supervisor’s clients. |
 | Theia | Assigned automotive processes. Evaluate ART descriptions and actor execution against the actual image. |
 
 On crash or planned stop, the supervisor signals the lost session. The HMI clears stale input and surfaces. Audio and projection services revoke grants before a replacement can reacquire them. During an update the owner suppresses automatic restart until Theia releases the hold.
@@ -81,7 +81,7 @@ Yocto builds initial images and packages. Perotheia/Theia owns deployed package 
 
 | Responsibility | Accountable role and handoff |
 | --- | --- |
-| Signing | The release signer signs approved package artifacts. Theia verifies signatures against configured trust anchors before staging. |
+| Signing | The release signer signs approved package artifacts. Theia SHALL verify signatures against configured trust anchors before staging (not yet implemented at the pinned Theia revision; Mender checks its own artifact signature separately). |
 | Repository metadata | The release publisher signs and publishes versions, hashes, dependencies and compatibility constraints. Theia rejects invalid metadata or unresolved dependencies. |
 | Package transaction | Theia stages the candidate set, records the previous set and data versions, then journals each activation step durably. |
 | Quiescence and restart | Theia coordinates the update. Each process supervisor drains work, holds restarts, confirms grant cleanup and restarts only on release. |
@@ -99,7 +99,7 @@ Yocto builds initial images and packages. Perotheia/Theia owns deployed package 
 
 ## 4. Cockpit and peripheral interfaces
 
-The Waveshare 7.9-inch display presents one asymmetric 1280 × 400 landscape console over HDMI with USB touch. Native applications occupy the left and Nina the right. IVX-HMI owns the pixel split. The two adjacent knobs sit below the screen with a concealed seven-aperture microphone array between them.
+The Waveshare 7.9-inch display presents one asymmetric 1280 × 400 landscape console with USB touch. The panel's native mode is 400 × 1280 portrait, so landscape comes from an output rotation in the compositor; HDMI versus DSI is unresolved until the board, panel and wiring are validated. Native applications occupy the left and Nina the right. IVX-HMI owns the pixel split. The two adjacent knobs sit below the screen with a concealed seven-aperture microphone array between them.
 
 ### Display and input roles
 
@@ -209,7 +209,7 @@ KUKSA/VSS is mandatory for vehicle-platform independence; Artheia is the interna
 
 | Path | Access contract |
 | --- | --- |
-| FlexRay to KUKSA | The existing gateway decodes frames. The KUKSA provider/mapper filters and maps values to versioned Vehicle Signal Specification (VSS) paths with units, timestamps and quality. Confirm host transport and signal mapping with IVX-DEV and IVX-VEH. |
+| FlexRay to KUKSA | The existing gateway decodes frames. The KUKSA provider/mapper filters and maps values to versioned Vehicle Signal Specification (VSS) paths with units and timestamps. A KUKSA datapoint carries a value and a timestamp only, so validity and source age have to travel as companion signals or as an absent value; they are not a field of the datapoint. Confirm host transport and signal mapping with IVX-DEV and IVX-VEH. |
 | KUKSA to consumers | Authorize reads and subscriptions for native clients and Nina context. Mark stale or invalid data unavailable. Agree freshness limits per signal before using it as a precondition. |
 | Client to capability gateway | For a future operation, accept a typed request with caller identity and parameters. Check entitlement, driving context, current state, freshness and bounds. Deny when required evidence is absent. |
 | Vehicle API to service | Only separately approved operations may reach an appropriate service adapter, subject to a separate approved scope change. Expose no raw bus writes or arbitrary signal mutation. Return a result and distinguish acknowledgement from observed state. |

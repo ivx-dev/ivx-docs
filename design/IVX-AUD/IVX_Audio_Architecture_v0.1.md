@@ -94,7 +94,7 @@ AAOS is a functional reference, not a runtime dependency. Android audio focus co
 | LOSS_TRANSIENT | Notification | Temporarily suspended; may regain eligibility |
 | LOSS_TRANSIENT_CAN_DUCK | Notification | Continue under policy attenuation or pause if client requires |
 
-Grant outcomes are GRANTED, DELAYED (bounded queue), DENIED. Additional internal states include pending enforcement, active, suspended, expired and revoked. A grant is not evidence that a stream has started or that an acoustic effect occurred. The backend must confirm enforcement before incompatible audio is admitted.
+Grant outcomes are GRANTED, DELAYED (bounded queue), DENIED. The lease states are those of the §8 diagram: requested, delayed, pending (admitted, enforcement not yet confirmed), active, suspended, released and revoked. Expiry is a reason for revocation, not a separate state. A grant is not evidence that a stream has started or that an acoustic effect occurred. The backend must confirm enforcement before incompatible audio is admitted.
 
 ## 6. Playback roles and interaction policy
 
@@ -155,7 +155,10 @@ Master volume normally binds to the left dial; call volume and other contexts fo
 stateDiagram-v2
   [*] --> Requested
   Requested --> Pending: admitted
+  Requested --> Delayed: queued (bounded)
   Requested --> Denied
+  Delayed --> Pending: admitted
+  Delayed --> Revoked: validity expired / owner gone
   Pending --> Active: enforcement confirmed
   Pending --> Revoked: timeout / failure
   Active --> Suspended: transient conflict
@@ -170,7 +173,7 @@ stateDiagram-v2
 
 Lease fields: authenticated client identity, registered role, stream/session ID, resource domain, requested mode, zone, opaque token, service epoch, policy revision, monotonic expiry, interruption behavior and correlation ID. Priority is server-assigned. Long-lived media/calls renew while owner and stream are healthy; transient prompts have bounded duration and watchdog. Owner death, stream disappearance, expiry, logout and route invalidation trigger reconciliation. Release is idempotent. Reject stale epoch/token and cross-client release. Never persist live grants across daemon restart.
 
-Candidate local IPC: D-Bus or existing Perotheia communication contract after platform review. Illustrative operations: RegisterStream, RequestFocus, RenewFocus, ReleaseFocus, RequestCapture, ReleaseCapture, SetUserVolume, SetUserMute, ReportPlaybackIntent, GetSnapshot. Events: FocusGranted, FocusDenied, FocusLost, FocusRestored, CaptureRevoked, PolicyChanged, AudioDeviceChanged, StreamStateChanged. Events carry revision and correlation IDs; reconnecting clients obtain a full snapshot before applying deltas.
+Candidate local IPC: D-Bus or existing Perotheia communication contract after platform review. Illustrative operations: RegisterStream, RequestFocus, RenewFocus, ReleaseFocus, RequestCapture, ReleaseCapture, SetUserVolume, SetUserMute, ReportPlaybackIntent, GetSnapshot. Events: FocusGranted, FocusDenied, FocusLost, FocusRestored, CaptureRevoked, PolicyChanged, AudioDeviceChanged, StreamStateChanged. Events carry revision and correlation IDs; reconnecting clients obtain a full snapshot before applying deltas. §19.2 groups these operations and events into the message families used for the L8 wiring; it does not add a second vocabulary.
 
 ```json
 {
@@ -207,7 +210,7 @@ Caller identity is derived from authenticated IPC, not JSON. Stream registration
 
 **Revocation boundary.** At ringing, advance the capture generation before requesting graph disconnect. Reject old callbacks and new assistant requests during ringing and the call. Confirm backend cutoff for every competing route. If evidence is missing, keep local call capture closed and report the unavailable route alongside the actual call state. Recheck mute and the current call identity before granting. A delayed release after termination cannot reopen a route. See [SEC §6](../IVX-SEC/).
 
-Wake detection is not unrestricted recording. Default during active calls: suspend Nina wake/ASR and other conversational capture to avoid call-content leakage; any future exception requires explicit privacy review. Hardware/software mute revokes capture and blocks regrant until user clears it. Display actual capture state, not inferred listening. No raw microphone or call audio in diagnostic logs. Define retention and network transmission in IVX-AI privacy policy. Web persona and content WebViews have no microphone permission by default; use the authorized Nina audio adapter instead.
+Wake detection is not unrestricted recording. Default during active calls: suspend Nina wake/ASR and other conversational capture to avoid call-content leakage; any future exception requires explicit privacy review. Hardware/software mute revokes capture and blocks regrant until user clears it. Display actual capture state, not inferred listening. No raw microphone or call audio in diagnostic logs. Define retention and network transmission in IVX-AI privacy policy. Nina's persona view and the content WebView have no microphone permission; capture reaches Nina only through the authorized Nina audio adapter.
 
 Enforce access at graph/session and OS permission boundaries, not only cooperative callbacks. If the selected AGL stack cannot isolate unauthorized clients, record a security blocker. Avoid direct ALSA bypass by untrusted applications. On policy failure revoke capture conservatively.
 
@@ -276,9 +279,9 @@ Conservative fallback must not grant unauthorized capture or permit competing sp
 
 | Candidate | Disposition |
 |---|---|
-| PipeWire | Adopt underlying graph where selected AGL release supports it |
-| WirePlumber | Reuse session/device policy; inspect AGL customization |
-| AGL audio services | Investigate actual release, APIs, roles and ownership before replacement |
+| PipeWire | Adopt the underlying graph. The pinned AGL 22.0.1 image carries PipeWire 1.6.8 ([package evidence](../../research/agl/components.md)) |
+| WirePlumber | Reuse session/device policy. The image carries WirePlumber 0.5.14, run as separate audio, Bluetooth, policy and video-capture instances; WirePlumber 0.5 can link, cork and duck streams by media role on its own. If the AGL configuration enables that role policy, it is an existing writer of stream state: inspect the configuration first (AUD-WP01) |
+| AGL audio services | `agl-service-audiomixer` 2.0 is in the image and handles volume and navigation gain from VSS signals ([source reference](../../research/agl/components.md)). It is an existing writer of gain: decide per controlled property whether IVX-AUD drives it, replaces it or leaves the property to it (AUD-WP01, AUD-WP04) |
 | Go | Preferred candidate for deterministic policy daemon, subject to IPC/backend integration |
 | C++ | Candidate for native PipeWire adapter or daemon where bindings require |
 | Rust | Alternative; evaluate toolchain and integration |
@@ -374,7 +377,7 @@ Numeric latency, acoustic quality and resource thresholds remain to be establish
 
 ## 18. Open items and references
 
-Open: selected AGL release and actual audio stack; existing HAL and Perotheia IPC; audio output hardware; Sipeed array firmware/channel/DSP capabilities; Bluetooth telephony backend; projection receiver access; acoustic tuning; capture isolation; language selection; exact gain/priority/ramp/timeout values; process supervision and recovery; privacy policy and measurable acceptance thresholds.
+Open: the configuration and ownership of the audio stack in the pinned AGL 22.0.1 image (PipeWire 1.6.8, WirePlumber 0.5.14 and `agl-service-audiomixer` 2.0 are present; their role policy, volume ownership and the board's devices are not yet inspected); existing HAL and Perotheia IPC; audio output hardware; Sipeed array firmware/channel/DSP capabilities; Bluetooth telephony backend; projection receiver access; acoustic tuning; capture isolation; language selection; exact gain/priority/ramp/timeout values; process supervision and recovery; privacy policy and measurable acceptance thresholds.
 
 References supplied in preliminary research and project discussions (not independently revalidated in this revision):
 - [Android AudioFocusRequest](https://developer.android.com/reference/android/media/AudioFocusRequest)
@@ -394,16 +397,18 @@ Owner direction, 22 December 2026: implement audio focus together with event wir
 
 ### 19.1 Ownership and semantic boundary
 
-L8 owns coherent activity context, visual attention and contextual control binding; AUD owns playback/capture leases, authorized roles, actual graph state and enforcement. An activity may be visually foreground without audio focus, or audible without a visible panel. Home or Nina minimization does not implicitly release audio or grant capture. Functional clients request focus directly from AUD; L8 is not a mandatory transport hop. L8 supplies context and consumes confirmed audio observations. Neither component writes the other's authoritative state.
+L8 owns coherent activity context, visual attention and contextual control binding; AUD owns playback/capture leases, authorized roles, actual graph state and enforcement. An activity may be visually foreground without audio focus, or audible without a visible panel. Home or Nina minimization does not implicitly release audio or grant capture. Functional clients request focus directly from AUD, and the System UI submits the user's volume and mute operations directly to AUD under the control binding L8 selected and L7 applied ([API §7](../IVX-API/IVX_Service_and_Interface_Contracts_v0.1.md#7-dynamic-control-protocol)). L8 is on neither path. L8 supplies context and consumes confirmed audio observations. Neither component writes the other's authoritative state.
 
 ```mermaid
 flowchart LR
   D[Radio / Navigation / Phone / Nina adapters] -->|typed focus requests| A[IVX Audio Manager]
   D -->|activity observations| E[L8 Experience]
-  E -->|activity context / authorized control intent| A
+  E -->|activity context, observation only| A
   A -->|confirmed focus / route / gain / capture observations| E
-  E -->|presentation and control projection| H[L7 System UI]
-  H -->|typed user intent| E
+  E -->|presentation decision and control binding| H[L7 System UI]
+  H -->|experience intent, applied acknowledgement| E
+  H -->|volume / mute under the applied binding| A
+  A -->|confirmed base gain and mute| H
   A <-->|enforce / observe| W[AGL / WirePlumber / PipeWire]
   E -. future ontology ports .-> M[Metis Director]
   A -. future audio domain ports .-> M
@@ -417,19 +422,19 @@ Logical names below are proposed, not frozen IDL. Inspect existing Artheia/Theia
 
 | Message | Producer → consumer | Meaning |
 |---|---|---|
-| ActivityContextChanged | L8 → AUD | Current activity identity/generation, selected presentation, context revision; no automatic playback grant |
-| RequestFocus / ReleaseFocus / RenewFocus | Registered functional adapter → AUD | Existing §8 lease contract; role assigned by trusted registration |
-| PlaybackIntentChanged | Functional service → AUD | Confirmed user play/pause/stop/source intent, not transient policy suspension |
-| FocusStateChanged | AUD → client and L8 | Pending/active/suspended/revoked/denied; confirmed enforcement and reason |
-| AudioStateChanged | AUD → L8 and relevant clients | Confirmed base gain, effective gain, mute, route, stream state and capture status as applicable |
-| AudioControlIntent | L7 → L8 → authorized AUD operation | User volume/mute intent associated with current applied control binding; reject stale binding |
-| AudioSnapshot | AUD → reconnecting consumers | Consistent current inventory, leases and observations with revision/cursor |
+| ActivityContextChanged | L8 → AUD | Current activity identity/generation, selected presentation, context revision. An observation: in this increment AUD records it for trace correlation only and grants, revokes or changes no gain because of it. AUD behaves the same when it is absent or stale (AUD-EXP-P06) |
+| RegisterStream / RequestFocus / RenewFocus / ReleaseFocus | Registered functional adapter → AUD | Existing §8 lease contract; role assigned by trusted registration |
+| PlaybackIntentChanged (§8 `ReportPlaybackIntent`) | Functional service → AUD | Confirmed user play/pause/stop/source intent, not transient policy suspension |
+| FocusStateChanged (§8 `FocusGranted`, `FocusDenied`, `FocusLost`, `FocusRestored`) | AUD → client and L8 | The §8 lease state (delayed, pending, active, suspended, released, revoked, denied); confirmed enforcement and reason |
+| AudioStateChanged (§8 `StreamStateChanged`, `AudioDeviceChanged`, `CaptureRevoked`) | AUD → L8, L7 and relevant clients | Confirmed base gain, effective gain, mute, route, stream state and capture status as applicable |
+| AudioControlIntent (§8 `SetUserVolume`, `SetUserMute`) | L7 → AUD | User volume/mute operation submitted by the System UI under the control binding L8 selected and L7 applied. It carries the binding identity and revision, and AUD admits it only under the binding that trusted policy last installed (API §7, service admission after a switch). L8 does not relay it, so volume and mute keep working while L8 is down, under the conservative native fallback (AUD-EXP-P06). In this increment the only control is the System UI's own master volume and mute; its binding is the fixed default, fenced by the AUD service epoch. Dial bindings (EXP §7) use the same fields later |
+| AudioSnapshot (§8 `GetSnapshot`) | AUD → reconnecting consumers | Consistent current inventory, leases and observations with revision/cursor |
 
 Carry authenticated source, service incarnation, activity/stream/session generation where applicable, correlation ID, monotonic observation/expiry and revision. Use independently scoped revisions; do not compare L8 and AUD counters as one clock. Snapshot plus deltas must have a consistent cursor or equivalent reconciliation; no ordering assumption across RPC streams. Fence stale replies, deduplicate requests, bound queues, reject unknown roles, do not replay commands on reconnect. Publish actual applied state only after backend confirmation; pending/failed/unknown distinct. Do not feed an observation back as a new command. L8 must not block presentation on audio event delivery; AUD must not block native playback on L8 availability. No PCM on the event interface.
 
 ### 19.3 First end-to-end slice
 
-Implement a separately testable AUD policy component and backend adapter, integrate with the existing L8 reference and System UI host, and provide registered Radio/media and Navigation prompt clients (fixtures acceptable where real functional adapters are not ready). Use existing native feature registry and generation fencing; do not add feature-specific policy to QML. A host simulation backend is explicitly labelled simulated; then exercise actual PipeWire streams on the AGL virtual target or documented bench target. Inspect pinned AGL audio service and WirePlumber ownership before choosing graph control; do not run two policy writers.
+Implement a separately testable AUD policy component and backend adapter, integrate with the existing L8 reference and System UI host, and provide registered Radio/media and Navigation prompt clients (fixtures acceptable where real functional adapters are not ready). Use existing native feature registry and generation fencing; do not add feature-specific policy to QML. Recommended placement for this increment: a plain C++ policy library with no Qt, PipeWire or transport dependency, built and tested in the existing Bazel workspace beside `//experience` in ivx-hmi, with the backend behind an adapter interface (simulated first, PipeWire second). That matches the pinned C++ toolchain and the L8 reference, and it needs no new daemon. The `ivx-audio` repository and the daemon and IPC split of §3 and §8 follow once this contract has run. AUD-ADR-014 (Go policy core) stays under review and is not adopted by this increment. A host simulation backend is explicitly labelled simulated; then exercise actual PipeWire streams on the AGL virtual target or documented bench target. Inspect pinned AGL audio service and WirePlumber ownership before choosing graph control; do not run two policy writers.
 
 Sequence: user starts Radio through its authorized functional path; Radio requests GAIN; AUD confirms grant and actual stream state; L8 observes audio state. User selects Navigation via launcher; L8 applies presentation through L7 without stopping Radio. Navigation requests GAIN_TRANSIENT_MAY_DUCK for a valid bounded prompt; AUD applies attenuation and confirms before prompt playback; L8 receives observation, retaining Navigation visual attention. Prompt completes or expires; AUD releases only that lease and recomputes from current user intent. Volume changes during ducking are applied to base gain and reflected in the control projection. Radio remains selected for audio independently of visual selection.
 

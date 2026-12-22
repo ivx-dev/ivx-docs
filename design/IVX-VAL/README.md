@@ -19,7 +19,7 @@
 ## Start here
 
 1. Implement a versioned test register and the golden traces for EXP dial remapping, agent crash, audio capture interruption and read-only vehicle denial.
-2. Add real host CI to the implementation repositories; a missing CI workflow is NOT_RUN, never PASS.
+2. Host CI runs in the implementation repositories (shared `host.yml`, on push). Add a target tier; a tier with no run is NOT_RUN, never PASS.
 3. Validate source/target provenance before promoting simulation evidence to Pi 4, Q6A, receiver or vehicle claims.
 4. Use the existing [run record template](../../validation/run-record.md) and [validation index](../../validation/) for recorded evidence.
 

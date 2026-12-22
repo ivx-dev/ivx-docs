@@ -2,13 +2,13 @@
 
 **Current:** [IVX-IMP-001 v0.2 — Implementation Roadmap](IVX_Implementation_Roadmap_v0.2.md)
 
-**Status:** Practical proposed delivery roadmap for design review; implementation, CI and board tests not claimed.
+**Status:** Practical proposed delivery roadmap for design review. Host CI runs in every implementation repository; target and board tests are not claimed.
 
 **Priority:** Medium for the document; P0 for first repository, CI and host-test bootstrap.
 
 ## What it contains
 
-- Seven repositories in the 20 December inventory. Only ivx-docs had committed workflows. See §6 for scope.
+- Nine repositories in the 22 December inventory, each running the shared host workflow on push. See §2 and §6.
 - Explicit distinction between observed repos, proposed new component repositories and external Nina/Perotheia dependencies.
 - Proposed integration workspace layout and pinned SHA manifest in `ivx`.
 - M0–M6 milestones plus parallel Pi4/Q6A hardware qualification paths, exit criteria and dependency graph.
@@ -22,6 +22,6 @@
 
 ## Next step
 
-Confirm ownership and pin the API/SEC baseline; create the L8 simulator repository and a first Qt shell/test harness with real PR checks. Work remains scoped to verified availability; do not imply licensed receivers, target boot or HAL compatibility are complete.
+Decide where L8 lives (ivx-experience holds the preference reducer, ivx-hmi `experience/` the running reference) and settle the open M0 acceptance question on S03/S04/S07/S08. Until M0 closes, work is committed to `main` without pull requests, with evidence recorded per commit. Work remains scoped to verified availability; do not imply licensed receivers, target boot or HAL compatibility are complete.
 
 Previous revision · [v0.1](IVX_Implementation_Roadmap_v0.1.md)

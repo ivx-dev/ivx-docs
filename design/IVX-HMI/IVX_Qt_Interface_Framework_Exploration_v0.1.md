@@ -2,8 +2,8 @@
 
 **Status:** implementation research; **no adoption decision or verified Qt IF build**  
 **Date:** 2026-12-21  
-**IVX conceptual baseline:** [IVX UX Architecture v0.3-draft](https://github.com/ivx-dev/ivx-docs/pull/12) (under review; proposed agency changes are not normative)  
-**Experiment source:** [ivx-hmi PR #1](https://github.com/ivx-dev/ivx-hmi/pull/1) (draft; source-only)
+**IVX conceptual baseline:** [IVX UX Architecture v0.3-draft](IVX_UX_Architecture_v0.3-draft.md) (proposed agency changes are not normative)  
+**Experiment source:** ivx-hmi [`experiments/qtif-radio`](https://github.com/ivx-dev/ivx-hmi/tree/main/experiments/qtif-radio) (merged from PR #1 on 22 December; source-only, not built)
 
 ## 1. Purpose and boundaries
 
@@ -55,14 +55,14 @@ The Metis radio LLP composition remains an associated part of radio-backend and 
 
 **Prototype scaffold:** [ivx-hmi draft PR #1](https://github.com/ivx-dev/ivx-hmi/pull/1), experiments/qtif-radio. Files: synthetic radio.qface, modern CMake entry invoking qt_ifcodegen_add_qml_module(frontend) and qt_ifcodegen_add_plugin(backend_simulator), plus instructions and evidence limitations.
 
-**Build-environment inspection:** ivx-hmi main (tree 6d743954342f1e0c52d8aebc0467796989ab6e7f) already pins Qt **6.12.0** (qtbase, qtdeclarative, multimedia, QtWayland, SVG, shader tools and ICU), GCC **15.3.0** from ivx-toolchain and a Bazel-owned CMake 3.31.1/Ninja 1.12.1 smoke. **Qt InterfaceFramework and ifcodegen are not in that pinned SDK archive list.** The current local container also lacks the Qt 6 SDK and Bazel launcher, and GitHub source cannot be cloned from it due DNS restrictions. Therefore **there was no successful Qt IF configure, build, code generation, runtime test or QEMU run**. Do not equate scaffold creation with a built prototype. No Qt IF CI pass is claimed.
+**Build-environment inspection:** ivx-hmi main (commit 6d74395) already pins Qt **6.12.0** (qtbase, qtdeclarative, multimedia, QtWayland, SVG, shader tools and ICU), GCC **15.3.0** from ivx-toolchain and a Bazel-owned CMake 3.31.1/Ninja 1.12.1 smoke. **Qt InterfaceFramework and ifcodegen are not in that pinned SDK archive list.** The current local container also lacks the Qt 6 SDK and Bazel launcher, and GitHub source cannot be cloned from it due DNS restrictions. Therefore **there was no successful Qt IF configure, build, code generation, runtime test or QEMU run**. Do not equate scaffold creation with a built prototype. No Qt IF CI pass is claimed.
 
 | Experiment | Required evidence | Status |
 |---|---|---|
 | QTIF-E01 | Pin matching Qt IF 6.12 generator, runtime, license and host tools in Bazel-managed dependency closure | **BLOCKED** — not provisioned |
 | QTIF-E02 | Generate/build radio.qface frontend and QML types under Bazel/CMake; inspect generated artifacts | **NOT_RUN** |
 | QTIF-E03 | Generate/build simulator, test dynamic backend discovery/missing backend | **NOT_RUN** |
-| QTIF-E04 | Load native radio-app .so in separate Qt app host under native AGL, launch/return home | **NOT_RUN** |
+| QTIF-E04 | Load native radio-app .so in IVI Core (the accepted plugin model) with the generated frontend, under native AGL, launch/return home | **NOT_RUN** |
 | QTIF-E05 | Bridge QIfServiceInterface to bounded WASM adapter and show trap/timeout containment | **NOT_RUN** |
 | QTIF-E06 | Register radio LLP composition with Metis director RPC; test restart/absence | **NOT_RUN** |
 | QTIF-E07 | Tune intent → decision → service outcome → UX state snapshot → L8 applied binding; stale/replay negative tests | **NOT_RUN** |

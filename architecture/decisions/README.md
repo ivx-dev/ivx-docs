@@ -15,10 +15,10 @@
 | [Validation v0.2 §11](../../design/IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.2.md#11-architecture-decision-register-and-open-items) | VAL-ADR-001–010 | Evidence tiers, deterministic testing, CI and acceptance · reviewed v0.1 decisions, revised gates for review |
 | [Experience v0.2 §17](../../design/IVX-EXP/IVX_Experience_Orchestration_v0.2.md#17-architecture-decision-register) | EXP-ADR-001–021 | Deterministic L8, activity lifecycle, attention, CBM, synchronized binding and recovery; details proposed for review |
 | [Native Infotainment v0.1 §6](../../design/IVX-INF/IVX_Native_Infotainment_Architecture_v0.1.md#6-implementation-map-and-decisions) | INF-ADR-001–004 | Proposed service ownership, card composition, FM confirmation and navigation providers |
-| [HMI v0.2 §16](../../design/IVX-HMI/IVX_HMI_Architecture_v0.2.md#16-architecture-decision-register) | HMI-ADR-001–029 | Activity, dynamic controls, native presentation, persona and content isolation |
+| [HMI v0.2 §16](../../design/IVX-HMI/IVX_HMI_Architecture_v0.2.md#16-architecture-decision-register) | HMI-ADR-001–031 | Activity, dynamic controls, native presentation, persona and content isolation |
 | [Audio v0.1 §17](../../design/IVX-AUD/IVX_Audio_Architecture_v0.1.md#17-architecture-decision-register) | AUD-ADR-001–017 | Playback, capture, interruption policy and backend enforcement |
 | [Vehicle v0.1 §12](../../design/IVX-VEH/IVX_Vehicle_Integration_v0.1.md#12-architecture-decisions) | VEH-ADR-001–013 | Observations, live access, capability authorization and cluster independence |
-| [Intelligence v0.1 §14](../../design/IVX-AI/IVX_Intelligence_Architecture_v0.1.md#14-architecture-decisions) | AI-ADR-001–016 | Nina’s external contract, native fallback, memory and task recovery |
+| [Intelligence v0.1 §14](../../design/IVX-AI/IVX_Intelligence_Architecture_v0.1.md#14-architecture-decisions) | AI-ADR-001–017 | Nina’s external contract, native fallback, memory and task recovery |
 
 HMI entries 002–021 use abbreviated numbers in the source. Use the HMI-ADR prefix when referring to them across subsystems. The [Software Stack review](../../design/IVX-SW/consistency-review-v0.3.md#resolution-of-the-architecture-review) records earlier cross-subsystem resolutions.
 
@@ -32,11 +32,11 @@ HMI entries 002–021 use abbreviated numbers in the source. Use the HMI-ADR pre
 
 | Question | Current decision and consequence | Detail still open |
 |---|---|---|
-| Can the cockpit run without Nina? | HMI-ADR-011 and AI-ADR-002–004 keep native operation, L8 policy and service authorization independent of the L6 runtime. | Adapter version negotiation and task revalidation |
-| Can a web surface execute an action? | HMI-ADR-022–029 separate the persona, native QML cards and external content. AI-ADR-014 limits executable content and bridge privileges. | Web engine, profile isolation and resource budgets |
+| Can the cockpit run without Nina? | Nina is a mandatory installed component (HMI-ADR-031), and HMI-ADR-011 and AI-ADR-002–004 keep native operation and service authorization working when her capabilities are lost. The [fault model](../IVX_Practice_Review_v0.1.md#fault-model-for-decision-5) says what continues for each loss. | Which native controls stay available without the Metis Director; adapter version negotiation and task revalidation |
+| Can a web surface execute an action? | HMI-ADR-022 and 024–031 separate Nina's native persona window, native QML cards and external web content (HMI-ADR-023, the persona WebView, is superseded). AI-ADR-014 limits executable content and bridge privileges. | Web engine for the content WebView, profile isolation and resource budgets |
 | What happens after a call? | AUD-ADR-009–010 preserve manual pause and require fresh activation and authorization for both assistants under SEC §6. AI-ADR-008 separates microphone, playback and conversation. | Lease durations, route transitions and measured interruption latency |
 | Can a comfort request reach a vehicle? | VEH-ADR-001–002, 010 and 012 keep live integration read-only behind the existing gateway and KUKSA. The external cluster retains critical composition. | Allowed readings, freshness limits and any later capability approval |
-| Who controls package updates? | [Software Stack §3.1](../../design/IVX-SW/IVX_Software_Stack_v0.4.md#31-package-updates-and-recovery) assigns deployed transactions to Theia. AI-ADR-015 keeps that responsibility independent of Nina. | Installer binding, migration evidence and board repair |
+| Who controls package updates? | [Software Stack §3.1](../../design/IVX-SW/IVX_Software_Stack_v0.4.md#31-package-updates-and-recovery) assigns deployed transactions to Theia UCM; Mender only delivers the artifacts (IVX-PLT-003). AI-ADR-015 keeps that responsibility independent of Nina. | Installer binding, migration evidence and board repair |
 | Which projection receiver is required? | [Software Stack §6](../../design/IVX-SW/IVX_Software_Stack_v0.4.md#6-phone-and-projection) requires both CarPlay and Android Auto. Each needs its own acceptance record. | Receiver access and approved viewport for each |
 
 ## Recording a change

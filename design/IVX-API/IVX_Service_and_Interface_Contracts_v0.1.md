@@ -20,7 +20,7 @@ The first consumer of this specification is a desktop cockpit with a fake dial, 
 | API-01 | Each state, capability, decision and effect SHALL have one named authority. A typed connection SHALL constrain both direction and message set. |
 | API-02 | Establish caller identity, current scope and compatible versions before exposing data or admitting a command. Recheck at dispatch. Missing evidence SHALL fail closed. |
 | API-03 | Receivers SHALL check generation and ordering before mutating state, including on loss, cancellation and timer expiry. |
-| API-04 | A subscription SHALL start with a scoped snapshot. A broken delta chain SHALL suspend dependent operations until reconciliation. |
+| API-04 | A client SHALL establish event delivery, then read a scoped snapshot that names the last event it includes, then apply only the contiguous later events (§3). A broken delta chain SHALL suspend dependent operations until reconciliation. |
 | API-05 | A logical request SHALL produce at most one dispatch within its deduplication scope. An uncertain effect SHALL never trigger automatic replay. |
 | API-06 | Admission, acknowledgement, confirmation and current state SHALL be independently observable. A terminal outcome SHALL remain immutable. |
 | API-07 | Relative inputs SHALL cross an applied binding barrier and retain their gesture target. Invalid or uncertain input SHALL never be reinterpreted. |
@@ -138,7 +138,7 @@ stateDiagram-v2
   Confirmed --> [*]
 ```
 
-**Admission.** Authenticate and resolve authority before looking up a result. Key the request record by principal, profile session, owner epoch, provider session and request ID. Compare the entire normalized operation, including target, parameters, preconditions and deadline. Same key and content returns the recorded phase to an eligible caller. Different content returns `CONFLICT` without altering the first record. A duplicate after a successful update must be recognized before rejecting its now-old expected revision.
+**Admission.** Authenticate and resolve authority before looking up a result. Key the request record by principal, profile session, service epoch, provider session, target and request ID. Compare the entire normalized operation, including target, parameters, preconditions and deadline. Same key and content returns the recorded phase to an eligible caller. Different content returns `CONFLICT` without altering the first record. A duplicate after a successful update must be recognized before rejecting its now-old expected revision.
 
 **Active versus retained work.** A terminal transition releases the active slot and keeps the original request and outcome available for authorized lookup. Reject conflicting work while an effect is uncertain. Require a verified snapshot for the same scope with a fresh sample, a new cursor and a newer revision before resuming. Never restore the old confirmed frequency on uncertainty. Historical outcomes remain unchanged.
 
@@ -167,7 +167,7 @@ stateDiagram-v2
 | 4 | Gesture ends. Revision 42 enters application. Event 13 arrives during the transition. | Discard it. A matching receipt through 14 fences delayed frames up to and including 14. Do not assign them to the new function. |
 | 5 | Fresh sequence 15 arrives under the synchronized map decision. | Only `ZoomStep` can reach the map camera. A duplicated 15 has no effect. A missing sequence suspends the binding until resynchronized. |
 
-**Revocation overrides the gesture latch.** L7 verifies the current service epoch, provider session, target, catalogue, profile and permission revision before offering a binding. When the authority changes, invalidate held, active, applying and deferred bindings together before the next event. Ignore old receipts, including those for a previously deferred switch. Re-enable input only through a fresh authorized decision and applied receipt. The service rechecks authority independently.
+**Revocation overrides the gesture latch.** L7 verifies the current service epoch, provider session, target, catalogue, profile and permission revision before accepting a binding that L8 offers. When the authority changes, invalidate held, active, applying and deferred bindings together before the next event. Ignore old receipts, including those for a previously deferred switch. Re-enable input only through a fresh authorized decision and applied receipt. The service rechecks authority independently.
 
 **Service admission after a switch.** The trusted binding owner fences the previous grant before enabling a replacement. The service must have the applied control, device session, L8 epoch, binding revision, capability, target, cut and expiry from trusted policy before dispatch. A caller repeating those values cannot install a grant. Delayed operations below the cut or under withdrawn bindings have no effect. The reference profile models a local policy check. A distributed deployment must qualify delivery, loss and fencing independently.
 

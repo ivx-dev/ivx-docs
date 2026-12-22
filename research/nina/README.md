@@ -2,7 +2,7 @@
 
 > **22 December update.** See the [automotive source and build audit](automotive-split.md) for the published Qt presenter, car gRPC and Live HTTP split, ontology and distribution gaps. The HTTP/SSE-only assessment below describes the original pins.
 
-[Engineering research](../README.md) · [Intelligence v0.1 §4](../../design/IVX-AI/IVX_Intelligence_Architecture_v0.1.md#4-nina-external-integration-contract) · [Implementation roadmap IMP-R05](../../design/IVX-IMP/IVX_Implementation_Roadmap_v0.2.md#10-decision-log-blockers-risk-treatment-and-stop-go-rules)
+[Engineering research](../README.md) · [Intelligence v0.1 §4](../../design/IVX-AI/IVX_Intelligence_Architecture_v0.1.md#4-nina-external-integration-contract) · [Implementation roadmap IMP-R05](../../design/IVX-IMP/IVX_Implementation_Roadmap_v0.2.md#10-decision-log-blockers-risk-treatment-and-stopgo-rules)
 
 **Question.** What external surface does Nina expose today? How does each interface proposed in IVX-AI §4 map onto it?
 
