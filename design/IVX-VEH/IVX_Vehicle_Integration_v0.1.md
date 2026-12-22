@@ -113,8 +113,11 @@ The example path reflects a possible VSS catalog; validate it against the deploy
 | Driver/passenger temperature setpoint | Readback of existing configured target, if available | Distinguish target from measured effect; read-only |
 | Fan speed | Readback only | Physical percentage versus UI levels |
 | Vehicle power/energy | Optional status | Whether present on actual vehicle |
+| Seat occupancy, per position | Who is where for Nina's cabin rules (presence only, never who), through the projection like any observation | Whether the vehicle reports it at all and for which seats; taken, empty and not known kept apart; a sensor that blinks |
 | Steering-wheel media keys | Input only if actual mapped interface exists | Never synthesize from ESP32 detents |
 | Media volume | Local audio service state | Do not create a VSS/mixer feedback loop |
+
+Speed, gear and the drive's readiness have one more consumer: the vehicle observer sets the car's state in the platform's State Management from them (IVX-EXP §9), on every change and at least once a second, and says nothing when it cannot stand by an observation. No other consumer works the car's state out from speed or gear.
 
 Build an actual vehicle signal matrix with exact VSS revision/path, provider, type/unit, read grant, age limit, mapping evidence, default state and responsible owner. No mapping is accepted solely because a VSS catalog defines it.
 
