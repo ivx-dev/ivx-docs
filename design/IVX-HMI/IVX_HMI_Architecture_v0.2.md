@@ -505,7 +505,15 @@ Inside the host: the plugin host runs the module, and the presenter (the module)
 
 Shown so far, once, in an emulator guest set up by hand (s-231e13df step 5): the System UI restarted while the radio played, the sound went on and the card showed it playing; the host killed while it played, muted within 0.3 s and the view said its state may be old. Not shown: the supervisor in the owner's role, which waits for Theia's answers on a child that is not a Theia node and on starting and stopping a child at run time (PLT-002 §4).
 
-**The wire.** Qt GRPC with Qt Protobuf is the candidate for the view's wire, and then for the audio port: typed messages, streaming, and the same definitions for the Qt side, the Go host and a C++ service. Checked on 22 December 2026 against the emulator image and its SDK:
+**The wire.** Decided by the owner on 22 December 2026: HTTP with a server-sent stream is not kept. It is a valid way to talk across languages, but every route, body shape and event form on it is a convention of ours that nothing checks, and we do not want that overhead. The view's wire, and after it the audio port, carry **protobuf messages defined once in `.proto` files**:
+
+| End | Encoder |
+|---|---|
+| The System UI (QML through IVI Core's model object) | Qt Protobuf, with Qt GRPC as the client |
+| A Go process (the plugin host, Nina) | Go's protobuf |
+| A C or C++ service (the audio service, native parts) | nanopb, as Theia and IVX's native contract stack use it: it encodes almost in place and is much faster than the general library, at the price of a fixed upper bound for every array and string, which a contract on a head unit should state anyway. It is the same wire format, so the three ends understand each other |
+
+Every repeated field and string therefore has a stated bound in the message's options file, and a message that does not fit is refused, not cut. Qt GRPC is the candidate for carrying the messages (calls and streams, generated on each side); what is open is only how, and one proof answers it before the first interface is converted. Checked on 22 December 2026 against the emulator image and its SDK:
 
 | Question | Found |
 |---|---|
@@ -515,5 +523,6 @@ Shown so far, once, in an emulator guest set up by hand (s-231e13df step 5): the
 | Code generators? | **Missing from the SDK**: `qtprotobufgen` and `qtgrpcgen` are in neither sysroot, so a Qt client cannot be generated with it yet |
 | Host build? | Not checked: the Bazel build's Qt needs the same module |
 | Licence | As the image's licence manifest records it for `qtgrpc`: commercial, or LGPL-3.0-only, or GPL-2.0-only |
+| nanopb? | `libprotobuf-nanopb0` 0.4.9.1 is in the image; IVX's native contract stack (ivx `sitl/native`) already generates its messages with it |
 
-Before any interface is converted, one proof on the image: a generated Qt client in QML against a Go server on a Unix socket, with a snapshot call and a server stream, the caller's identity established the way the audio port needs it, and the memory of both ends measured. The lifecycle ownership above does not wait for it: it holds on today's wire.
+Before the first interface is converted, one proof on the image (s-1fe70fc0): a generated Qt client in QML against a Go server and against a C++ server that encodes with nanopb, on a Unix socket, with a snapshot call and a server stream; the three encoders shown to agree byte for byte on bounded messages; the caller's identity established the way the audio port needs it; and the memory of each end measured. For the audio port the proof also weighs the lighter form, the same protobuf messages as packets on today's socket, against Qt GRPC. The lifecycle ownership above does not wait for it: it holds on today's wire, which stays until its replacement is proved and no further convention is built on it.
