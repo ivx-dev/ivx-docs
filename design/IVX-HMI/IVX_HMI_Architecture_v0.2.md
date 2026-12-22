@@ -474,7 +474,7 @@ Settled by the first plugin, the internet radio (`web-radio`; the Qt fixture kee
 
 Decided since, and then reversed by the owner on the same day: plugin hosts were to stay systemd's, for socket activation and for the audio service identifying them by their unit's control group. They go under Theia's supervisor with everything else IVX brings; what that needs from the supervisor is listed in PLT-002 §4. One open point closes with it, and was sharpened on the same day (§19.2): a disabled plugin's host is stopped by its supervisor because the platform's record says the plugin is disabled, not on IVI Core's request.
 
-Still open: what the person can do when a plugin's view cannot be loaded while its host plays (the host is the supervisor's and goes on; the master mute works, and a stop from the System UI's own controls is not specified yet); which of two media features gets Home's one media slot (by `order` for now; by L8's selection once the reference carries it); signed listings and installing after the image is built; separate users for the view's and Nina's sockets; the frozen form of the audio port (the first one is a local socket with the message names of IVX-AUD §8; its typed form follows when the message set has settled, as protobuf on the same wire as the view's, §19.2; it is not a Theia contract, because Theia's transport is used only to reach Theia's services).
+Still open: what the person can do when a plugin's view cannot be loaded while its host plays (the host is the supervisor's and goes on; the master mute works, and a stop from the System UI's own controls is not specified yet); which of two media features gets Home's one media slot (by `order` for now; by L8's selection once the reference carries it); signed listings and installing after the image is built; separate users for the view's and Nina's sockets; the frozen form of the audio port (the first one is a local socket with the message names of IVX-AUD §8; its typed form follows when the message set has settled: an Artheia interface of the audio service, which becomes a node like every backend, reached by the System UI over gRPC and by plugin hosts over Theia's transport, §19.2).
 
 ### 19.2 Three lifecycles, and the wire between view and presenter (owner's direction of 22 December 2026)
 
@@ -505,7 +505,37 @@ Inside the host: the plugin host runs the module, and the presenter (the module)
 
 Shown so far, once, in an emulator guest set up by hand (s-231e13df step 5): the System UI restarted while the radio played, the sound went on and the card showed it playing; the host killed while it played, muted within 0.3 s and the view said its state may be old. Not shown: the supervisor in the owner's role, which waits for Theia's answers on a child that is not a Theia node and on starting and stopping a child at run time (PLT-002 §4).
 
-**The wire.** Decided by the owner on 22 December 2026: HTTP with a server-sent stream is not kept. It is a valid way to talk across languages, but every route, body shape and event form on it is a convention of ours that nothing checks, and we do not want that overhead. It also gives nothing that gRPC lacks and lacks what gRPC has: on HTTP/1.1 every call waits for its own connection and the event stream holds another, where gRPC carries calls and streams side by side on one connection, each either awaited or not. Both faults of the first target run came from exactly this: an event form that only one side knew, and a plugin host that was never found again once Qt had used up its six connections to it (s-231e13df step 5). The view's wire, and after it the audio port, carry **protobuf messages defined once, in Artheia's language** (`.art`), as IVX's contract profile already is (IVX-API-001): Artheia's generator writes the `.proto` and the bounds file from the model, and each end's code is generated from that `.proto`. Nobody writes a `.proto` by hand, and the System UI, a plugin's host and a C++ service cannot disagree about a message. Using the language and its generator does not make an interface a Theia contract: the transport to Theia's own services stays Theia's, and these messages travel on IVX's wire.
+**The lower part of a plugin is an Artheia node (owner's direction of 23 December 2026).** Whatever runs under Theia's supervisor has to be in the supervisor's tree and in the network graph, and both are generated from the Artheia model. So a backend that IVX brings (a plugin host, the audio service, the vehicle observer) is declared as a node, not started as a foreign program:
+
+| What the model gives a backend | From the language (`art-lang-grammar`, Artheia `82dbf93`) |
+|---|---|
+| Its place in the process tree | A `composition` is one process; a `cluster` is what is installed together; the supervisor's tree and `executor.json` are generated from them |
+| Its address | `tipc type=… instance=…` on the node; a node type used several times is a `prototype` that replaces only the address |
+| Supervision | `reporting = true`: the supervisor's watchdog sees its heartbeat, and it can be started, stopped and restarted through the supervisor's control surface (`StartChild`, `TerminateChild`, `RestartChild`, `DeleteChild`) |
+| Its interfaces | Ports of four kinds on two interface flavours: `server`/`client` on a `clientServer` interface (a call and its answer), `sender`/`receiver` on a `senderReceiver` interface (published data) |
+| Its settings | `config` and `params`, kept by Theia's persistency |
+| Its messages | `message` and `enum`, from which the `.proto` is generated: the same definitions the System UI and a Go process use |
+
+For a plugin this reads: one node type `PluginHost` with a `server` port for the view's calls (the snapshot, an action), a `sender` port for its events, a `client` port to the audio service; each plugin is a prototype of it with its own address, in a composition of its own, so that it is one process the supervisor restarts alone. The plugin host is a Go program, so it is a node of Theia's Go runtime (working on a branch of Theia on 22 December, not merged).
+
+Which transport where follows from that:
+
+| Link | Transport |
+|---|---|
+| The System UI to a backend (a view to its plugin host, the volume control to the audio service) | gRPC, with Qt GRPC as the client. AGL still speaks plain HTTP in places; IVX does not copy that |
+| A backend to a backend (a plugin host to the audio service, anything to Theia's own services) | Theia's transport, the ports of the model |
+| Nina to a plugin's tools | MCP, her tool protocol |
+
+If Unix-domain sockets under gRPC give trouble on the target, the fallback for the first row is Theia's transport as well, which has streams, framed messages and broadcast.
+
+Open, each with the `theia` agent or the proof (s-1fe70fc0), none decided here:
+
+- **How the System UI's gRPC reaches a node.** Either each backend also serves gRPC on a socket of its own, or Theia's communication service, which today bridges gRPC to Theia's transport for external tools, does it for all of them, so that the System UI holds one connection.
+- **A plugin installed after the image was built** has no address and no place in a graph generated at build time. It needs a rule: an address range for plugin hosts and a child added at run time.
+- **Who may speak on Theia's transport.** A Unix socket tells a service who called; an address on Theia's transport does not, and on 22 December a second process that bound a node's address received its calls. Backends of different trust on one transport need that closed: the runtime refusing a second owner, and the system's access policy limiting who may open such a socket.
+- **The Go runtime** has no state machines and no tracing yet and is not merged.
+
+**The wire.** Decided by the owner on 22 December 2026: HTTP with a server-sent stream is not kept. It is a valid way to talk across languages, but every route, body shape and event form on it is a convention of ours that nothing checks, and we do not want that overhead. It also gives nothing that gRPC lacks and lacks what gRPC has: on HTTP/1.1 every call waits for its own connection and the event stream holds another, where gRPC carries calls and streams side by side on one connection, each either awaited or not. Both faults of the first target run came from exactly this: an event form that only one side knew, and a plugin host that was never found again once Qt had used up its six connections to it (s-231e13df step 5). The view's wire, and after it the audio port, carry **protobuf messages defined once, in Artheia's language** (`.art`), as IVX's contract profile already is (IVX-API-001): Artheia's generator writes the `.proto` and the bounds file from the model, and each end's code is generated from that `.proto`. Nobody writes a `.proto` by hand, and the System UI, a plugin's host and a C++ service cannot disagree about a message. Between the System UI and a backend they travel on gRPC; between backends, which are Artheia nodes (below), on Theia's transport.
 
 | From the one model | Generated with |
 |---|---|
