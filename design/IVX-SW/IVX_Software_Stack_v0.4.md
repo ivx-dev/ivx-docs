@@ -159,7 +159,7 @@ L4 owns pairing, device selection, reconnect, transport and per-profile grants. 
 
 ### Two required receivers
 
-Apple CarPlay and Android Auto are separate mandatory product capabilities. Each L4 receiver needs its own access, licensing, certification and viewport assessment. Establish a wired USB path first and evaluate wireless Wi-Fi/Bluetooth afterward. AAOS is an architectural reference. It supplies neither receiver.
+Phone projection is not mandatory. Android Auto is planned as an IVX feature plugin around a receiver runtime available without a licence fee; CarPlay is not planned for now. Each L4 receiver that is built needs its own access, licence terms and viewport assessment. Establish a wired USB path first and evaluate wireless Wi-Fi/Bluetooth afterward. AAOS is an architectural reference. It supplies neither receiver.
 
 ### Proposed common Projection Service
 

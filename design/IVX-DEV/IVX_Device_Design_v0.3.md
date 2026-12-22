@@ -49,6 +49,7 @@ The display layout is asymmetric; exact allocation of pixels between infotainmen
 | 004 Sipeed 6+1 USB microphone array | 1 | Selected | 16.69\* |
 | 005 RTL-SDR USB receiver | 1 | Proposed | 30–45\* |
 | 006 FlexRay gateway | 1 | Existing | Excluded |
+| 007 12 V UPS (carries the device through short supply interruptions) | 1 | Planned; part not selected | Not estimated |
 
 Prices are historical line totals, including both rotaries in row 002. Ordered subtotal: €380.37. Estimated core hardware total: €427.06–442.06. \*Microphone price is indicative from the supplied listing URL; SDR price is an unverified planning estimate. Supporting parts, additional shipping and taxes are excluded.
 

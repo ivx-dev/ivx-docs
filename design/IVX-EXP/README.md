@@ -6,7 +6,7 @@
 
 **Priority:** High.
 
-**Implementation:** `ivx-experience` is the logical L8 component: deterministic coordination, attention, activity, presentation and the logical Context Binding Manager (CBM). Today its selection reference runs in ivx-hmi `experience/` and the attention preference reducer is in the ivx-experience repository; the final placement is open. `ivx-hmi` does QML rendering, places and supervises Nina's separately windowed persona (`ivx.persona/1`), hosts the content WebView and handles physical input and feedback. Services remain authoritative for actions.
+**Implementation:** `ivx-experience` is the logical L8 component: deterministic coordination, attention, activity, presentation and the logical Context Binding Manager (CBM). It lives in ivx-hmi as the plain C++ package `experience/` (decided 22 December 2026); the attention preference reducer moves there from the ivx-experience repository. `ivx-hmi` does QML rendering, places and supervises Nina's separately windowed persona (`ivx.persona/1`), hosts the content WebView and handles physical input and feedback. Services remain authoritative for actions.
 
 The specification defines 19 sections, 21 architecture decisions, 14 work packages and 46 planned scenarios. It covers native operation when Nina's capabilities are lost, activity restoration, bounded temporary cards, synchronized dynamic rotary controls, calls and projection, privacy/vehicle context, failure cleanup and typed contract proposals.
 

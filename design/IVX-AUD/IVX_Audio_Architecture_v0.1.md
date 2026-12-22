@@ -255,7 +255,7 @@ WirePlumber/AGL integration selects authorized output and capture devices, manag
 
 Bluetooth A2DP sink handles phone media; AVRCP provides control/metadata; HFP hands-free handles call audio and SCO/eSCO transport. PBAP/MAP are connectivity services, not audio focus. Exact BlueZ/telephony backend and profile switching must be verified. Do not confuse A2DP media with HFP call audio. On call setup, coordinate profile/route transition and capture grant; if route fails, report failure and avoid leaking call audio to unintended devices. On hang-up restore eligible media route, not stale playback.
 
-CarPlay and Android Auto are mandatory projection experiences. Receiver adapters register distinct media, navigation, call and assistant roles when receiver contracts permit. If receiver exposes a composite stream, document limits and use receiver-supported focus/ducking controls; do not invent independent stream access. Prevent double attenuation between phone and host. Projection disconnect revokes all session grants. Wired-first/wireless-later remains proposed sequencing; receiver licensing and protocol access unresolved.
+Projection is not mandatory; Android Auto is planned as an IVX feature plugin and CarPlay is not planned for now. Receiver adapters register distinct media, navigation, call and assistant roles when receiver contracts permit. If receiver exposes a composite stream, document limits and use receiver-supported focus/ducking controls; do not invent independent stream access. Prevent double attenuation between phone and host. Projection disconnect revokes all session grants. Wired-first/wireless-later remains proposed sequencing; receiver licensing and protocol access unresolved.
 
 Web media is registered as a controlled playback client, with autoplay restricted and capture denied by default. Native and projected sources follow the same policy. No direct privileged bridge from external WebView.
 
@@ -315,7 +315,7 @@ So the image already applies the conflict the first increment is about (a naviga
 |---|---|---|
 | Per-stream policy gain and mute | IVX-AUD, on the client's own stream node | An IVX configuration fragment sets every role's lower-priority action to `mix`. WirePlumber still routes by role and still writes 1.0 on the loopback output nodes, which AUD never touches |
 | Pause | IVX-AUD tells the client through its functional path, and mutes the stream node if the client cannot pause or does not within a bound | WirePlumber's cork is off by the same fragment |
-| Master volume and mute | Open owner decision. Recommended: IVX-AUD on the default sink, with `agl-service-audiomixer` not started in the IVX image | Without the audiomixer the steering-wheel switches, balance, fade, bass and treble have no writer until AUD takes those signals in as read-only observations |
+| Master volume and mute | IVX-AUD, on the default sink (decided 22 December 2026) | `agl-service-audiomixer` is not started in the IVX image. Until AUD takes the steering-wheel volume and mute switches in as read-only observations, and owns balance, fade, bass and treble, those have no writer and the equalizer keeps its defaults |
 
 Not yet shown on a graph (AUD-EXP-P07): that the property AUD writes on a stream node multiplies with the volume a client sets on its own stream instead of being overwritten by it, and what an unregistered stream does. With every role on `mix` and Multimedia as the default role, an unregistered stream is audible at full level unless AUD mutes it.
 | C++ | Candidate for native PipeWire adapter or daemon where bindings require |
@@ -412,7 +412,7 @@ Numeric latency, acoustic quality and resource thresholds remain to be establish
 
 ## 18. Open items and references
 
-Open: the configuration and ownership of the audio stack in the pinned AGL 22.0.1 image (inspected on the emulator image, §14.1; not yet on the Pi 4, whose devices are also not inspected); who writes master volume and mute (§14.1); existing HAL and Perotheia IPC; audio output hardware; Sipeed array firmware/channel/DSP capabilities; Bluetooth telephony backend; projection receiver access; acoustic tuning; capture isolation; language selection; exact gain/priority/ramp/timeout values; process supervision and recovery; privacy policy and measurable acceptance thresholds.
+Open: the configuration and ownership of the audio stack in the pinned AGL 22.0.1 image (inspected on the emulator image, §14.1; not yet on the Pi 4, whose devices are also not inspected);  existing HAL and Perotheia IPC; audio output hardware; Sipeed array firmware/channel/DSP capabilities; Bluetooth telephony backend; projection receiver access; acoustic tuning; capture isolation; language selection; exact gain/priority/ramp/timeout values; process supervision and recovery; privacy policy and measurable acceptance thresholds.
 
 References supplied in preliminary research and project discussions (not independently revalidated in this revision):
 - [Android AudioFocusRequest](https://developer.android.com/reference/android/media/AudioFocusRequest)

@@ -238,7 +238,7 @@ Examples: destination card offers Start/Cancel; outgoing call card identifies re
 
 ## 10. Projection, audio and independent resources
 
-CarPlay and Android Auto are mandatory; wired USB first and wireless target remain proposed sequencing. Receiver service owns sessions, decode, input transport and audio/mic routing; HMI owns permitted presentation. Embedded alongside Nina is preferred only when receiver/certification permits. Full-screen fallback must preserve an approved exit path and restore native activity after disconnect. Do not overlay arbitrary content on a restricted projection surface or inject unsupported rotary events.
+Projection is not a mandatory capability. Android Auto is planned as an IVX feature plugin; CarPlay is not planned for now. Wired USB first and wireless target remain proposed sequencing. Receiver service owns sessions, decode, input transport and audio/mic routing; HMI owns permitted presentation. Embedded alongside Nina is preferred only when receiver/certification permits. Full-screen fallback must preserve an approved exit path and restore native activity after disconnect. Do not overlay arbitrary content on a restricted projection surface or inject unsupported rotary events.
 
 Keep activity, visual attention, touch/rotary focus, audio focus, microphone capture, FSTTM conversational floor and vehicle authorization distinct. Use the six agreed audio focus primitives (GAIN, GAIN_TRANSIENT, GAIN_TRANSIENT_MAY_DUCK, LOSS, LOSS_TRANSIENT, LOSS_TRANSIENT_CAN_DUCK). Navigation prompts may duck media; follow the two-assistant interruption and recovery rules in §6.2. Nina spoken output may resume only after focus, policy and intent re-evaluation. Manual pause remains authoritative. Prevent competing assistant capture and acoustic feedback. Detailed audio rules belong in IVX-AUD.
 
@@ -287,7 +287,7 @@ ApplicationPage {
 
 Illustrative API only. The structure first proposed here (shell/, modules/, apps/, integration/, with CMake presets) was not built. The ivx-hmi repository as it stands is `system-ui/` (shell, layout manager, presentation host, persona supervision), `ivi-core/` (registry, plugin and backend lifecycle), `experience/` (the L8 reference), `framework/` (the feature plugin interface), `features/` (feature packages, Radio first), `tools/feature/` (the feature generator) and `tests/`. Bazel is the build entry point; Qt's CMake runs behind it.
 
-Experience policy is the logical component `ivx-experience`; its reference implementation currently lives in ivx-hmi `experience/`, and its repository placement is open. Firmware belongs in ivx-firmware, domain implementations in corresponding service repositories, and platform integration in meta-ivx/meta-ivx-bsp and ivx-platform. These are planned ownership boundaries, not claims that all repositories exist.
+Experience policy is the logical component `ivx-experience`; it lives in ivx-hmi `experience/` as a plain C++ package with no Qt dependency. Firmware belongs in ivx-firmware, domain implementations in corresponding service repositories, and platform integration in meta-ivx/meta-ivx-bsp and ivx-platform. These are planned ownership boundaries, not claims that all repositories exist.
 
 ## 14. Implementation decomposition for coding agents
 

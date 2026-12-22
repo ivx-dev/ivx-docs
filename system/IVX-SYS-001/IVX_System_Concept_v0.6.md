@@ -20,7 +20,7 @@ The main console combines native applications on the left with Nina on the right
 |---|---|
 | Native infotainment | Navigation, media, FM radio, phone, contacts, settings, notifications and comfort interaction. |
 | Nina / Metis | Persistent context, conversation, agentic tasks and contextual presentation; local/cloud split to be designed. |
-| Phone integration | Bluetooth hands-free calling and media; Apple CarPlay and Android Auto are mandatory product capabilities. |
+| Phone integration | Bluetooth hands-free calling and media; Phone projection is not mandatory. Android Auto is planned as an IVX feature plugin around a receiver runtime available without a licence fee; CarPlay is not planned for now. |
 | Displays | Main console; optional auxiliary displays; supplementary remote virtual navigation output. |
 | Vehicle integration | An existing FlexRay gateway is assumed to feed KUKSA/VSS; its host interface and KUKSA provider are not yet identified. Live vehicle access is read-only. Label simulations separately. |
 | Deferred | Cabin camera and external surround-camera belt; future visualization and perception integrations. |
@@ -97,7 +97,7 @@ Retain the existing hardware abstraction rather than introducing a competing HAL
 
 Bluetooth HFP supports hands-free answer, reject, hang-up and call audio; A2DP provides media streaming; AVRCP provides control and metadata; PBAP provides contacts/call history; MAP provides messages where supported. Pairing, permissions and reconnection belong to the connectivity service.
 
-CarPlay and Android Auto project supported phone applications into the IVX UI. Both are mandatory product requirements. A proposed common Projection Service manages receiver sessions, video, audio, input, microphone routing and connection lifecycle. Prefer wired-first implementation, then wireless. Embedded projection beside Nina is preferred where permitted; full-screen projection and return to native UI are fallback modes. Receiver access, licensing, certification and viewport compatibility remain gates. AAOS is an architectural reference, not a projection protocol.
+CarPlay and Android Auto project supported phone applications into the IVX UI. Neither is a mandatory product requirement (owner decision, 22 December 2026): Android Auto is planned as an IVX feature plugin, and CarPlay is not planned for now because it needs Apple's MFi programme and an authentication chip. A proposed common Projection Service manages receiver sessions, video, audio, input, microphone routing and connection lifecycle. Prefer wired-first implementation, then wireless. Embedded projection beside Nina is preferred where permitted; full-screen projection and return to native UI are fallback modes. Receiver access, licensing, certification and viewport compatibility remain gates. AAOS is an architectural reference, not a projection protocol.
 
 ### Audio focus and conversation
 

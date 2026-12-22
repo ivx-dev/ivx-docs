@@ -35,11 +35,11 @@ Only then expand the common service backbone to real FM radio, media, Bluetooth 
 | [meta-ivx-bsp](https://github.com/ivx-dev/meta-ivx-bsp) | **Exists** | Layer configuration and target descriptions | Pi 4/Q6A machine-specific recipes, overlays, firmware/machine configuration and board tests; first commit = explicit target matrix and checked machine overrides |
 | [ivx-device](https://github.com/ivx-dev/ivx-device) | **Exists** | Prototype BOM and checks | Versioned BOM, physical wiring, panel, power, mic, SDR and dials; first commit = known-vs-unverified hardware manifest |
 | [ivx-hmi](https://github.com/ivx-dev/ivx-hmi) | **Exists** | System UI, IVI Core, the L8 reference (`experience/`), the feature generator and the Radio feature package, persona supervision (`ivx.persona/1`), host tests under Bazel | Qt/QML shell, native cards, activity surfaces, placement and supervision of Nina's separately windowed persona, the content WebView host and input feedback |
-| [ivx-experience](https://github.com/ivx-dev/ivx-experience) | **Exists** | The M0 attention-claim preference reducer (EXP §5.1) with a host simulator and stress tests, built with CMake | See the note on L8 below |
+| [ivx-experience](https://github.com/ivx-dev/ivx-experience) | **Exists** | The M0 attention-claim preference reducer (EXP §5.1) with a host simulator and stress tests, built with CMake | Moves into ivx-hmi `experience/`; the repository is then frozen (see the note on L8 below) |
 | [ivx-toolchain](https://github.com/ivx-dev/ivx-toolchain) | **Exists** | The pinned C++ toolchain as a Bazel module (GCC 15.3.0, glibc 2.43, matching AGL 22.0.1) | Toolchain and SDK launchers shared by ivx and ivx-hmi |
 | [ivx-dev/.github](https://github.com/ivx-dev/.github) | **Exists** | Org profile and the shared reusable `host.yml` workflow | Shared CI **reusable workflow templates**, issue/PR templates, contribution guidance; first commit = reusable lint/contract workflows (opted into by callers) |
 
-**L8 lives in two places today.** `ivx-experience` holds the preference reducer for attention claims. The selection, acknowledgement and projection contract that the System UI actually runs is the reference in ivx-hmi `experience/`. They are parts of one logical L8 and neither calls the other yet. Which repository L8 settles in, and which of the two G0 and G1 evidence binds to, is open.
+**L8 lives in ivx-hmi (decided 22 December 2026).** It is a small component with many interfaces into the HMI, so it stays beside it as the plain C++ package `//experience` (no Qt), which keeps it separately buildable and testable. The preference reducer for attention claims, still in `ivx-experience` today, moves there; after the move that repository is frozen and G0 and G1 evidence binds to ivx-hmi. "ivx-experience" remains the name of the logical component in the design documents.
 
 **Planned repositories, not observed** (do not link to a non-existent remote as though created):
 
@@ -85,7 +85,7 @@ ivx-workspace/                           # developer checkout, not a new repo
 ├── ivx-hmi/                              # existing: Qt/QML presentation
 │   ├── src/{shell,activities,components,persona,webcontent,dials}/
 │   ├── qml/ ├── assets/ ├── tests/ └── cmake/
-├── ivx-experience/                       # proposed: deterministic L8
+├── ivx-experience/                       # superseded: L8 is ivx-hmi `experience/`
 │   ├── contracts/ ├── src/{activity,attention,bindings,presentation}/
 │   ├── tests/{unit,contract,scenario,fault}/ └── simulator/
 ├── ivx-platform/                         # proposed: bounded host platform adapters
@@ -191,10 +191,10 @@ These criteria are mandatory for G0 in addition to the existing VAL-G0 requireme
 | M0-AC03 | Artheia .art models from the reviewed IVX-API baseline are the interface source of truth. Generate and compile typed interfaces through the build; do not hand-create competing schemas or silently alter the contract. | Validate models, generate types, compile producer and consumer, run compatibility and negative contract tests; record model and generated descriptor hashes. |
 | M0-AC04 | Integrate the pinned Theia runtime as a Bazel module and demonstrate a real host runtime path between typed components. Verify the actual upstream rig/generator API at the pinned revision rather than assuming documentation examples work. | Build and execute a minimal typed request/result path using Theia; record runtime revision and configuration. An in-process fake alone does not satisfy this criterion. Preserve local typed runtime evidence; additionally one Theia supervisor with two independently restartable children SHALL exchange generated RemoteCodec/Protobuf over actual AF_TIPC per PLT-COM-T01. Report remote NOT_RUN/BLOCKED separately; no local fallback. |
 | M0-AC05 | SITL is the first executable integration target. Use the same production L8 policy, native QML components and typed service boundaries intended for physical targets. Simulate external hardware, providers and Nina through explicit adapters; no separate cockpit policy or direct UI-to-fake-state shortcuts. | Headless deterministic scenario and minimal interactive native smoke path exercise shared production targets; demonstrate one dial-to-radio request and authoritative result with fake hardware/provider. |
-| M0-AC06 | Every implementation task has a bounded owner, prerequisites, design/contract reference, deliverables, executable positive and negative acceptance tests, non-goals and evidence tier. | Reviewable task and commit records and CI evidence linked from the G0 ledger (ivx [`integration/g0.md`](https://github.com/ivx-dev/ivx/blob/main/integration/g0.md)); existing S01–S08 scenarios retained and rerun through the integrated host path. |
+| M0-AC06 | Every implementation task has a bounded owner, prerequisites, design/contract reference, deliverables, executable positive and negative acceptance tests, non-goals and evidence tier. | Reviewable task and commit records and CI evidence linked from the G0 ledger (ivx [`integration/g0.md`](https://github.com/ivx-dev/ivx/blob/main/integration/g0.md)); the eight original S01–S08 traces retained in CI, and S01, S02, S05 and S06 rerun through the integrated host path. S03, S04, S07 and S08 need owners that M0 does not build (call and capture, audio focus, profile identity, the package journal). Their integrated reruns are gate items of M4, M2, M4 and M5; the G0 ledger lists them NOT_RUN with that milestone, and they do not hold G0 open (decided 22 December 2026). |
 | M0-AC07 | Reproducible integration and explicit gate status. Existing source-lock, bootstrap, shared CI and hardware inventory obligations remain. | Independent clean checkout reproduces dependency SHAs and normalized golden traces; report each criterion as PASS, FAIL, BLOCKED or NOT_RUN with evidence. No hardware, production IPC security or receiver qualification inferred from host success. |
 
-**Execution order:** (1) IMP-WP01/02: pinned Bazel workspace and CI; (2) IMP-WP03: Artheia generation and contract checks; (3) IMP-WP04/17: Theia runtime smoke and shared L8 SITL path; (4) IMP-WP05/06: minimal native Qt/QML smoke and dial binding integration; (5) rerun S01–S08 and publish G0 evidence. Hardware inventory and platform investigation may proceed in parallel. Do not start a standalone graphical cockpit prototype before the build/contract/runtime foundation is demonstrated.
+**Execution order:** (1) IMP-WP01/02: pinned Bazel workspace and CI; (2) IMP-WP03: Artheia generation and contract checks; (3) IMP-WP04/17: Theia runtime smoke and shared L8 SITL path; (4) IMP-WP05/06: minimal native Qt/QML smoke and dial binding integration; (5) rerun S01, S02, S05 and S06 through the integrated path, keep the eight original traces green, and publish G0 evidence. Hardware inventory and platform investigation may proceed in parallel. Do not start a standalone graphical cockpit prototype before the build/contract/runtime foundation is demonstrated.
 
 The Godwit [simulator guide](https://github.com/trailcurrentoss/TrailCurrentGodwit/blob/main/hmi/docs/simulator.md) is a reference for desktop interaction and simulated inputs, not an authority for IVX architecture, build tooling or control policy. Full cockpit layout, native application surfaces and broader interactive scenarios belong to M1. If an upstream dependency prevents a mandatory M0 criterion from passing, record the blocker and stop the affected workstream rather than silently substituting another stack.
 
@@ -280,7 +280,7 @@ Tests are specified by **contract and evidence tier**, not just by test runner. 
 | **Property/fuzz/negative (nightly + sensitive PRs)** | Fail-closed under malformed and adversarial inputs | Duplicate/out-of-order USB event, session collision, expired auth, web bridge injection, unknown schema, lost ack, race after manual correction |
 | **Desktop HMI (PR/continuous)** | Render and layout behavior under controlled environment | 1280×400 QML, card expand/dismiss, persona crash, web isolation; **not** receiver/board approval |
 | **Platform qualification (nightly/lab)** | Actual board and image integration | PLT-T01–09, SW T1–T2, panel/touch transform, SDR FM, AEC measurement, PipeWire/WirePlumber, reconnect and suspend |
-| **Phone and receiver (licensed lab)** | Real profile and vendor-permitted projection | CON-T01–10, mandatory distinct CarPlay and Android Auto tests, authorized viewport and call handoff |
+| **Phone and receiver (licensed lab)** | Real profile and vendor-permitted projection | CON-T01–10, distinct tests for each receiver that is built (Android Auto first), authorized viewport and call handoff |
 | **Vehicle read-only (simulator + bench)** | Trust and freshness behavior | VEH-Txx, SW T7, live gateway mapping; no write, independent cluster |
 | **OTA recovery (isolated lab)** | Authenticated update and data survivability | SW T6, PLT-T06–07, invalid signed set, power cuts during activation and migration |
 | **End-to-end release** | Integrated product candidate readiness | SW T1–T7, EXP-T01–46 relevant tiers, traceable blockers and per-target evidence |
@@ -333,9 +333,9 @@ Each implementation task must include **one accountable repository and smallest 
 | IMP-WP01 | `ivx` | Manifest schema, lock validation, `doctor`/bootstrap stub with test | Independent repo SHA checks and clean checkout |
 | IMP-WP02 | `ivx-dev/.github` | Reusable docs/host verification and PR template | Sample caller passes; pin action sources |
 | IMP-WP03 | `ivx-docs` | Maintain reviewed API/SEC baseline and bind implementation evidence to versions | API-T01–10 and SEC-T01–28 mapped to owners. Verify trust, limits, compatibility and transport per candidate. |
-| IMP-WP04 | `ivx-experience` (exists; see §2 on L8) | Deterministic activity/attention reducer, fake event source | EXP-WP01–03/13, scenario S01/S02 |
+| IMP-WP04 | ivx-hmi `experience/` (§2 on L8) | Deterministic activity/attention reducer, fake event source | EXP-WP01–03/13, scenario S01/S02 |
 | IMP-WP05 | `ivx-hmi` | Minimal Qt/QML native shell and cards with fake service states | Host QML smoke, no Nina dependency |
-| IMP-WP06 | `ivx-experience` + HMI separately | Binding descriptor and applied-ack barrier, fake dials | No wrong-target gesture, lost-ack test |
+| IMP-WP06 | ivx-hmi `experience/` and System UI, tested separately | Binding descriptor and applied-ack barrier, fake dials | No wrong-target gesture, lost-ack test |
 | IMP-WP07 | `ivx-device` | Hardware revision/BOM and physical interface register | Identified 7.9-inch panel, Elecrow, microphone, SDR, power |
 | IMP-WP08 | `meta-ivx` | Common layer and image parsing with pinned AGL baseline | BitBake layer graph and package/license inventory |
 | IMP-WP09 | `meta-ivx-bsp` | Pi/Q6A machine experiment split and firmware audit | Pi reference boot; Q6A provider conflict resolved |
@@ -396,7 +396,7 @@ Use [PLT-003 §5](../IVX-PLT/IVX_Image_Composition_and_OTA_v0.1.md#5-acceptance-
 - **IMP-WP16** records signed, isolated fault trials on each supported deployment profile. Include separate third-party and cockpit failures, interrupted publication, security floor changes and a complete recovery trace through the first normal write. Retain the existing PLT, SEC, SW and VAL cases.
 - **IMP-WP09** owns the independent service entry and repair rehearsal per board, including replacement of an unbootable base and handling of identity and data. A successful package rollback cannot substitute for board repair.
 
-`ivx` indexes the records by candidate, board, tier and decision. M0 S08 remains a required V1 simulation under IMP-WP17. It supplies no field approval.
+`ivx` indexes the records by candidate, board, tier and decision. S08 remains a required V1 simulation under IMP-WP17, due at M5 with the package journal. It supplies no field approval.
 
 ## 10. Decision log, blockers, risk treatment and stop/go rules
 
@@ -448,7 +448,7 @@ Use [PLT-003 §5](../IVX-PLT/IVX_Image_Composition_and_OTA_v0.1.md#5-acceptance-
 **First actionable engineering sprint, without calendar assumptions:**
 
 1. Pin API v0.1 and SEC v0.1 in the host manifest and assign the implementation and evidence owners.
-2. Decide where L8 lives (§2) and continue the EXP reducer and selection tests independently of Nina.
+2. Move the preference reducer into ivx-hmi `experience/` (§2) and continue the EXP reducer and selection tests independently of Nina.
 3. Put a tiny Qt Quick/QML shell + fake service cards in existing `ivx-hmi`.
 4. Pin source checkout in existing `ivx`, add a working host CI workflow in each touched repo, record an actual Actions result.
 5. Inventory the actual existing HAL and run the first Pi4 reference boot with captured logs; evaluate Q6A BSP and receiver licensing in parallel.

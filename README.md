@@ -16,7 +16,7 @@ System concept, subsystem designs, ADRs and specifications for Intelligent Vehic
 | IVX-VEH | Vehicle Integration | [design](design/IVX-VEH/) | ivx-vehicle |
 | IVX-AI | Intelligence Architecture | [design](design/IVX-AI/) | ivx-experience |
 | IVX-INF | Native Infotainment Architecture | [design](design/IVX-INF/) | ivx-infotainment (proposed) |
-| IVX-EXP | Experience Orchestration | [design](design/IVX-EXP/) | ivx-hmi `experience/` (running reference), ivx-experience (preference reducer); placement open |
+| IVX-EXP | Experience Orchestration | [design](design/IVX-EXP/) | ivx-hmi `experience/` |
 | IVX-API | Service & Interface Contracts | [design](design/IVX-API/) | Cross-repository (proposed) |
 | IVX-SEC | Security & Privacy Architecture | [design](design/IVX-SEC/) | Cross-repository (proposed) |
 | IVX-VAL | Integration & Validation Strategy | [design](design/IVX-VAL/) | Cross-repository (proposed) |
@@ -43,7 +43,7 @@ System concept, subsystem designs, ADRs and specifications for Intelligent Vehic
 | [IVX-EXP](design/IVX-EXP/IVX_Experience_Orchestration_v0.2.md) | 0.2 | Revised interaction model for review | High | Review L8 policy, IPC contracts, dial synchronization and human-factors qualification |
 | [Experience Foundation](design/IVX-EXP/IVX_Experience_Foundation_v0.1.md) | 0.1 | Living record of the L8 reference; L8-P01–05 host evidence, P06–07 open | High | Asynchronous boundary and a contract test that is not bound to the reference |
 | [IVX-API](design/IVX-API/IVX_Service_and_Interface_Contracts_v0.1.md) | 0.1 | Reviewed common contract; ten open defects in the executable profile ([D1–D10](architecture/interfaces/v0.1/README.md#defects-found-by-composing-the-traces--22-december-2026)) | High | Close D1–D10, then qualify IPC, trust, firmware barriers and delivery limits |
-| [IVX-IMP](design/IVX-IMP/IVX_Implementation_Roadmap_v0.2.md) | 0.2 | Revised roadmap for review; inventory rechecked 22 December | Medium | Decide where L8 lives, settle the M0 acceptance question, add a target CI tier, qualify boards and receivers |
+| [IVX-IMP](design/IVX-IMP/IVX_Implementation_Roadmap_v0.2.md) | 0.2 | Revised roadmap for review; inventory rechecked 22 December | Medium | Close M0 (integrated S01, S02, S05, S06), add a target CI tier, qualify boards and receivers |
 | [IVX-SEC](design/IVX-SEC/IVX_Security_and_Privacy_Architecture_v0.1.md) | 0.1 | Reviewed requirements | High | Verify identity, revocation, capture and backend enforcement |
 | [IVX-VAL](design/IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.2.md) | 0.2 | Revised gates for review | Medium | Run per-build validation and collect target evidence |
 
