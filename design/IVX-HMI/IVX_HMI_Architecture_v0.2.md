@@ -230,6 +230,75 @@ Feedback channels share semantic state but need not repeat every event. Spoken c
 
 Example: a service rejects a temperature change. Dial and main screen revert to the confirmed setpoint, show a brief unavailable/denied indication, and Nina explains only if relevant. Never announce success merely because a request was sent.
 
+### 8.1 Automotive typography and readability
+
+Use Roboto Flex as the development baseline and evaluate Neue Frutiger World as the preferred commercial-production candidate, subject to licensing, target rendering and readability validation. Production selection is not frozen. The typography policy applies to native Qt Quick presentations, System UI and controlled web content; supplementary dial displays require their own physical-size and glance validation. It does not extend IVX ownership to mandatory instrument-cluster warnings.
+
+| Font | License (reported; verify exact distributed files) | Recommendation |
+|---|---|---|
+| Neue Frutiger World | Commercial | Research-backed first choice |
+| Roboto Flex | SIL OFL | Research-tested free alternative; development baseline |
+| Fira Sans | SIL OFL | Humanist alternative |
+| Source Sans 3 | SIL OFL | Humanist alternative |
+| Atkinson Hyperlegible Next | SIL OFL | Character differentiation |
+| Noto Sans | SIL OFL | Multilingual interfaces and fallback candidate |
+
+Proposed starting specification, not a validated production requirement:
+
+| Parameter | Specification |
+|---|---|
+| Font family | Neue Frutiger World or Roboto Flex |
+| Normal text weight | 400 |
+| Important information | 500–600 |
+| Critical warnings (within IVX scope) | 600–700 |
+| Character width | 100%, non-condensed |
+| Target physical x-height | 4.3 mm at 760 mm viewing distance |
+| Target angular x-height | Approximately 20 arcminutes |
+| Numerical displays | Tabular numerals where supported |
+| Text case | Sentence case |
+| Readability validation reference | ISO 15008 |
+| Glance behavior measurement reference | ISO 15007 |
+
+The physical x-height and viewing distance reproduce the experimental conditions of the research reported in the supplied typography recommendation. The suggested weights are engineering starting points, not experimentally validated recommendations from that paper. Roboto Flex was reported as directly evaluated; the other open-source alternatives were not evaluated in that study. The reported sample of 30 young adult drivers does not establish a universally optimal typeface. The paper's bibliographic identity and results must be verified before treating these research claims as established evidence. Verify applicable editions and scope of ISO 15008 and ISO 15007; citing them does not establish compliance.
+
+#### Native Qt Quick implementation
+
+Provide shared typography tokens in the IVX HMI design system, used by System UI and generated native feature presentations. Package approved local font assets and license notices, register the family through Qt, and verify variable-axis and tabular-numeral support against the pinned target Qt build. Use explicit supported weights/axes or tested static instances when variable-font support is insufficient. Verify fallback coverage for required languages and avoid silent substitution that changes metrics. Determine pixel sizes from measured physical display density and actual rendered glyph x-height, not nominal point size or screen resolution alone. Validate on the main display and physical dials separately; host screenshots are not physical readability evidence.
+
+#### Controlled web content reference
+
+The following CSS is a starting configuration for web-based HMI content, not the native Qt implementation. The font asset must be locally packaged and its supported axes verified.
+
+```css
+@font-face {
+    font-family: "Roboto Flex";
+    src: url("RobotoFlex.woff2") format("woff2");
+    font-weight: 100 1000;
+}
+
+:root {
+    font-family: "Roboto Flex", sans-serif;
+    font-weight: 400;
+    font-optical-sizing: none;
+    font-variation-settings:
+        "wght" 400,
+        "wdth" 100,
+        "opsz" 20;
+}
+
+.instrument-value {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    font-variation-settings: "wght" 500, "wdth" 100, "opsz" 20;
+}
+```
+
+The explicit weight axis on the numerical style prevents an inherited low-level weight setting from overriding the intended 500 weight. Optical size 20 is a tuning candidate, not a physical x-height specification.
+
+#### Implementation and validation evidence
+
+Implement the shared typography baseline with Roboto Flex in the native HMI; verify font packaging, license notices, actual family/axis selection, tabular numerals, multilingual fallback and layout stability. Record exact font version, Qt version, display dimensions, viewing distance and measured x-height. Evaluate legibility, contrast, day/night rendering and glance behavior under representative conditions, including older drivers. Compare the commercial candidate only when licensing permits. No font acquisition, implementation, study verification or physical validation is claimed by this section.
+
 ## 9. Agentic presentation and structured cards
 
 Nina requests semantic cards rather than arbitrary executable QML. Card types include destination, communication confirmation, vehicle observation, task progress, media suggestion, clarification and error. The HMI validates schemas, Experience evaluates presentation policy, and the domain service authorizes any action independently.
