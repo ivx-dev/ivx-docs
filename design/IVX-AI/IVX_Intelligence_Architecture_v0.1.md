@@ -16,7 +16,7 @@ IVX is built around a **persistent, voice-first, multimodal agentic experience**
 
 The agent's internal semantic core, **Metis** rules, **Pi agentic framework core loop**, memory and orchestration are Nina's implementation details. IVX integrates Nina as an **independent black-box runtime** through a versioned external contract. The Pi core loop can help discern/choose actions; IVX does not claim that every request follows one deterministic Metis-only path. Nina may evolve without forcing IVX to adopt her internal execution topology.
 
-L6 intelligence and L8 experience are separate. L6 interprets, remembers, reasons and requests. L8 decides interaction activity, attention and permitted presentation independently of Nina. L7 HMI implements native QML cards, the existing Nina persona WebView and independent on-demand web content. L5/L3 domain services retain final authority over calls, audio, navigation and vehicle actions. This document does not specify a new Nina reasoning engine, inference model or conversational framework.
+L6 intelligence and L8 experience are separate. L6 interprets, remembers, reasons and requests. L8 decides interaction activity, attention and permitted presentation independently of Nina. L7 HMI implements native QML cards, hosts Nina's native persona view and provides independent on-demand web content. L5/L3 domain services retain final authority over calls, audio, navigation and vehicle actions. This document does not specify a new Nina reasoning engine, inference model or conversational framework.
 
 ## 2. Foundational principles
 
@@ -43,7 +43,7 @@ L6 intelligence and L8 experience are separate. L6 interprets, remembers, reason
 
 ```mermaid
 flowchart TB
-  USER[User: voice / touch / rotary] --> HMI[L7 HMI: QML / WebViews / input]
+  USER[User: voice / touch / rotary] --> HMI[L7 HMI: QML / persona view / content WebView / input]
   USER --> VOICE[Nina voice adapter]
   VOICE --> NINA[L6 Nina runtime: semantic core / Metis / Pi loop / memory / FSTTM]
   NINA --> BRIDGE[Nina–IVX typed integration adapter]
@@ -64,7 +64,7 @@ The diagram is logical; voice can enter through Nina while touch/rotary selectio
 |---|---|---|
 | Nina / L6 | Conversation, interpretation, semantic world, user memory, tasks, FSTTM floor, internal Metis/Pi reasoning | UI compositor, audio focus, actual phone/vehicle authorization |
 | IVX Experience / L8 | Activity continuity, attention policy, presentation eligibility, contextual input binding and temporary grants | General-purpose agent reasoning, L5 domain business logic |
-| IVX HMI / L7 | Persona host WebView, native QML cards, content WebView, selection events, input and layout enforcement | Arbitrary execution of card-supplied commands |
+| IVX HMI / L7 | Persona panel hosting Nina's native view, native QML cards, content WebView, selection events, input and layout enforcement | Arbitrary execution of card-supplied commands |
 | Audio / L5 | Playback focus, microphone capture, device routing and confirmed graph policy | Conversational reasoning or floor |
 | Infotainment / L5 | Calls, media, navigation, settings and service-state authorization | Nina's memory |
 | Vehicle / L3 | Authorized telemetry and a deny-by-default operation gateway | Direct agent access to FlexRay |
@@ -157,17 +157,17 @@ Nina receives a fresh grant-scoped cabin temperature reading, associated only wi
 
 Nina requests a list of destinations. HMI renders QML cards and may temporarily assign the right rotary dial to selection. Voice, touch and rotation yield a common semantic `choiceId`; L8 controls the binding lifetime, HMI validates binding revision, and Nina receives the selected item. An action still requires domain authorization. Minimized persona does not change this flow.
 
-## 6. Persona, native cards and dual WebView surfaces
+## 6. Persona, native cards and content WebView
 
 The accepted [HMI v0.2](../IVX-HMI/IVX_HMI_Architecture_v0.2.md) uses:
 
-1. **Nina persona WebView**: existing web frontend (rotating JPEG assets and current interaction hooks), persistently available, independently minimizable; no reason to port to QML initially.
+1. **Nina persona view**: Nina's native Qt Quick view (nina-kiosk `qt/`), a client of her core over typed gRPC `panel.v1` that only presents. It is persistently available and independently minimizable, and it keeps running while hidden. Corrected 2026-12-21 from the earlier WebView reuse (AI-ADR-017).
 2. **Native Qt/QML cards**: choices, confirmations, expanding details, navigation/task progress and most agent-facing interaction, governed by L8.
-3. **Primary-panel content WebView**: separate on-demand web resources; isolate untrusted content from the persona bridge.
+3. **Primary-panel content WebView**: separate on-demand web resources; isolate untrusted content from Nina's interfaces.
 
-Nina sends semantic presentation intent. L8 determines whether, when and where to show it. L7 renders and returns typed interaction results. Web content never receives broad privileged JS access to Nina or vehicle APIs. Persona visual availability does not prove listening; actual microphone indicators must derive from IVX-AUD capture state. On persona WebView crash show degraded presence while keeping runtime and native UI operational.
+Nina sends semantic presentation intent. L8 determines whether, when and where to show it. L7 renders and returns typed interaction results. Web content never receives broad privileged JS access to Nina or vehicle APIs. Persona visual availability does not prove listening; actual microphone indicators must derive from IVX-AUD capture state. If the persona view crashes or loses `panel.v1`, show degraded presence while keeping runtime and native UI operational.
 
-Initial Nina refactor investigation: decouple persona frontend from agent runtime lifecycle, support host resize/minimize/restore, expose semantic presentation and selection events, integrate capability discovery and correlated outcomes. Avoid redesigning semantic core/Metis/Pi for automotive use unless a concrete contract gap is identified.
+Initial Nina refactor investigation: decouple the persona view from agent runtime lifecycle (her Qt view already starts or attaches to her core over `panel.v1`), support host resize/minimize/restore, expose semantic presentation and selection events, integrate capability discovery and correlated outcomes. Avoid redesigning semantic core/Metis/Pi for automotive use unless a concrete contract gap is identified.
 
 ## 7. Experience Orchestration and Context Binding Manager
 
@@ -210,7 +210,7 @@ Offline capabilities are independently classified: on-device Nina features suppo
 | Failure | Required behavior |
 |---|---|
 | Nina runtime crash | L8 keeps policy and native apps; revoke temporary bindings, cards and audio grants |
-| Persona WebView crash | Agent and QML functionality survive; rebuild unprivileged presentation session |
+| Persona view crash | Agent and QML functionality survive; restart the view and rebuild its `panel.v1` session |
 | L8 crash | HMI enforces conservative native layout/binding fallback; no stale grants |
 | Audio capture failure | Revoke/indicate unavailable; never claim active listening |
 | Network loss | Mark remote tasks unavailable; preserve eligible local services |
@@ -224,7 +224,7 @@ Assign exactly one supervisor to each process in IVX-PLT, with Perotheia owning 
 
 ## 12. Implementation decomposition
 
-Suggested project ownership: Nina's existing repositories implement agent internals; `ivx-experience` implements L8 orchestration and the Nina adapter contract (subject to repo planning); `ivx-hmi` owns web persona hosting and cards; `ivx-vehicle`, `ivx-audio` and native service repos own authoritative domain capabilities. Do not put an IVX-specific fork of Nina inside the HMI.
+Suggested project ownership: Nina's existing repositories implement agent internals; `ivx-experience` implements L8 orchestration and the Nina adapter contract (subject to repo planning); `ivx-hmi` owns the persona component's supervision and placement (`ivx.persona/1`) and the card plugins, while Nina's own view (nina-kiosk `qt/`, `nina-car`) renders her persona; `ivx-vehicle`, `ivx-audio` and native service repos own authoritative domain capabilities. Do not put an IVX-specific fork of Nina inside the HMI.
 
 | WP | Deliverable | Acceptance evidence |
 |---|---|---|
@@ -232,14 +232,14 @@ Suggested project ownership: Nina's existing repositories implement agent intern
 | AI-WP02 | External Nina–IVX contract | Typed schemas, authenticated identity, compatibility and cancellation |
 | AI-WP03 | Capability registry and service adapter | Denied, unavailable, stale revision, idempotency tests |
 | AI-WP04 | Semantic presentation and results | Schema validation; common voice/touch/rotary choice |
-| AI-WP05 | Persona host integration | Existing web frontend, independent minimize/crash/restart |
+| AI-WP05 | Persona component integration | Native view `nina-car` in its own window under `ivx.persona/1`; independent minimize/crash/restart; no cards over her face |
 | AI-WP06 | L8 Experience Orchestrator | Nina-offline, attention, activity and conservative fallback |
 | AI-WP07 | Context Binding Manager | Temporary bindings, revocation, reconnect and gesture stability |
 | AI-WP08 | Audio/FSTTM integration | Capture preemption, TTS cancellation, manual pause tests |
 | AI-WP09 | Scoped vehicle context | Measured vs target, freshness, cross-vehicle isolation |
 | AI-WP10 | Persistent task and profile contract | Resume/revalidation, profile switching, privacy/deletion test plan |
 | AI-WP11 | Offline/local/cloud capability reporting | Target-specific availability with no false promises |
-| AI-WP12 | System failure and update integration | Nina crash, L8 crash, WebView crash, service timeout, OTA |
+| AI-WP12 | System failure and update integration | Nina crash, L8 crash, persona view or WebView crash, service timeout, OTA |
 
 ## 13. Acceptance scenarios
 
@@ -249,7 +249,7 @@ All tests are **planned**; none are claimed complete.
 |---|---|---|
 | AI-T01 | Nina unavailable | Native media/phone/radio/HMI and L8 continue |
 | AI-T02 | User minimizes persona | Conversation/task state continues |
-| AI-T03 | Persona WebView crashes | Nina runtime and native QML survive |
+| AI-T03 | Persona view crashes | Nina runtime and native QML survive |
 | AI-T04 | Choice card selected by voice/touch/rotary | Same semantic result; service authority unchanged |
 | AI-T05 | Card expires or session changes | Action rejected |
 | AI-T06 | Nina action denied | Explicit denial, no false success |
@@ -285,7 +285,7 @@ All tests are **planned**; none are claimed complete.
 | AI-ADR-003 | L8 Experience is Nina-independent | Agreed |
 | AI-ADR-004 | Native service authorization independent of intelligence | Agreed |
 | AI-ADR-005 | Semantic presentation → native QML cards | Agreed direction |
-| AI-ADR-006 | Existing Nina persona in a minimizable WebView | Agreed |
+| AI-ADR-006 | Existing Nina persona in a minimizable WebView | Superseded by AI-ADR-017 (2026-12-21) |
 | AI-ADR-007 | Primary panel also supports separate on-demand WebView | Agreed |
 | AI-ADR-008 | Audio focus, mic capture and conversational floor distinct | Agreed |
 | AI-ADR-009 | Agent temporary dial bindings require CBM policy | Agreed direction |
@@ -296,6 +296,7 @@ All tests are **planned**; none are claimed complete.
 | AI-ADR-014 | No arbitrary executable cards or web bridge privileges | Agreed direction |
 | AI-ADR-015 | Perotheia package lifecycle separate from Nina | Agreed |
 | AI-ADR-016 | No dedicated automotive fork of Nina by default | Proposed implementation strategy |
+| AI-ADR-017 | Minimizable Nina persona rendered by her native Qt Quick view over typed gRPC `panel.v1` (HMI-ADR-030) | Agreed (2026-12-21) |
 
 ## 15. Open items and traceability
 

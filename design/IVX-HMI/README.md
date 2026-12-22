@@ -6,7 +6,7 @@ Foundational design accepted; detailed contracts proposed for implementation rev
 
 The document includes 12 implementation work packages and 31 planned acceptance scenarios. No implementation or validation completion is implied. Subsequent detailed specifications should trace requirements and decisions back to IVX-HMI-001.
 
-Version 0.2 records the accepted persistent minimizable persona WebView, native QML cards, independent content WebView and Nina black-box integration (including the internal Pi agentic loop as context, not an IVX dependency).
+Version 0.2 records the accepted persistent minimizable persona (rendered natively in Qt Quick by Nina's view over `panel.v1`, corrected 2026-12-21), native QML cards, independent content WebView and Nina black-box integration (including the internal Pi agentic loop as context, not an IVX dependency).
 
 Previous revision: [v0.1](IVX_HMI_Architecture_v0.1.md).
 
