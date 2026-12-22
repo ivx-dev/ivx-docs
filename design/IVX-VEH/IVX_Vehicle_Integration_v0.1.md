@@ -129,7 +129,9 @@ The design, its models and the allowlist with its check are on that subject (`no
 
 What the gateway's mapper is asked for, in its contract: every allowlisted path published again in each cycle while its source lives; "no value" for a signal whose source is lost, never the last value; a session and a counter of its own, since nothing else shows a provider that sends old data again. The first two already cover a provider that is gone.
 
-Open, each a question of fact: what a subscription to the Databroker shows (ivx-image measures it); a route in the model from a node of ours to State Management's gate (today the node's code names the address); State Management's gate takes the vehicle's state from any sender (the layer's check holds that exactly one node of ours sends it); whether the supervisor can start a child as another user (without it a token readable by one user separates the vehicle's process from nothing else the supervisor starts).
+Answered by the `theia` agent from the code (23 December 2026): the vehicle's state goes to State Management as an addressed message from one node, about once a second; the model can say that route with Artheia's branch `fix/wiring-faults-are-reported` (`8446b48`, not merged), and until then the node's code names the address. One sender is intended, since the message is a full statement of the state; State Management cannot hold that itself, because the wire carries no sender, so the layer's check holds it and a bench fixture never ships in an image. **Every child of the supervisor runs as the supervisor's user**: there is no way to start one as another user. So a token readable by one user separates the vehicle's process from programs outside the supervisor, not from its other children; a user for each child would be new design in the supervisor and is the owner's to decide.
+
+Open: what a subscription to the Databroker shows (ivx-image measures it).
 
 | Sentence in this document | Superseded by |
 |---|---|
