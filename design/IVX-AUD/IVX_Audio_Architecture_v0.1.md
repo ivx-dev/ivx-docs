@@ -502,6 +502,8 @@ Start with AUD-WP01–04 and WP05/WP09/WP11 integration slice. Coding agent must
 
 ### 19.5 State of the increment (22 December 2026)
 
+**Process placement (decision of 22 December 2026).** The first increment linked the policy core and the PipeWire backend into the System UI. That ends with the first out-of-process client: a System UI crash would end every lease, and after the restart a playing stream stays muted until its client has registered again. The audio service becomes a process of its own (`ivx-audiod`, a unit of the image), as §5 always had it; the System UI is one of its clients, for master volume, mute and the snapshot L8 observes. The simulated in-process form stays for host tests. A registration distinguishes who asks (a plugin host) from whose stream it is (a system part such as the player).
+
 Implementation: ivx-hmi `audio/` (policy core, simulated and PipeWire backends, `aud-graph-check`), `system-ui/AudioHost` (the typed in-process adapter) and the L8 observation in `experience/`, at `5a7e267`; meta-ivx `98aff5d` (WirePlumber fragment, audiomixer not started).
 
 | Gate | Status | Evidence tier |

@@ -426,11 +426,12 @@ Manifest additions, all optional for a plugin that has no such part:
 | Key | Meaning |
 |---|---|
 | `targets: [..., ivx]` | The target platform: `ivx` beside `host`, `android` and `ios`. The store offers a plugin only on a device it names |
-| `needs: [name/version, ...]` | What the device must offer: host facilities (`ivx-view/1`, `audio-focus/1`) and system parts. Checked at install and at activation, never found missing at the first call |
+| `needs: [name/version, ...]` | The facilities the device must offer (`ivx-view/1`, `audio-focus/1`). System parts are named under `system`, not here. Checked at install and at activation, never found missing at the first call |
 | `brings: [plugin, ...]` | Plugins installed with it (as today) |
 | `category: branch/group` | Its group in the store and the launcher; branches and groups are the marketplace's |
-| `view: {library, qml, presentations, icon, order, launcher, ui}` | The shared library and QML module, the presentations as today's `ui.json` has them, and `ui`: the `/ui` routes the view may call with the JSON schema of each request and answer |
-| `system: {services: [{name, unit, provided_by, audio: {role}}]}` | Each service it relies on, the unit that runs it, who provides it (the image), and the audio role of what it plays |
+| `view: {library, qml, presentations, icon, order, launcher, ui}` | The shared library (a bare file name, found under the installed plugin's `view/<machine>/`) and QML module, the presentations as today's `ui.json` has them, and `ui`: the `/ui` routes the view may call. Each must be one of `module.routes`, which carries the JSON schema of its request and answer |
+| `module.limits` | The bounds the host applies to the module: memory, time per call |
+| `system: {services: [{name, version?, provided_by, audio}]}` | Each service it relies on by name, who provides it (the image), and what its sound is. No unit, address or socket: those are the platform's. The audio entry is a request; the platform's table assigns the role, and a manifest that disagrees with it is refused |
 
 Runtime rules:
 
@@ -441,4 +442,17 @@ Runtime rules:
 5. **Sound and vehicle go through the platform.** A module asks the audio service for focus through a host facility and obeys the answer; it never sets a volume. IVX's typed contracts (Artheia) remain the interface of platform services: audio, L8, the dial, the vehicle.
 6. **A system part is the image's.** A plugin names what it needs; installing a plugin never installs a daemon. Activation is refused when a named part is absent.
 
-Open, to be settled by the first plugin (internet radio: `s-231e13df` on the IVX side, `s-5a657c06` on the Nina side): which executable is the plugin host and under which licence (nina-live's `wasmplug` is GPL-3.0); the socket between view and host; how the audio service learns the process of a system part that plays; whether the contract's socket facility can speak a plain line protocol such as mpd's.
+Settled by the first plugin, the internet radio (`web-radio`; the Qt fixture keeps the id `radio`), from the proposals of both sides:
+
+| Question | Decision |
+|---|---|
+| Where a plugin is installed | One copy, one directory per plugin, read by IVI Core and by the plugin host alike. Until listings are signed, only the image's directory (`/usr/share/ivx/plugins/<name>/`) is scanned: a view is native code inside the System UI, so `ivx-view/1` is compatibility, not isolation |
+| Reading the manifest | Strict YAML: duplicate keys, anchors, aliases and tags refused. Unknown keys under `view` and `system` are refused; elsewhere they are Nina's and ignored. A plugin whose `targets` lacks `ivx` is skipped |
+| The plugin host | Nina's plugin runtime as a process of its own, one per plugin, interpreting the module with bounds from its first version. Built in nina-live (GPL-3.0) today; a separate process, so the licence does not reach the System UI |
+| Who owns the host process | Two fixed unit templates of the image, started by the first connection, restarted on failure with a limit. Nothing is generated from a manifest. A process manager other than systemd starts the same command, so the host can also make its sockets itself |
+| View to host | HTTP/1.1 on a unix socket per plugin, events as a server-sent stream. Every answer and event carries `{start, revision}`; `start` differs at every module start. The view opens the event stream, reads a snapshot, then applies events above it; a gap, another `start` or a reconnection means reading the snapshot again. No request is repeated by itself. The QML gets a model object, never the socket |
+| Nina to host | MCP on a second unix socket of the same host. The two sockets are meant to have different access; while the System UI, Nina and applications run as one user that separation is by path only, a known limit until the image has separate users |
+| A module reaching a system part | `service://NAME`, lines as frames. The platform's table (`/etc/ivx/services.d/NAME.yaml`: unit, socket, audio role) places the name; a module never names or learns an address |
+| Sound | The audio service is a process of its own, so that a System UI crash ends no lease (IVX-AUD). A caller is identified by its peer credentials and control group, never by a message; the stream of a system part is recognised by the unit its process belongs to. The facility `audio-focus/1` has `focus`, `release`, `intent` (what the person asked for) and `state`, and events `granted`, `delayed`, `denied`, `ducked`, `paused`, `lost`, `resumed` (with whether to resume) and `revoked`. One plugin owns a playing service |
+
+Still open: signed listings and installing after the image is built; separate users for the view's and Nina's sockets; whether Theia's execution management takes over the host units; the frozen form of the audio port (the first one is a local socket with the message names of IVX-AUD §8; the Artheia contract follows when the message set has settled).
