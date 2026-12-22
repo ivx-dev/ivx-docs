@@ -541,7 +541,7 @@ The three lifecycles above do not change: the supervisor starts, stops and resta
 |---|---|
 | The System UI to a backend of ours (a view to its plugin's node, the volume control to the audio service) | Theia's transport, through nodes generated into the System UI |
 | A backend to a backend, and to Theia's own services | Theia's transport, the ports of the model |
-| IVX to a service AGL provides (KUKSA's Databroker and the like) | gRPC, AGL's own. AGL still speaks plain HTTP in places; IVX does not copy that |
+| IVX to a service AGL provides | gRPC where the service speaks it. For KUKSA's Databroker that is one client, the Vehicle Observer (IVX-VEH, VEH-P16); everything else of ours gets vehicle state from the observer's ports. AGL still speaks plain HTTP in places, and its demo applications share state through the Databroker; IVX copies neither |
 | Nina to a plugin's tools | Open, below |
 
 Open after these decisions, each a question of fact for the first plugin (s-1fe70fc0) or for the `theia` agent:

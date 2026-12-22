@@ -37,6 +37,7 @@ This is a proposed contract architecture. It does not assert that a real vehicle
 | VEH-P13 | Q6A and Pi 4 SHALL conform to common contracts while reporting target-specific availability. |
 | VEH-P14 | Reconnect and recovery SHALL invalidate sessions and reject replay, duplicate commands and stale observations. |
 | VEH-P15 | No hard-real-time performance, homologation or formal AUTOSAR conformance is claimed for IVX. |
+| VEH-P16 | One IVX component, the Vehicle Observer, is connected to KUKSA; every other IVX process receives vehicle state from it on typed ports. No IVX process uses the Databroker to tell another IVX process anything. A direct reader beside the observer is a named exception (owner's decision of 23 December 2026). |
 
 ## 3. Layer ownership and system context
 
@@ -77,6 +78,20 @@ SITL shall exercise a synthetic gateway feed through the same mapper, pinned VSS
 **KUKSA → Vehicle Observer:** Maintain an allowlist of paths and read grants. Validate full path, data kind (actual value versus actuator target), VSS type, units, source and trust configuration. Preserve actual source timestamp if supplied, add local receive time and a monotonic session/sequence. Expiry is evaluated against the source's supported time semantics; newly delivered old data is still stale. All value consumers see the same measured versus requested distinction.
 
 **Observer → consumers:** Publish a typed `VehicleObservation` envelope and update stream. Consumers identify a logical signal, not a bus identifier. Unknown, unsupported, denied, disconnected and stale are explicit states. A vehicle speed observation may inform conservative interaction policy; unknown speed must **never** imply parked or safe-to-interact.
+
+**One connection to the Databroker (owner's decision of 23 December 2026).** The Vehicle Observer is the only IVX component with a connection to KUKSA. What it reads goes into the car's semantic world (Nina's world, L8's driving context, a plugin's view of the cabin) as typed observations on the ports of the model; the System UI, the audio service, a plugin's node and Nina's tools do not open a client of their own. The reason is control: a Databroker that every process may read and write becomes the place where processes synchronise with each other, through values whose writer, order and freshness nobody owns, and that is the disorder this rule prevents. AGL's own demo applications work that way (its mixer and its HVAC application share state through VSS paths); IVX does not copy it: a volume, a focus or a selection is never a VSS value.
+
+| Case | Rule |
+|---|---|
+| A component needs a vehicle value | It declares a `receiver` port on the observer's interface for that value and gets the typed observation with its evidence; it does not get a Databroker credential |
+| A component needs to tell another one something | A port between the two in the model. Never a write to the Databroker that the other one subscribes to |
+| A consumer that needs a signal at the source's own rate and volume, for which the observer would only be a relay (position for navigation is the example) | A direct read-only client, as a named exception: listed here with its VSS paths, with a read grant for exactly those paths, and with no write |
+| A request toward the vehicle (a comfort setting) | Through the capability gateway (§6), which is the only writer of a target value; read-only on a live vehicle until its gate |
+| The simulated gateway in a test | A provider of the Databroker on the build machine or in the emulator's rig; outside this rule, as the real gateway is |
+
+Exceptions granted: none yet. Navigation's position is the expected first one and is granted when a navigation component exists.
+
+On a target the rule is enforced, not only written: the Databroker's authorisation gives the observer its read grant and the gateway its provider grant, and no other IVX process holds a token. Until the image does that, a check of the image counts the Databroker's clients.
 
 **Consumer → service:** UI and Nina can request future typed vehicle capabilities, but the live default always denies writes. Requests are not silently redirected to a simulator. Simulation requires an explicit environment/identity and provenance label.
 
