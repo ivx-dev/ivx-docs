@@ -141,9 +141,9 @@ Validate configuration for conflicts, missing role pairs, bounded queues and una
 
 Use independent user volume, role trim, mute and policy attenuation. For linear amplitude, effective gain = user gain × role trim × policy gain; attenuation dB = 20 log10(gain). A gain of 0.5 is approximately -6 dB, 0.25 is -12 dB, 0.2 is -14 dB, 0.1 is -20 dB. UI percentages need not map linearly to amplitude. Do not confuse 15% relative gain with setting the volume slider to 15%.
 
-Proposed overlap rule: strongest active attenuation wins (minimum gain), avoiding uncontrolled multiplicative stacking. Pause dominates duck. Remove only the ending lease's contribution, then recompute from all remaining constraints. Use bounded attack/release ramps to avoid clicks; tune gain and timing on real cabin hardware. Preserve headroom and avoid clipping when mixing.
+Proposed overlap rule: strongest active attenuation wins (minimum gain), avoiding uncontrolled multiplicative stacking. Pause dominates duck. Only an admitted lease attenuates; a suspended one contributes nothing until it is restored, except that the attenuation in force is held while the backend restarts, so media does not jump to full level. Remove only the ending lease's contribution, then recompute from all remaining constraints. Use bounded attack/release ramps to avoid clicks; tune gain and timing on real cabin hardware. Preserve headroom and avoid clipping when mixing.
 
-Example: user media gain 0.65; Nina requests 0.15 attenuation, effective gain 0.0975. Navigation adds 0.25; effective remains 0.0975. Nina ends, navigation remains, effective becomes 0.1625. User changes base gain to 0.40, effective becomes 0.10. Navigation ends, effective becomes 0.40, not the original 0.65.
+Example, for two interruptions that are allowed to overlap (a policy in which Nina's speech and a navigation prompt mix; under §6's reference rule navigation suspends Nina's speech instead, and a suspended lease attenuates nothing): user media gain 0.65; Nina requests 0.15 attenuation, effective gain 0.0975. Navigation adds 0.25; effective remains 0.0975. Nina ends, navigation remains, effective becomes 0.1625. User changes base gain to 0.40, effective becomes 0.10. Navigation ends, effective becomes 0.40, not the original 0.65.
 
 Track user playback intent separately from policy suspension. Resume only if the same source/session is still selected, user intent remains playing, content is valid and focus is granted. Manual pause, stop, mute, source replacement and disconnect must never be undone by lease release. For clients that cannot pause or acknowledge interruption, enforce graph mute/unlink or reject incompatible playback; do not pretend a paused transport exists.
 
@@ -174,6 +174,14 @@ stateDiagram-v2
 Lease fields: authenticated client identity, registered role, stream/session ID, resource domain, requested mode, zone, opaque token, service epoch, policy revision, monotonic expiry, interruption behavior and correlation ID. Priority is server-assigned. Long-lived media/calls renew while owner and stream are healthy; transient prompts have bounded duration and watchdog. Owner death, stream disappearance, expiry, logout and route invalidation trigger reconciliation. Release is idempotent. Reject stale epoch/token and cross-client release. Never persist live grants across daemon restart.
 
 Candidate local IPC: D-Bus or existing Perotheia communication contract after platform review. Illustrative operations: RegisterStream, RequestFocus, RenewFocus, ReleaseFocus, RequestCapture, ReleaseCapture, SetUserVolume, SetUserMute, ReportPlaybackIntent, GetSnapshot. Events: FocusGranted, FocusDenied, FocusLost, FocusRestored, CaptureRevoked, PolicyChanged, AudioDeviceChanged, StreamStateChanged. Events carry revision and correlation IDs; reconnecting clients obtain a full snapshot before applying deltas. §19.2 groups these operations and events into the message families used for the L8 wiring; it does not add a second vocabulary.
+
+Behaviour fixed by the first implementation (ivx-hmi `audio/`, 22 December 2026) and adopted here:
+
+- A reply to a request is pending, delayed or denied. Requested exists only inside the call and is never published.
+- Suspension follows admission order: a newer lease is never suspended by an older one. A request into a role that an admitted lease is pausing is therefore delayed, within its validity, and not started underneath it.
+- A pending lease that silences another stream waits for that client to pause, up to a pause bound, and then the stream is muted on the graph. The grant never waits longer than the confirmation bound plus the pause bound.
+- After a backend restart every lease is suspended until the snapshot is reconciled. A command that fails or times out during reconciliation ends the wait and is then handled as any failed command: no lease becomes active on it.
+- An outside change to a property AUD owns is published and re-applied once. A second outside change within a short window means two writers are fighting: AUD reports the backend degraded and stops writing that property. Outside changes far apart are separate incidents, and a degraded backend is tried again after a quiet period, so one misbehaving client cannot end focus management for the rest of the drive.
 
 ```json
 {
@@ -283,6 +291,11 @@ Conservative fallback must not grant unauthorized capture or permit competing sp
 | WirePlumber | Reuse session/device policy. The image carries WirePlumber 0.5.14, run as separate audio, Bluetooth, policy and video-capture instances; The AGL configuration enables WirePlumber's role policy (inspected 22 December, AUD-WP01, §14.1), so it is an existing writer of stream state |
 | AGL audio services | `agl-service-audiomixer` 2.0 is in the image and handles volume and navigation gain from VSS signals ([source reference](../../research/agl/components.md)). It is an existing writer of master volume and mute (§14.1): the owner decides whether IVX-AUD replaces it or drives it (AUD-WP04) |
 | Go | Preferred candidate for deterministic policy daemon, subject to IPC/backend integration |
+| C++ | Candidate for native PipeWire adapter or daemon where bindings require |
+| Rust | Alternative; evaluate toolchain and integration |
+| Perotheia/Theia | Existing middleware and package-based lifecycle; no A/B assumption |
+
+Do not choose language solely from preliminary preference. Keep policy core pure and independently testable, backend adapter replaceable, and graph processing outside daemon. A Go core with C/C++ adapter is a candidate, not a settled requirement. Verify license and build integration. Proposed repository structure: policy/, contracts/, adapters/{pipewire,agl,simulation}, clients/, tests/{unit,contract,integration,acoustic}, config/, docs/. Existing HAL and IPC must be inspected before public API freeze.
 
 ### 14.1 What the image already does (inventory, 22 December 2026)
 
@@ -318,11 +331,8 @@ So the image already applies the conflict the first increment is about (a naviga
 | Master volume and mute | IVX-AUD, on the default sink (decided 22 December 2026) | `agl-service-audiomixer` is not started in the IVX image. Until AUD takes the steering-wheel volume and mute switches in as read-only observations, and owns balance, fade, bass and treble, those have no writer and the equalizer keeps its defaults |
 
 Not yet shown on a graph (AUD-EXP-P07): that the property AUD writes on a stream node multiplies with the volume a client sets on its own stream instead of being overwritten by it, and what an unregistered stream does. With every role on `mix` and Multimedia as the default role, an unregistered stream is audible at full level unless AUD mutes it.
-| C++ | Candidate for native PipeWire adapter or daemon where bindings require |
-| Rust | Alternative; evaluate toolchain and integration |
-| Perotheia/Theia | Existing middleware and package-based lifecycle; no A/B assumption |
 
-Do not choose language solely from preliminary preference. Keep policy core pure and independently testable, backend adapter replaceable, and graph processing outside daemon. A Go core with C/C++ adapter is a candidate, not a settled requirement. Verify license and build integration. Proposed repository structure: policy/, contracts/, adapters/{pipewire,agl,simulation}, clients/, tests/{unit,contract,integration,acoustic}, config/, docs/. Existing HAL and IPC must be inspected before public API freeze.
+A new stream node is audible from the moment it appears until AUD's mute on it is confirmed. Closing that gap needs nodes that are created muted (a WirePlumber hook), which belongs to the PipeWire backend (AUD-EXP-P07).
 
 ## 15. Work packages for coding agents
 
