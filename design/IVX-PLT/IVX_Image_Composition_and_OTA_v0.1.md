@@ -46,6 +46,8 @@ The head unit is short of memory and storage, and an interpreter with its librar
 | Product image | Carries no Python interpreter and no Python package. The product check reports each one as a finding |
 | Development image | The AGL demo image brings Python with its demo tools (91 `python3` packages in the emulator image of 22 December). They stay until the product image recipe, and nothing of IVX's may use them |
 
+Theia on the device, read from its code at `target/agl` `075a4025` by the `theia` agent and not yet run on an image without Python: the runtime and service packages hold compiled programs and shell only. Two update paths call Python: the Mender module `theia-app`, which overlays one application on a running release, and UCM applying a configuration package that carries `config/seed_defaults.json`. Neither is used: software arrives as a whole package through `theia-swp`, configuration through `theia-migrate`. `theia-framework` and the development packages belong to the build machine and are not installed on an image.
+
 This rule is about the device. The checks that run on a build machine (the contract oracle, the emulator rig's runner, the register check) are not on the device and are outside it.
 
 ### Which AGL launcher?
