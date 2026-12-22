@@ -26,7 +26,7 @@ This is a proposed contract architecture. It does not assert that a real vehicle
 | VEH-P02 | Live integration SHALL be read-only until specific capabilities pass an additional approval gate. |
 | VEH-P03 | Every observed value SHALL have explicit type, unit, source identity, validity and freshness semantics. |
 | VEH-P04 | Missing, stale, unauthorized, malformed and unknown data SHALL not be treated as valid or as zero. |
-| VEH-P05 | Clients SHALL receive only granted signals, with least-privilege subscriptions and data minimization. |
+| VEH-P05 | Clients SHALL receive only granted signals, with least-privilege subscriptions and data minimization. Among IVX's own processes the grant is held by the layer's model check at build time (a receiver without a grant fails it); toward the Databroker it is held by the token's scope at run time. |
 | VEH-P06 | UI, Nina and rotary input SHALL use semantic service operations; none gains raw bus write access. |
 | VEH-P07 | A request, transport acknowledgement and independently observed effect SHALL be separate evidence. |
 | VEH-P08 | Vehicle command authorization SHALL be deterministic, state-aware and independent of agent reasoning. |
@@ -107,6 +107,43 @@ On a target the rule is enforced, not only written: the Databroker's authorisati
 Not tried there: what a subscriber sees when a provider ends or the Databroker restarts, and the board.
 
 **Consumer → service:** UI and Nina can request future typed vehicle capabilities, but the live default always denies writes. Requests are not silently redirected to a simulator. Simulation requires an explicit environment/identity and provenance label.
+
+### 4.0 The observer as a node (design s-e069938d, passed 23 December 2026)
+
+The design, its models and the allowlist with its check are on that subject (`notes/vehicle-observer.md`, `models/`). Nothing of it is built yet. Where a sentence of this document says otherwise, the table at the end of this section says which, and this section holds.
+
+| Point | Decision |
+|---|---|
+| Shape | One process with two nodes: the Vehicle Observer reads, the capability gateway is the way back. They share the one connection to the Databroker (VEH-P16) |
+| What is published | One message type for each kind of fact, because an event goes to everyone who joined its type and the type is therefore the unit of a grant: the source (whose data, and whether it is up), the cabin's air (measured values and reported settings as two types), who sits where (presence only). A kind exists only where a consumer is named |
+| The car's state | Told by the observer to Theia's State Management and published on no port of ours: parked, started, driving or not known live in one place, and everyone reads them there. Speed, gear and the park lock leave the observer in no other form; a lock that depends on driving follows the car's state, never a speed in the System UI |
+| When the car stands | Only with every input valid, the speed zero, no drive gear and the park lock engaged. A fresh speed of zero alone is never "parked". Anything not valid is "not known", which behaves as driving |
+| A value that is not valid | Carries no number: the number's field is empty on the wire, and quality zero means unknown, so nothing can be read as zero or as live. Stale, unavailable, denied, invalid and unsupported are qualities of their own; simulated is a provenance in every message, not a quality |
+| Freshness | A value is new evidence when the Databroker's time of receipt for its path advanced since the observer's last read; it counts for the path's age limit and then is not known, whether a message said so or not. No wall clock is compared. This follows from the three measurements above |
+| Reading | The observer reads its allowlisted paths four times a second and does not subscribe, because what a subscription shows at a provider's end or a restart has not been measured. To be measured before it is built |
+| The allowlist | One data file: each path with type, unit, what it is read as and its age limit; who may receive each kind; who may call the gateway; the exceptions. The observer's table, its token's scope and the layer's check are made from it. A check holds it against the image's catalogue and the model (it found two wrong rows in its author's first list) |
+| The way back | The gateway answers every request: on a live vehicle with a denial "read only" before anything is sent, and a product build has the dispatch compiled out, so that zero dispatch is a property of the binary. On a simulated vehicle: admitted, dispatched, acknowledged, and confirmed only when the observer's feed shows the vehicle reporting the setting after the dispatch in the same session |
+| An exception | One entry in the allowlist: who, exact paths, why the observer would only be a relay, a read token for those paths, when it ends. Navigation's position is the worked example and is not granted |
+| Simulated data | The Databroker cannot say who published a value, so provenance is the deployment's statement and travels in one package with the observer's token; a live token does not verify where a simulation's key is trusted. Every feed, view, module input and gateway outcome carries it; the System UI labels everything that is not live; Nina's tool results and log carry it and she does not speak of it unasked |
+| Where it runs | Not a boot component: the machine's start does not wait for a vehicle. While it is down State Management says "not known" after 3 s and everything behaves as driving; radio, calls and volume have no port on it |
+
+What the gateway's mapper is asked for, in its contract: every allowlisted path published again in each cycle while its source lives; "no value" for a signal whose source is lost, never the last value; a session and a counter of its own, since nothing else shows a provider that sends old data again. The first two already cover a provider that is gone.
+
+Open, each a question of fact: what a subscription to the Databroker shows (ivx-image measures it); a route in the model from a node of ours to State Management's gate (today the node's code names the address); State Management's gate takes the vehicle's state from any sender (the layer's check holds that exactly one node of ours sends it); whether the supervisor can start a child as another user (without it a token readable by one user separates the vehicle's process from nothing else the supervisor starts).
+
+| Sentence in this document | Superseded by |
+|---|---|
+| §3 diagram, "Authenticated read and subscription API" | Consumers have receiver ports on typed feeds; there is no subscribe call |
+| §4, "Preserve actual source timestamp if supplied" | The Databroker hands on its time of receipt; freshness is a new publication inside the age limit |
+| §4, "Publish a typed `VehicleObservation` envelope and update stream" | One message type for each kind of fact |
+| §4.1, the JSON example | The model is the schema; no VSS path reaches a consumer |
+| §4.2, speed and gear as signals for consumers | No port carries them; their one use is the car's state |
+| §4.2, seat occupancy | The path is `OccupancyStatus` in VSS 6.0 |
+| §5, the six statuses | Seven: unsupported is its own |
+| §6, `ACCEPTED` | `ADMITTED`, as the contract profile; confirmed means the vehicle reports the setting |
+| §8, `VehicleCatalog`, `VehicleState`, `VehicleHealth`, `VehicleContextProjection` | No catalogue interface; state is the three feeds and State Management; health is the source's feed |
+| §11 T09, "Unauthorized subscription: Denied" | A receiver without a grant fails the layer's check |
+| §13, "trusted clock semantics" open | Answered for freshness: the boot clock only |
 
 ### 4.1 Illustrative observation schema (not a frozen wire format)
 
