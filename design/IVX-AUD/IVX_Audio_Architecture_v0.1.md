@@ -280,9 +280,44 @@ Conservative fallback must not grant unauthorized capture or permit competing sp
 | Candidate | Disposition |
 |---|---|
 | PipeWire | Adopt the underlying graph. The pinned AGL 22.0.1 image carries PipeWire 1.6.8 ([package evidence](../../research/agl/components.md)) |
-| WirePlumber | Reuse session/device policy. The image carries WirePlumber 0.5.14, run as separate audio, Bluetooth, policy and video-capture instances; WirePlumber 0.5 can link, cork and duck streams by media role on its own. If the AGL configuration enables that role policy, it is an existing writer of stream state: inspect the configuration first (AUD-WP01) |
-| AGL audio services | `agl-service-audiomixer` 2.0 is in the image and handles volume and navigation gain from VSS signals ([source reference](../../research/agl/components.md)). It is an existing writer of gain: decide per controlled property whether IVX-AUD drives it, replaces it or leaves the property to it (AUD-WP01, AUD-WP04) |
+| WirePlumber | Reuse session/device policy. The image carries WirePlumber 0.5.14, run as separate audio, Bluetooth, policy and video-capture instances; The AGL configuration enables WirePlumber's role policy (inspected 22 December, AUD-WP01, §14.1), so it is an existing writer of stream state |
+| AGL audio services | `agl-service-audiomixer` 2.0 is in the image and handles volume and navigation gain from VSS signals ([source reference](../../research/agl/components.md)). It is an existing writer of master volume and mute (§14.1): the owner decides whether IVX-AUD replaces it or drives it (AUD-WP04) |
 | Go | Preferred candidate for deterministic policy daemon, subject to IPC/backend integration |
+
+### 14.1 What the image already does (inventory, 22 December 2026)
+
+Read from the emulator image (AGL 22.0.1 `agl-ivi-demo-qt`, qemux86-64, booted) and checked against the SDK sysroot's `50-AGL-media-role-nodes.conf`, WirePlumber's `rescan-media-role-links.lua` and `agl-service-audiomixer` at `b51d14b`. The configuration comes from `meta-agl-demo` and is not specific to a machine; it has not been read on the Pi 4.
+
+**WirePlumber role policy (the `policy` instance).** Eight loopback sinks, one per role. A stream with no role is treated as Multimedia. Streams cannot be moved between sinks.
+
+| Role sink | Roles | Priority | To lower-priority roles |
+|---|---|---|---|
+| multimedia | Music, Movie, Game, Multimedia | 25 | mix |
+| speech-low | Speech-Low | 30 | cork |
+| custom-low | Custom-Low | 35 | cork |
+| navigation | Navigation | 50 | duck |
+| speech-high | Speech-High | 60 | cork |
+| custom-high | Custom-High | 65 | cork |
+| communication | Communication | 75 | cork |
+| emergency | Emergency, Alert | 99 | cork |
+
+- Duck sets `Props.volume` to 0.2 (linear) on the role loopback's output node, not on the client's stream, and restores 1.0 on every rescan.
+- Cork deactivates the link between the client's stream and its role sink. The client is not paused and is not told.
+- Stream-volume restore is disabled in every AGL profile.
+
+So the image already applies the conflict the first increment is about (a navigation prompt over radio), with a different duck level (0.2 against §7's 0.25), per role and not per stream, with no lease, expiry or confirmation, and with speech roles corking media silently.
+
+**`agl-service-audiomixer`.** It has no API of its own; it follows KUKSA VSS signals only. It writes volume, mute, balance and fade on the default sink (the equalizer filter `eq-sink` in the image) and bass and treble on the equalizer, from `Vehicle.Cabin.Infotainment.Media.Volume`, the steering-wheel volume and mute switches and the `Media.Audio.*` signals. Its navigation volume and mute path looks for a control named `Playback: Navigation` while controls are named by node description (`Navigation`), so that path appears inert (read from source, not exercised).
+
+**Writers for the first increment.**
+
+| Property | Writer | What happens to the existing one |
+|---|---|---|
+| Per-stream policy gain and mute | IVX-AUD, on the client's own stream node | An IVX configuration fragment sets every role's lower-priority action to `mix`. WirePlumber still routes by role and still writes 1.0 on the loopback output nodes, which AUD never touches |
+| Pause | IVX-AUD tells the client through its functional path, and mutes the stream node if the client cannot pause or does not within a bound | WirePlumber's cork is off by the same fragment |
+| Master volume and mute | Open owner decision. Recommended: IVX-AUD on the default sink, with `agl-service-audiomixer` not started in the IVX image | Without the audiomixer the steering-wheel switches, balance, fade, bass and treble have no writer until AUD takes those signals in as read-only observations |
+
+Not yet shown on a graph (AUD-EXP-P07): that the property AUD writes on a stream node multiplies with the volume a client sets on its own stream instead of being overwritten by it, and what an unregistered stream does. With every role on `mix` and Multimedia as the default role, an unregistered stream is audible at full level unless AUD mutes it.
 | C++ | Candidate for native PipeWire adapter or daemon where bindings require |
 | Rust | Alternative; evaluate toolchain and integration |
 | Perotheia/Theia | Existing middleware and package-based lifecycle; no A/B assumption |
@@ -377,7 +412,7 @@ Numeric latency, acoustic quality and resource thresholds remain to be establish
 
 ## 18. Open items and references
 
-Open: the configuration and ownership of the audio stack in the pinned AGL 22.0.1 image (PipeWire 1.6.8, WirePlumber 0.5.14 and `agl-service-audiomixer` 2.0 are present; their role policy, volume ownership and the board's devices are not yet inspected); existing HAL and Perotheia IPC; audio output hardware; Sipeed array firmware/channel/DSP capabilities; Bluetooth telephony backend; projection receiver access; acoustic tuning; capture isolation; language selection; exact gain/priority/ramp/timeout values; process supervision and recovery; privacy policy and measurable acceptance thresholds.
+Open: the configuration and ownership of the audio stack in the pinned AGL 22.0.1 image (inspected on the emulator image, §14.1; not yet on the Pi 4, whose devices are also not inspected); who writes master volume and mute (§14.1); existing HAL and Perotheia IPC; audio output hardware; Sipeed array firmware/channel/DSP capabilities; Bluetooth telephony backend; projection receiver access; acoustic tuning; capture isolation; language selection; exact gain/priority/ramp/timeout values; process supervision and recovery; privacy policy and measurable acceptance thresholds.
 
 References supplied in preliminary research and project discussions (not independently revalidated in this revision):
 - [Android AudioFocusRequest](https://developer.android.com/reference/android/media/AudioFocusRequest)
