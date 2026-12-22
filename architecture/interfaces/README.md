@@ -4,7 +4,7 @@
 
 This register identifies the authoritative owner, consumers and failure behavior for each logical exchange. Names and fields below follow the cited design revisions. IVX-API v0.1 establishes shared logical semantics. Each implementation must still qualify transport, compatibility and timing.
 
-Review [IVX-API v0.1](../../design/IVX-API/IVX_Service_and_Interface_Contracts_v0.1.md) for shared semantics and the [executable Artheia profile](v0.1/) for the radio-to-map handoff.
+Review [IVX-API v0.1](../../design/IVX-API/IVX_Service_and_Interface_Contracts_v0.1.md) for shared semantics and the executable Artheia profile for the radio-to-map handoff: [v0.2](v0.2/) is current; [v0.1](v0.1/) is kept unchanged because gate evidence pins its lock, and its README records the defects found by composing the traces and the rulings v0.2 applies.
 
 ## Contract register
 

@@ -7,7 +7,7 @@
 | Status | Reviewed common contract · logical protocol and host reference profile |
 | Parent | [System Concept v0.6](../../system/IVX-SYS-001/) · [Software Stack v0.4](../IVX-SW/IVX_Software_Stack_v0.4.md) |
 | Engineering gate | [Implementation Roadmap v0.2](../IVX-IMP/IVX_Implementation_Roadmap_v0.2.md) · IMP-WP03, M0–M1 |
-| Review artifacts | [Artheia types](../../architecture/interfaces/v0.1/package.art) · [composition](../../architecture/interfaces/v0.1/component.art) · [contract checks](../../architecture/interfaces/v0.1/) |
+| Review artifacts | Profile v0.2: [Artheia types](../../architecture/interfaces/v0.2/package.art) · [composition](../../architecture/interfaces/v0.2/component.art) · [contract checks](../../architecture/interfaces/v0.2/). [Profile v0.1](../../architecture/interfaces/v0.1/) is kept unchanged with the defects found in it and the rulings that v0.2 applies |
 
 ## 1. Contract authority
 
@@ -77,7 +77,7 @@ Artheia assigns field tags by position. Preserve displaced slots with `reserved`
 
 ## 4. Message identity and time
 
-The following is a field dictionary. Include each field where its scope applies. Never require a raw device producer to know an L8 decision. The [profile](../../architecture/interfaces/v0.1/package.art) uses snake_case, explicit enums and fixed-width logical integer ranges. Application names below follow the existing designs.
+The following is a field dictionary. Include each field where its scope applies. Never require a raw device producer to know an L8 decision. The [profile](../../architecture/interfaces/v0.2/package.art) uses snake_case, explicit enums and fixed-width logical integer ranges. Application names below follow the existing designs.
 
 | Field group | Type and issuer | Rule |
 |---|---|---|
@@ -88,14 +88,14 @@ The following is a field dictionary. Include each field where its scope applies.
 | `streamSequence`, `stateRevision`, `outcomeRevision` | Unsigned 64-bit counters for a scoped feed, resource state and one operation respectively | Sequences detect holes. Revisions identify versions. Rotation before wrap creates a new generation. Zero represents uninitialized state. |
 | `experienceEpoch`, `experienceRevision`, `activityId`, `bindingRevision` | Assigned by L8 | A policy revision cannot advance a service revision. Bind acknowledgements to the exact decision, control and device session. |
 | `deviceSession`, `controlId`, `sequence` | Peripheral host, physical side and per-device event counter | Count ordered events within that device and side. An applied cut of zero means no earlier input. Never infer left/right from connector order. |
-| Observation, receive, deadline and validity times | Unsigned 64-bit nanoseconds on the specified monotonic clock, plus source time and quality where available | Use half-open validity, with `now >= deadline` expired. Fail closed if freshness cannot be established. |
+| Observation, receive, deadline and validity times | Unsigned 64-bit nanoseconds on `CLOCK_BOOTTIME` of the host that owns the value (it keeps counting through suspend, so a grant cannot outlive one unnoticed), plus source time and quality where available | Use half-open validity, with `now >= deadline` expired. Fail closed if freshness cannot be established. |
 | Units and values | Typed by capability | FM Hz and gain steps are different types. Preserve Celsius, measured versus requested kind and source quality. Convert units once at the owner boundary. |
 
-**Request namespace.** Each authenticated caller allocates logical request IDs across all of its controls, modalities and reconnects. A device sequence is only a physical event identifier. Two controls can both emit sequence 11. The caller must allocate distinct operation IDs and keep them stable on retries. Outcome lookup uses the original caller, profile, service epoch, provider session, target and operation ID. A caller restart must not permit reuse within a surviving scope.
+**Request namespace.** Each authenticated caller allocates logical request IDs across all of its controls, modalities and reconnects. A device sequence is only a physical event identifier. Two controls can both emit sequence 11. The caller must allocate distinct operation IDs and keep them stable on retries. **IDs increase.** A caller has one allocator and one ordered send path for all of its controls, and each new operation takes an ID above every ID it has submitted in that scope, refused ones included. The service keeps the highest ID it has seen per caller and scope; an ID at or below it that is not a retained record is refused as `STALE`, and that refusal is recorded like any other. Outcome lookup uses the original caller, profile, service epoch, provider session, target and operation ID. A caller restart must not permit reuse within a surviving scope.
 
 The binary profile uses nonzero uint64 handles even where an outer API uses opaque strings. A converting adapter maintains a reversible, scope-bound mapping for the lifetime of in-flight and retained operations. Reject unknown or colliding aliases. Never truncate values through a QML or JavaScript number. Keep handles opaque in views and use decimal strings for 64-bit [ProtoJSON values](https://protobuf.dev/programming-guides/json/). The JSON illustrations in sibling documents are logical examples.
 
-**Clocks.** Check deadlines at receipt, dequeue, dispatch and completion. On another host use an explicitly verified conversion including uncertainty and transit cost. Otherwise refuse time-sensitive work. A retry or queue hop cannot renew a deadline. Invalidate transient grants across suspend and recovery. A newly delivered old sample stays old.
+**Clocks.** Check deadlines at receipt, dequeue, dispatch and completion. An operation's deadline is the earlier of its send time plus the operation's budget and the expiry of the grant it runs under; the lease expiry alone is not a deadline, or an unanswered request would hold its slot for the life of the lease. On another host use an explicitly verified conversion including uncertainty and transit cost. Otherwise refuse time-sensitive work. A retry or queue hop cannot renew a deadline. Invalidate transient grants across suspend and recovery. A newly delivered old sample stays old.
 
 **Fencing.** Check identity before changing the local mirror, timer state, leases or cache. A provider loss identifies the current service epoch and provider session independently of any request. A profile-scoped notification additionally names its profile and target. A timeout identifies the exact pending request and timer generation. Rearming a timer invalidates its prior generation. An old callback must not even advance a fake clock.
 
@@ -138,7 +138,7 @@ stateDiagram-v2
   Confirmed --> [*]
 ```
 
-**Admission.** Authenticate and resolve authority before looking up a result. Key the request record by principal, profile session, service epoch, provider session, target and request ID. Compare the entire normalized operation, including target, parameters, preconditions and deadline. Same key and content returns the recorded phase to an eligible caller. Different content returns `CONFLICT` without altering the first record. A duplicate after a successful update must be recognized before rejecting its now-old expected revision.
+**Admission.** Authenticate and resolve authority before looking up a result. Key the request record by principal, profile session, service epoch, provider session, target and request ID. Compare the entire normalized operation, including target, parameters, preconditions and deadline. Same key and content returns the recorded phase to an eligible caller. Different content returns `CONFLICT` without altering the first record. **An ID is spent once it is submitted, whatever the answer:** a refused request is not corrected and sent again under its ID; the corrected request is a new operation with a new ID. A duplicate after a successful update must be recognized before rejecting its now-old expected revision.
 
 **Active versus retained work.** A terminal transition releases the active slot and keeps the original request and outcome available for authorized lookup. Reject conflicting work while an effect is uncertain. Require a verified snapshot for the same scope with a fresh sample, a new cursor and a newer revision before resuming. Never restore the old confirmed frequency on uncertainty. Historical outcomes remain unchanged.
 
@@ -150,7 +150,7 @@ stateDiagram-v2
 |---|---|
 | AI `ActionOutcome`, EXP `DomainOutcome`, CON `OperationResult` | Views of the same owner record. Carry request and scope, phase, reason, outcome revision and applicable evidence. |
 | VEH `ACCEPTED`, provider acknowledgement, L8 presentation `ACCEPTED` | Respectively `ADMITTED`, `ACKNOWLEDGED` and presentation eligibility. None proves an effect. |
-| `UNAVAILABLE_READ_ONLY`, permission denied, stale plan, busy, malformed or unsupported | No dispatch. Use `DENIED` and an explicit reason. Preserve the domain-specific detail where authorized. |
+| `UNAVAILABLE_READ_ONLY`, permission denied, stale plan, busy, malformed or unsupported | No dispatch. Use `DENIED` and an explicit reason. Preserve the domain-specific detail where authorized. A refusal is a terminal outcome like any other: it is sent to the caller on the outcome stream and retained for lookup. Refusals are retained in a bounded store of their own per caller, so a burst of refused requests cannot evict the record of an admitted one |
 | Query result `NOT_FOUND` | No retained result visible to this caller. The fixture uses `PHASE_UNKNOWN` only with a failed query, never as success or retry permission. |
 
 **Recovery.** Provide a scoped outcome lookup by request ID. Retain the identity and outcome through at least the request validity horizon and the negotiated reconciliation window. If storage is full, reject new work before dispatch. Eviction cannot make an old ID eligible for fresh execution. On an uncertain effect mark dependent current state unknown until independently refreshed. An authoritative snapshot may update the display without changing the historical outcome.
@@ -161,17 +161,21 @@ stateDiagram-v2
 
 | Step | Message and check | Result |
 |---|---|---|
-| 1 | L8 offers `BindingDecision` for right device session 5, experience epoch 18, revision 41, mode FM step. | L7 freezes affected input and requests feedback. The full descriptor includes the signifiers and constraints specified by EXP. |
-| 2 | The host proves the face applied and the input queue cut through sequence 10. `FaceReceipt` matches the offered tuple. | L7 atomically installs the association and reports `BindingApplied` to L8. A write completion, old receipt or timeout cannot activate the binding. |
-| 3 | `RawTurn` sequence 11 begins a gesture. A map foreground change proposes revision 42. | Latch 41 for the still-valid gesture. Sequence 12 still produces `TuneStep`. Reject immediately if the old authority disappears. |
+| 1 | L8 offers `BindingDescriptor` for right device session 5, experience epoch 18, revision 41, mode FM step. | L7 freezes affected input and requests feedback. The full descriptor includes the signifiers and constraints specified by EXP. |
+| 2 | The host proves the face applied and the input queue cut through sequence 10. `FaceReceipt` matches the offered tuple and arrives in the same ordered stream as the turns of that device session. | L7 atomically installs the association and reports `BindingApplied` to L8. A write completion, old receipt or timeout cannot activate the binding. A receipt that names no cut is invalid; one whose cut lies before a turn already seen is stale. |
+| 3 | `RawTurn` sequence 11 begins a gesture. A map foreground change proposes revision 42. | Latch 41 for the still-valid gesture and answer the offer `DEFERRED` at once, so that L8 can tell a deferred offer from a lost one. Sequence 12 still produces `TuneStep`. Reject immediately if the old authority disappears. |
 | 4 | Gesture ends. Revision 42 enters application. Event 13 arrives during the transition. | Discard it. A matching receipt through 14 fences delayed frames up to and including 14. Do not assign them to the new function. |
 | 5 | Fresh sequence 15 arrives under the synchronized map decision. | Only `ZoomStep` can reach the map camera. A duplicated 15 has no effect. A missing sequence suspends the binding until resynchronized. |
 
 **Revocation overrides the gesture latch.** L7 verifies the current service epoch, provider session, target, catalogue, profile and permission revision before accepting a binding that L8 offers. When the authority changes, invalidate held, active, applying and deferred bindings together before the next event. Ignore old receipts, including those for a previously deferred switch. Re-enable input only through a fresh authorized decision and applied receipt. The service rechecks authority independently.
 
-**Service admission after a switch.** The trusted binding owner fences the previous grant before enabling a replacement. The service must have the applied control, device session, L8 epoch, binding revision, capability, target, cut and expiry from trusted policy before dispatch. A caller repeating those values cannot install a grant. Delayed operations below the cut or under withdrawn bindings have no effect. The reference profile models a local policy check. A distributed deployment must qualify delivery, loss and fencing independently.
+**Service admission after a switch.** The trusted binding owner fences the previous grant before enabling a replacement. The service must have the applied control, device session, L8 epoch, binding revision, capability, target, cut and expiry from trusted policy before dispatch. A caller repeating those values cannot install a grant. Delayed operations below the cut or under withdrawn bindings have no effect. The grant reaches the service on a typed route of its own from L8 (`ServiceGrant` when a binding is applied, `BindingWithdrawn` when it is replaced or revoked), never through the caller; profile v0.2 carries that route, and a composition without it fails its check with the service refusing every request. A distributed deployment must qualify delivery, loss and fencing independently.
+
+**Who waits for what.** L7 runs the gesture's idle timer and reports `DEFERRED`. L8 owns the timeout for applying an offer and, after `DEFERRED`, a bound on how long a gesture may hold an offer; when either passes it withdraws the offer with `BindingWithdrawn`, and L7 drops it. A zoom step is fenced by the binding revision and the device session only; it does not carry the radio's service epoch, provider session or catalogue revision, which are no part of the map's authority.
 
 **Successive relative operations.** L7 reads the current state from the synchronized radio subscription independently of the applied binding. A confirmed change from 29 to 30 requires the next new turn to use 30. A stale snapshot blocks progress until refreshed. Never edit or retry a previously dispatched delta with a new revision. L5 independently checks the expected state and serializes effects.
+
+**One request in flight per control.** While a relative step is in flight, L7 does not send the turns that arrive: it sums them. When the outcome comes it sends one request with the signed sum, the first and last event sequence of the turns it covers, and the expected revision read at that moment. No turn is lost, and `BUSY` is not an answer to turning fast. Dropping the expected revision from relative steps instead would let a step apply to a state the person never saw.
 
 The cut requires an ordered host boundary that accounts for buffered events. If the device cannot prove it, demonstrate an equivalent flush, quiescence and feedback procedure before enabling a new target. If neither mechanism is available, keep affected input disabled. On reconnect start with fresh identity, value and binding. On Nina loss revoke her temporary offers, cards and active leases. Re-evaluate the eligible native binding and repeat application. Native touch controls remain available during remapping.
 
@@ -206,13 +210,13 @@ Every deployable binding must declare maximum encoded size, item count, queue ca
 | Complete telemetry | A later valid replacement may supersede an earlier one for the same key. Never conflate independent devices or targets. |
 | Revocation, expiry and lifecycle | Reserve processing capacity independent of telemetry. On loss of the authority channel fail closed, withdraw affected grants and require a fresh session. |
 
-The [reference profile](../../architecture/interfaces/v0.1/) caps encoded control payloads at 4,096 bytes and models one in-flight radio operation. These are host constraints. Determine actual queue depths, latency budgets and scheduling by measuring burst traffic and overload on Pi 4 and Q6A. No hard real-time claim follows.
+The [reference profile](../../architecture/interfaces/v0.2/) caps encoded control payloads at 4,096 bytes, models one in-flight radio operation per control with later turns summed, and retains four refusals per caller. These are host constraints. Determine actual queue depths, latency budgets and scheduling by measuring burst traffic and overload on Pi 4 and Q6A. No hard real-time claim follows.
 
 [IVX-SEC](../IVX-SEC/) owns trust provisioning, delegation proofs, personal data and retention. Bind each IPC endpoint to a verified principal and narrowly scoped grants before enabling privileged operations. Reject untrusted surfaces or missing peer evidence. Never pass a generic execution tool to a WebView. Log interface revision, opaque scoped correlation, phase, cause, queue and elapsed times, dropped sequences and recovery count. Exclude credentials, grant tokens, message bodies, raw speech, locations and contact data. Keep simulation evidence visibly separate.
 
 ## 10. Acceptance and implementation handoff
 
-The [host profile](../../architecture/interfaces/v0.1/) checks selected rules. Product tests remain planned. Follow the [validation register](../../validation/) for reproducible evidence by build, profile and target.
+The [host profile](../../architecture/interfaces/v0.2/) checks selected rules: one named regression test per ruling, each shown to fail when the ruling is reverted, and the defects shown on v0.1. It is a host oracle; it says nothing about Theia's delivery order, a socket or a board. Product tests remain planned. Follow the [validation register](../../validation/) for reproducible evidence by build, profile and target.
 
 | Case | Requirement and stimulus | Pass condition |
 |---|---|---|
@@ -247,3 +251,4 @@ The [host profile](../../architecture/interfaces/v0.1/) checks selected rules. P
 | Revision | Date | Change |
 |---|---|---|
 | 0.1 | 20 December 2026 | Reviewed protocol and executable native control profile with scoped IDs, revocation, snapshot recovery and bounded outcome retention. |
+| 0.1, amended | 22 December 2026 | Rulings D1 to D10 from composing the traces, as applied in profile v0.2: refusals are recorded outcomes; an ID is spent once submitted; IDs increase per caller; the service's grant comes from L8 on its own route; one request in flight per control with later turns summed; the face receipt travels in the turn stream; a deferred offer is reported and bounded; one name for the binding descriptor; `CLOCK_BOOTTIME` and a deadline from the operation's budget; zoom fenced by binding and device session only. |
