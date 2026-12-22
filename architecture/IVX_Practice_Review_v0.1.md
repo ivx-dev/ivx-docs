@@ -273,3 +273,48 @@ Line numbers refer to `main` at 6aaf6c3.
   2. the agl-shell client decision and a persona placement test in QEMU (UI-P06..P10);
   3. a car profile for Nina (unix socket, no capture of her own, no stage or guests);
   4. the image QA check for development artefacts.
+
+
+## Architecture review — second iteration instructions (22 December 2026)
+
+**Disposition:** accept the report as engineering findings, not as automatic amendments to the normative architecture. Preserve the original findings and evidence; revise recommendations and classify each as observed fact, architecture gap, proposed change, or owner decision. This section is the review handoff to the implementation/documentation agent.
+
+### New owner direction: Nina product and ontology split
+
+The owner reports a new upstream restructuring: common reusable parts in nina-core, with derived nina-car (Apache-2.0) and nina-live (GPL) products, and a similar split of common and product-specific ontology. IVX owns and controls nina-car and can integrate the automotive agent on its own side. Treat this as the new product direction, not yet verified source, licensing or deployment evidence. Do not confuse the nina-car product repository with the previously named nina-car presenter executable. Establish exact repository URLs, revisions, dependency graph, licenses (including shared core and transitive dependencies), build outputs, ontology ownership and release boundaries before updating inventory. Apache-2.0 on a derived repository alone does not establish that the combined distribution is free of GPL obligations. Reassess decision 7 against the actual split; do not close licensing until verified.
+
+The automotive product should own its car profile, automotive ontology and domain composition, integration adapters and release policy. Reuse common agent/runtime components where appropriate; do not assume the desktop product's screen, capture, guest or media policies are required in IVX. Retain the logical mandatory Nina component, with explicit runtime and deployment views. The split does not by itself determine process topology or require a fork of shared runtime code.
+
+### Review disposition by cross-cutting finding
+
+| Finding | Disposition for second iteration |
+|---|---|
+| X1 | Accept runtime findings; revise conclusion. Logical component, processes, repositories and update units are distinct. Re-evaluate the reported two-deployable topology against the new product split. |
+| X2 | Accept integration gap; verify new car build, panel server and recipes; remove obsolete kiosk from target composition when replacement is proven. |
+| X3 | Accept. Prefer System UI as sole logical shell/layout owner with native AGL compositor; verify pinned protocol and actual placement/focus acknowledgement. Do not assume v9 or v11 alone suffices. |
+| X4 | Accept. Car persona owns face/conversation only; other content offered through L8 and registered presentations. Do not make L8 a second writer of the desktop screen record. Distinguish internal persona state from experience authority. |
+| X5 | Accept. IVX-AUD owns capture grants, graph and AEC; car agent consumes authorized stream, presenter has no capture capability. Verify enforcement and indicators. |
+| X6 | Revise. Independent delivery is compatible with a compatible installed composition. Mender delivers; UCM retains admission, activation and recovery authority. No bypass or unconditional rollback from a crash loop. Define quiescence, compatibility, bounded restart and health evidence. |
+| X7 | Refine. Host and target builds are legitimate; preserve common source/contracts, qualify target ABI/module compatibility and reproducible target build. Same Qt minor alone is insufficient. |
+| X8 | Accept invariants, not every implementation prescription. Session epochs distinguish incarnations even within a boot; gesture identity must survive model changes; recheck currency across reentrant boundaries; acknowledge actual application. Subscribe/snapshot/replay needs a consistent server cursor or equivalent guarantee. |
+| X9 | Accept as release blocker. Read-only premise unchanged; isolate simulator actuators, deny unauthorized v1/v2 write paths and remove development credentials from release images. Target echo is not evidence of physical effect. |
+| X10 | Accept. Add AGL QEMU virtual-target tier, exact evidence revisions and limitations; do not equate host, virtual-target and physical qualification. |
+
+### Owner decisions — proposed disposition, except explicit new product direction above
+
+1. Restrict car persona presentation to face/conversation and associated interactions; other content offered through L8. Define typed action/confirmation contracts; no direct desktop screen-policy bypass.
+2. Prefer System UI as sole AGL shell client, subject to pinned protocol investigation and QEMU evidence. Native compositor remains authoritative for placement and focus.
+3. Retain IVX-AUD as sole audio/capture authority. Enforce least privilege for both core and presenter; no independent device acquisition or graph mutation.
+4. Support independently deliverable Nina releases under UCM-compatible composition and transaction authority. Specify package compatibility and recovery sets; do not promote the current development RPM path to production.
+5. Retain mandatory Nina and the Metis-based L8 direction. **Reject a general permanent deterministic fallback for every Metis rule.** Distinguish persona failure, LLM outage, Pi loop failure, Director failure and complete agent runtime failure. Specify bounded degraded/recovery behavior, preserve revocation and reconciliation, fail closed for decisions requiring unavailable semantic authority. Current reference L8 is the initial implementation, not evidence that future semantic L8 operates normally without its Director. One authoritative decision writer.
+6. Defer HDMI/DSI selection until actual board/panel evidence.
+7. Reopen licensing assessment against the owner-reported core/car/live and ontology split. Verify licenses and distribution obligations; do not assume old nina-live GPL status applies unchanged to the car product or that the new split resolves every obligation.
+
+### Second iteration deliverables
+
+- Revise this report's summary, finding registers, owner decisions and disposition consistently with the above; retain finding IDs and historical evidence, mark superseded assumptions rather than silently deleting them.
+- Verify new Nina and ontology repository topology, pinned revisions, licenses and actual integration artifacts. Separate as-built from target design and from unpublished or unverified evidence.
+- Consolidate normative changes into coherent work packages: automotive Nina/ontology integration; L8 and presentation contracts; native AGL; audio/security; update compatibility; vehicle read-only enforcement; validation and inventory. Avoid one PR per finding. Preserve existing baseline invariants until explicitly revised.
+- Prioritize release blockers (capture authority, unauthorized vehicle writes, update admission), then target deployment and compositor qualification. Record host/QEMU/board evidence separately. Update engineering records only with reproducible evidence.
+- Return a revised report and proposed affected-document list for owner review before broad normative edits. No implementation or production qualification is implied by this review.
+
