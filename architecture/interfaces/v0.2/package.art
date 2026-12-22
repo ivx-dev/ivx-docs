@@ -1,4 +1,5 @@
-// IVX-API-001 review profile v0.2: v0.1 with rulings D1-D10 (v0.1 README).
+// IVX-API-001 review profile v0.2: v0.1 with rulings D1-D10 (v0.1 README),
+// amended for Theia's transport (D4a, D6a; v0.2 README).
 // Isolated addresses, no deployment allocations. Field order determines tag
 // numbers. Unspecified enums carry no authority. Every *_ns value, deadline
 // and expiry in this profile is measured on one clock: CLOCK_BOOTTIME on Linux (D9).
@@ -102,13 +103,30 @@ message RadioInvalidated {
     Reason reason
 }
 
-// Reduced host profile. No semantic mode or target arrives from the encoder.
-message RawTurn {
+enum EventKind {
+    EVENT_KIND_UNKNOWN = 0
+    TURN = 1
+    RECEIPT = 2
+}
+
+// D6a: the one ordered stream from the host for one device session, turns and
+// face receipts in one message type. The host stamps stream_sequence per device
+// session; the receiver treats a gap or a reorder as a missing turn. A turn
+// carries the device's own event sequence, detents and received_ns; a receipt
+// carries the binding it answers, through_sequence (the device event sequence
+// of its cut) and reason. No semantic mode or target arrives from the encoder.
+message PhysicalEvent {
     Control control
     uint64 device_session
+    uint64 stream_sequence
+    EventKind kind
     uint64 sequence
     int32 detents
     uint64 received_ns
+    uint64 experience_epoch
+    uint64 binding_revision
+    uint64 through_sequence
+    Reason reason
 }
 // L8 -> L7: the binding offer (EXP's BindingDescriptor, D8).
 message BindingDescriptor {
@@ -128,9 +146,8 @@ message BindingDescriptor {
     uint64 catalog_revision
     uint64 permission_revision
 }
-// L8 withdraws a binding: to L7 (offer, deferral or active binding) and to the
-// target's service (its grant). An apply timeout or an expired gesture limit
-// withdraws with EXPIRED (D7).
+// L8 -> L7: withdraws an offer, a deferral or the active binding. An apply
+// timeout or an expired gesture limit withdraws with EXPIRED (D7).
 message BindingWithdrawn {
     Control control
     uint64 device_session
@@ -147,6 +164,16 @@ message ServiceGrant {
     uint64 target
     uint64 valid_until_ns
 }
+// L8 -> the service: the grant is withdrawn. Its own type, because Theia
+// dispatches by type and a type rides one connection only (D4a).
+message GrantWithdrawn {
+    Control control
+    uint64 device_session
+    uint64 experience_epoch
+    uint64 binding_revision
+    uint64 target
+    Reason reason
+}
 message FaceRequest {
     Control control
     uint64 device_session
@@ -154,14 +181,6 @@ message FaceRequest {
     uint64 binding_revision
     Mode mode
     uint64 state_revision
-}
-message FaceReceipt {
-    Control control
-    uint64 device_session
-    uint64 experience_epoch
-    uint64 binding_revision
-    uint64 through_sequence
-    Reason reason
 }
 message BindingApplied {
     Control control
@@ -239,11 +258,8 @@ interface clientServer OutcomeQuery {
 }
 interface senderReceiver Changes { data RadioChange change }
 interface senderReceiver Loss { data RadioInvalidated lost }
-// Turns and face receipts of one device session share one ordered stream (D6).
-interface senderReceiver Physical {
-    data RawTurn turn
-    data FaceReceipt receipt
-}
+// Turns and face receipts of one device session share one ordered stream (D6, D6a).
+interface senderReceiver Physical { data PhysicalEvent event }
 interface senderReceiver Decisions {
     data BindingDescriptor decision
     data BindingWithdrawn withdrawn
@@ -256,7 +272,7 @@ interface senderReceiver Zooming { data ZoomStep step }
 interface senderReceiver Outcomes { data TuneOutcome outcome }
 interface senderReceiver Grants {
     data ServiceGrant grant
-    data BindingWithdrawn withdrawn
+    data GrantWithdrawn withdrawn
 }
 
 node atomic PeripheralHost {

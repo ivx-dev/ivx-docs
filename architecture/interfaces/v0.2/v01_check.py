@@ -102,6 +102,10 @@ def d9():
     return f"the operation deadline is the lease expiry ({op.deadline_ns}), and no clock is named"
 
 
+# Amendments that fix what v0.2 itself introduced; check.sh shows them failing
+# on a variant instead.
+NOT_V01 = {"D4a": "v0.1 had no type on two connections; c0f2176 did, see the D4a variant"}
+
 BEHAVIOUR = {"D1": d1, "D2": d2, "D3": d3, "D4": d4, "D5": d5, "D6": d6, "D7": d7, "D9": d9}
 
 
@@ -109,6 +113,9 @@ def main():
     missing = []
     model = rulings.model(generated)
     for name, check in rulings.MODEL.items():
+        if name in NOT_V01:
+            print(f"v0.1 {name} model: not a v0.1 defect ({NOT_V01[name]})")
+            continue
         try:
             check(model)
         except AssertionError as e:
@@ -122,8 +129,8 @@ def main():
         except AssertionError as e:
             print(f"v0.1 {name} oracle: defect NOT reproduced: {e}")
             missing.append(name + " oracle")
-    print(f"{len(rulings.MODEL) + len(BEHAVIOUR) - len(missing)} of "
-          f"{len(rulings.MODEL) + len(BEHAVIOUR)} v0.1 defects reproduced")
+    total = len(rulings.MODEL) - len(NOT_V01) + len(BEHAVIOUR)
+    print(f"{total - len(missing)} of {total} v0.1 defects reproduced")
     return 1 if missing else 0
 
 

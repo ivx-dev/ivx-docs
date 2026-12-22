@@ -1,7 +1,7 @@
 #!/bin/sh
 # Profile v0.2: generate and compare the lock; the oracle with one regression test
-# per ruling; the mutation check; D4 on a graph without the grant route; and each
-# defect the rulings fix, shown on v0.1.
+# per ruling; the mutation check; D4 on a graph without the grant route; D4a on
+# the Grants interface of c0f2176; and each defect the rulings fix, shown on v0.1.
 set -eu
 cd "$(dirname "$0")"
 out=$(mktemp -d)
@@ -25,7 +25,16 @@ cp package.art "$out/variant/src/"
 grep -v 'connect policy.service to radio.grant' component.art > "$out/variant/src/component.art"
 if grep -q 'policy.service' "$out/variant/src/component.art"; then echo "D4 variant still routes policy.service" >&2; exit 1; fi
 gen "$out/variant/src" "$out/variant"
-IVX_NEGATIVE_VARIANT=D4 python3 -B test_protocol.py "$out/variant" -k test_d4
+IVX_NEGATIVE_VARIANT=D4 python3 -B test_protocol.py "$out/variant" -k test_d4_
+
+# D4a negative: the Grants interface as c0f2176 had it, carrying BindingWithdrawn,
+# which then rides two connections.
+mkdir -p "$out/d4a/src"
+cp component.art "$out/d4a/src/"
+sed 's/    data GrantWithdrawn withdrawn/    data BindingWithdrawn withdrawn/' package.art > "$out/d4a/src/package.art"
+if cmp -s package.art "$out/d4a/src/package.art"; then echo "D4a variant unchanged" >&2; exit 1; fi
+gen "$out/d4a/src" "$out/d4a"
+IVX_NEGATIVE_VARIANT=D4A python3 -B test_protocol.py "$out/d4a" -k test_d4a
 
 gen ../v0.1 "$out/v01"
 python3 -B check_contract.py "$out/v01" > "$out/v01/contract.lock"

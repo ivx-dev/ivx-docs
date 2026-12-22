@@ -1,8 +1,9 @@
 """Small host oracle for IVX-API-001 profile v0.2 (v0.1 with rulings D1-D10).
 
 The classes model the parties of the review composition: Dial is L7's binding
-and send path for one physical control, Caller its one principal (allocator and
-ordered send path), Experience is L8, Service is the Radio. Messages are the
+and send path for one physical control, Caller its one principal (allocator,
+ordered send path, one request in flight per service), Host stamps the one
+ordered input stream, Experience is L8, Service is the Radio. Messages are the
 generated descriptors (check.sh passes their directory). test_dN_* is the named
 regression test of ruling DN; v01_check.py shows each of them failing on v0.1.
 """
@@ -49,16 +50,39 @@ def descriptor(revision=41, mode=pb.FM_STEP, **changes):
 
 
 def receipt(revision=41, through=10, **changes):
-    values = dict(**DIAL, binding_revision=revision, through_sequence=through, reason=pb.OK)
+    """A face receipt on the input stream (D6a: kind RECEIPT of PhysicalEvent)."""
+    values = dict(**DIAL, kind=pb.RECEIPT, binding_revision=revision,
+                  through_sequence=through, reason=pb.OK)
     values.update(changes)
-    return wire(pb.FaceReceipt(**values))
+    return wire(pb.PhysicalEvent(**values))
 
 
 def turn(sequence, **changes):
-    values = dict(control=pb.RIGHT, device_session=5, sequence=sequence,
+    """A turn on the input stream (D6a: kind TURN of PhysicalEvent)."""
+    values = dict(control=pb.RIGHT, device_session=5, kind=pb.TURN, sequence=sequence,
                   detents=1, received_ns=NOW)
     values.update(changes)
-    return wire(pb.RawTurn(**values))
+    return wire(pb.PhysicalEvent(**values))
+
+
+class Host:
+    """D6a: the peripheral host stamps one stream sequence per device session."""
+
+    def __init__(self):
+        self.streams = {}
+
+    def stamp(self, event):
+        key = (event.control, event.device_session)
+        self.streams[key] = self.streams.get(key, 0) + 1
+        stamped = wire(event)
+        stamped.stream_sequence = self.streams[key]
+        return stamped
+
+    def turn(self, sequence, **changes):
+        return self.stamp(turn(sequence, **changes))
+
+    def receipt(self, revision=41, through=10, **changes):
+        return self.stamp(receipt(revision, through, **changes))
 
 
 def grant(d):
@@ -70,9 +94,18 @@ def grant(d):
 
 
 def withdrawn(d, reason=pb.LOST):
+    """L8 -> L7 (D7)."""
     return wire(pb.BindingWithdrawn(control=d.control, device_session=d.device_session,
                                     experience_epoch=d.experience_epoch,
                                     binding_revision=d.binding_revision, reason=reason))
+
+
+def revoked(d, reason=pb.LOST):
+    """L8 -> the service: the grant withdrawn, in its own type (D4a)."""
+    return wire(pb.GrantWithdrawn(control=d.control, device_session=d.device_session,
+                                  experience_epoch=d.experience_epoch,
+                                  binding_revision=d.binding_revision, target=d.target,
+                                  reason=reason))
 
 
 def matches(message, expected):
@@ -91,15 +124,32 @@ def on_channel(hz):
 
 class Caller:
     """D3: one principal (the System UI): one allocator and one ordered send path
-    for all its controls. Dials allocate an ID at send time and send at once."""
+    for all its controls. D5: at most one relative step in flight to the service,
+    whichever control it came from; controls with turns waiting are served in
+    the order their first waiting turn arrived."""
 
     def __init__(self, first=1001):
         self.ids = count(first)
         self.sent = []
+        self.pending = None    # request ID in flight to the service
+        self.waiting = []      # dials with summed turns, in order of the first
 
     def send(self, op):
+        self.pending = op.request_id
         self.sent.append(op)
         return op
+
+    def outcome(self, o, now=NOW):
+        """An outcome on the Outcomes port. A terminal one frees the slot, and the
+        next waiting control's sum goes out as one request."""
+        if o.request_id != self.pending or o.phase not in TERMINAL:
+            return None
+        self.pending = None
+        while self.waiting:
+            op = self.waiting.pop(0).flush(now)
+            if op is not None:
+                return op
+        return None
 
 
 class Dial:
@@ -117,7 +167,7 @@ class Dial:
         self.held = False
         self.touched = 0
         self.nina = 8
-        self.pending = None    # request ID in flight
+        self.stream = 0        # D6a: the last stream sequence taken
         self.carry = None      # [detents, first, last] summed while in flight
         self.applied = []      # BindingApplied to L8
 
@@ -177,11 +227,27 @@ class Dial:
             self.active = None
             self.release()
 
+    def drop(self):
+        """As for a missing turn: the binding stops until a fresh receipt."""
+        self.held = False
+        self.active = self.deferred = self.carry = None
+
     def handle(self, message, now=NOW):
-        """D6: the one ordered stream from the host, turns and receipts in order."""
-        if isinstance(message, pb.FaceReceipt):
+        """D6, D6a: the one ordered stream from the host, turns and receipts in one
+        type. A gap or a reorder in the host's stream sequence is a missing turn."""
+        if (message.control != self.device["control"]
+                or message.device_session != self.device["device_session"]):
+            return None
+        if message.stream_sequence != self.stream + 1:
+            self.stream = max(self.stream, message.stream_sequence)
+            self.drop()
+            return None
+        self.stream = message.stream_sequence
+        if message.kind == pb.RECEIPT:
             return self.apply(message, now)
-        return self.route(message, now)
+        if message.kind == pb.TURN:
+            return self.route(message, now)
+        return None
 
     def apply(self, ack, now=NOW):
         if (not self.offer or ack.binding_revision != self.offer.binding_revision
@@ -214,8 +280,7 @@ class Dial:
         d = self.active
         if (gap or not 0 < abs(event.detents) <= 8
                 or not 0 < event.received_ns <= now < d.valid_until_ns):
-            self.held = False
-            self.active = self.deferred = self.carry = None
+            self.drop()
             return None
         self.held, self.touched = True, now
         if d.mode == pb.MAP_ZOOM:
@@ -226,9 +291,11 @@ class Dial:
                                     profile_session=self.authority["profile_session"],
                                     permission_revision=self.authority["permission_revision"],
                                     valid_until_ns=d.valid_until_ns))
-        if self.pending is not None:
+        if self.caller.pending is not None:
             if self.carry is None:
                 self.carry = [event.detents, event.sequence, event.sequence]
+                if self not in self.caller.waiting:
+                    self.caller.waiting.append(self)
             else:
                 self.carry[0] += event.detents
                 self.carry[2] = event.sequence
@@ -246,26 +313,29 @@ class Dial:
                               request_id=next(self.caller.ids),
                               expected_state_revision=state.state_revision,
                               deadline_ns=min(now + OP_BUDGET_NS, d.valid_until_ns)))  # D9
-        self.pending = op.request_id
         return self.caller.send(op)
 
-    def outcome(self, o, now=NOW):
-        """An outcome on the Outcomes port. A terminal one frees the slot; what was
-        summed meanwhile goes out as one request (D5)."""
-        if o.request_id != self.pending or o.phase not in TERMINAL:
-            return None
-        self.pending = None
+    def flush(self, now=NOW):
+        """D5: this control's summed turns as one request, if it can still go."""
         carry, self.carry = self.carry, None
         if carry and carry[0] and self.active and self.active.mode == pb.FM_STEP:
             return self.send(self.active, carry[0], carry[1], carry[2], now)
         return None
 
+    def outcome(self, o, now=NOW):
+        return self.caller.outcome(o, now)
+
 
 def request(caller):
+    """An operation as the caller sends it, for tests of the service. No service
+    answers it here, so the caller's flight slot is not held, before or after."""
     dial = Dial(caller)
     dial.propose(descriptor())
     dial.apply(receipt())
-    return dial.route(turn(11))
+    caller.pending = None
+    op = dial.route(turn(11))
+    caller.pending = None
+    return op
 
 
 class Mirror:
@@ -351,14 +421,15 @@ class Service:
 
     def withdraw(self, w):
         held = self.grants.get(w.control)
-        if held is not None and held.binding_revision <= w.binding_revision:
+        if (w.target == SCOPE["target"] and held is not None
+                and held.binding_revision <= w.binding_revision):
             del self.grants[w.control]
 
     def receive(self, message):
-        """The Grants port (D4): one route, two message types."""
+        """The Grants port (D4): a grant, or its withdrawal in its own type (D4a)."""
         if isinstance(message, pb.ServiceGrant):
             self.grant(message)
-        elif isinstance(message, pb.BindingWithdrawn):
+        elif isinstance(message, pb.GrantWithdrawn):
             self.withdraw(message)
 
     def emit(self, message):
@@ -499,7 +570,7 @@ class Experience:
         self.pending = {}     # binding_revision -> [descriptor, deadline]
         self.applied = {}     # control -> descriptor
         self.to_shell = []    # BindingDescriptor, BindingWithdrawn
-        self.to_service = []  # ServiceGrant, BindingWithdrawn
+        self.to_service = []  # ServiceGrant, GrantWithdrawn
 
     def offer(self, d, now):
         self.pending[d.binding_revision] = [d, now + APPLY_TIMEOUT_NS]
@@ -518,7 +589,7 @@ class Experience:
         d = entry[0]
         previous = self.applied.get(d.control)
         if previous is not None and previous.mode == pb.FM_STEP:
-            self.to_service.append(withdrawn(previous, pb.CANCELED_BY_OWNER))
+            self.to_service.append(revoked(previous, pb.CANCELED_BY_OWNER))
         self.applied[d.control] = d
         if d.mode == pb.FM_STEP:
             self.to_service.append(grant(d))
@@ -534,7 +605,7 @@ class Experience:
         if d is not None:
             self.to_shell.append(withdrawn(d, reason))
             if d.mode == pb.FM_STEP:
-                self.to_service.append(withdrawn(d, reason))
+                self.to_service.append(revoked(d, reason))
 
 
 def routes():
@@ -558,15 +629,17 @@ def lookup(service, op):
     return service.lookup(pb.ReadOutcome(**SCOPE, request_id=op.request_id))
 
 
-def pump(service, dial, now=NOW):
-    """The Changes and Outcomes ports to L7, in order. Returns what L7 sends back."""
+def pump(service, *dials, now=NOW):
+    """The Changes and Outcomes ports to L7 (one caller, one or more dials), in
+    order. Returns what L7 sends back."""
     sent = []
     messages_, service.outbox = service.outbox, []
     for m in messages_:
         if isinstance(m, pb.RadioChange):
-            dial.radio.change(m, now)
+            for dial in dials:
+                dial.radio.change(m, now)
         elif isinstance(m, pb.TuneOutcome):
-            op = dial.outcome(m, now)
+            op = dials[0].caller.outcome(m, now)
             if op is not None:
                 sent.append(op)
     return sent
@@ -622,23 +695,23 @@ class Protocol(unittest.TestCase):
         self.assertEqual(service.calls, 1)
 
     def test_s01_gesture_and_barrier(self):
-        d = self.d
-        d.handle(receipt())
-        op = d.handle(turn(11))
+        d, h = self.d, Host()
+        d.handle(h.receipt())
+        op = d.handle(h.turn(11))
         self.assertIsInstance(op, pb.TuneStep)
         settle(d, op)
         d.propose(descriptor(42, pb.MAP_ZOOM))
         self.assertEqual(d.applied[-1].reason, pb.DEFERRED)
-        self.assertIsInstance(d.handle(turn(12)), pb.TuneStep)
+        self.assertIsInstance(d.handle(h.turn(12)), pb.TuneStep)
         d.release()
-        self.assertIsNone(d.handle(turn(13)))     # offered, not applied: no binding
-        d.handle(receipt(41, 13))                 # the old binding's receipt applies nothing
+        self.assertIsNone(d.handle(h.turn(13)))     # offered, not applied: no binding
+        d.handle(h.receipt(41, 13))                 # the old binding's receipt applies nothing
         self.assertIsNone(d.active)
-        self.assertIsNone(d.handle(turn(14)))     # before the cut, in stream order
-        d.handle(receipt(42, 14))
+        self.assertIsNone(d.handle(h.turn(14)))     # before the cut, in stream order
+        d.handle(h.receipt(42, 14))
         self.assertEqual(d.applied[-1].reason, pb.OK)
-        self.assertIsInstance(d.handle(turn(15)), pb.ZoomStep)
-        self.assertIsNone(d.handle(turn(15)))
+        self.assertIsInstance(d.handle(h.turn(15)), pb.ZoomStep)
+        self.assertIsNone(d.handle(h.turn(15)))
 
     def test_unproven_barrier(self):
         for ack in (receipt(reason=pb.FAILED), receipt(device_session=3),
@@ -666,7 +739,7 @@ class Protocol(unittest.TestCase):
         service.grant(grant(d.active))
         d.propose(descriptor(42, pb.MAP_ZOOM, nina_session=8))
         d.apply(receipt(42))
-        service.withdraw(withdrawn(descriptor(), pb.CANCELED_BY_OWNER))  # L8: 41 replaced by a zoom
+        service.withdraw(revoked(descriptor(), pb.CANCELED_BY_OWNER))  # L8: 41 replaced by a zoom
         self.assertIsInstance(d.route(turn(11)), pb.ZoomStep)
         d.lose_nina()
         self.assertIsNone(d.route(turn(12)))
@@ -694,7 +767,7 @@ class Protocol(unittest.TestCase):
             self.assertEqual(service.submit(op, now), pb.OK)
             service.result(pb.CONFIRMED, op, now+1, 8+i, 101_100_000+i*200_000)
             self.assertEqual(lookup(service, op).effect_revision, 30+i)
-            self.assertEqual(pump(service, self.d, now+1), [])
+            self.assertEqual(pump(service, self.d, now=now+1), [])
             self.d.release()
             replay = wire(op)
             replay.request_id = next(self.ids)
@@ -709,7 +782,7 @@ class Protocol(unittest.TestCase):
         self.d.radio.suspend(NOW)
         self.assertIsNone(self.d.route(turn(12)))
         self.d.invalidate(permission_revision=4)
-        service.withdraw(withdrawn(descriptor(), pb.FORBIDDEN))   # L8, on the same change
+        service.withdraw(revoked(descriptor(), pb.FORBIDDEN))   # L8, on the same change
         self.assertEqual(service.submit(queued), pb.STALE)
         self.assertEqual(service.calls, 0)
 
@@ -793,6 +866,7 @@ class Protocol(unittest.TestCase):
             op = dial.route(turn(11, **device))
             self.assertEqual(service.submit(op), pb.OK)
             service.result(pb.CONFIRMED, op, evidence_id=7+i, hz=101_100_000 + i*200_000)
+            pump(service, dial)
             self.assertIsNone(service.active)
             requests.append(op)
         self.assertEqual(len({o.request_id for o in requests}), 3)
@@ -832,7 +906,7 @@ class Protocol(unittest.TestCase):
         for key in ("service_epoch", "provider_session", "profile_session",
                     "catalog_revision", "permission_revision"):
             changed = {key: AUTHORITY[key] + 1}
-            d = Dial(self.caller)
+            d = Dial(Caller())
             d.propose(descriptor(**changed))
             self.assertIsNone(d.offer)
             d.propose(descriptor())
@@ -977,6 +1051,7 @@ class Rulings(unittest.TestCase):
         for d in (right, left):
             service.grant(grant(d.active))
         a = right.route(turn(11))
+        settle(right, a)            # frees the slot without a service (D5)
         b = left.route(turn(11, control=pb.LEFT, device_session=6))
         self.assertEqual([o.request_id for o in self.caller.sent], [a.request_id, b.request_id])
         self.assertLess(a.request_id, b.request_id)             # one allocator, send order
@@ -1034,6 +1109,53 @@ class Rulings(unittest.TestCase):
         self.assertEqual(service.submit(late), pb.STALE)
         self.assertEqual(service.calls, 1)
 
+    def test_d4a_one_connection_per_type(self):
+        """Theia dispatches by type and names a broadcast group by the type alone:
+        the grant's withdrawal has its own type, so L7's BindingWithdrawn never
+        reaches the Radio and the Radio's GrantWithdrawn never reaches L7."""
+        if os.environ.get("IVX_NEGATIVE_VARIANT") == "D4A":
+            with self.assertRaises(AssertionError):
+                rulings.d4a(self.model)
+            return
+        rulings.d4a(self.model)
+        targets = {}
+        for source, target, carried in routes():
+            for name in carried:
+                targets.setdefault(name, set()).add(target)
+        self.assertEqual(targets["BindingWithdrawn"], {"shell.decision"})
+        self.assertEqual(targets["GrantWithdrawn"], {"radio.grant"})
+
+    def test_d5_two_dials_one_caller(self):
+        """Two dials of one caller turning at once: one request in flight to the
+        service; the other turns are summed per control and sent after each
+        terminal outcome, in the order their first waiting turn arrived."""
+        service = Service(granted=False)
+        right = self.bound()
+        left = self.bound(control=pb.LEFT, device_session=6)
+        for d in (right, left):
+            service.grant(grant(d.active))
+        a = right.route(turn(11))
+        self.assertEqual(service.submit(a), pb.OK)
+        self.assertIsNone(left.route(turn(11, control=pb.LEFT, device_session=6)))
+        self.assertIsNone(right.route(turn(12)))
+        self.assertIsNone(left.route(turn(12, control=pb.LEFT, device_session=6)))
+        self.assertEqual(self.caller.waiting, [left, right])
+        service.result(pb.CONFIRMED, a, evidence_id=1, hz=101_100_000)
+        b, = pump(service, right, left)
+        self.assertEqual((b.control, b.detents, b.first_sequence, b.last_sequence,
+                          b.expected_state_revision), (pb.LEFT, 2, 11, 12, 30))
+        self.assertEqual(service.submit(b), pb.OK)
+        service.result(pb.CONFIRMED, b, evidence_id=2, hz=101_500_000)
+        c, = pump(service, right, left)
+        self.assertEqual((c.control, c.detents, c.first_sequence, c.last_sequence,
+                          c.expected_state_revision), (pb.RIGHT, 1, 12, 12, 31))
+        self.assertEqual(service.submit(c), pb.OK)
+        service.result(pb.CONFIRMED, c, evidence_id=3, hz=101_700_000)
+        self.assertEqual(pump(service, right, left), [])
+        self.assertEqual(service.mirror.state.frequency_hz, 100_900_000 + 4 * 200_000)
+        self.assertNotIn(pb.BUSY, [o.reason for o in service.outcomes()])
+        self.assertEqual(service.calls, 3)
+
     def test_d5_fast_turns_are_summed(self):
         service = Service()
         d = self.bound()
@@ -1042,6 +1164,10 @@ class Rulings(unittest.TestCase):
         self.assertIsNone(d.route(turn(12)))                    # in flight: summed, not sent
         self.assertIsNone(d.route(turn(13)))
         self.assertEqual(len(self.caller.sent), 1)
+        stray = wire(pb.TuneOutcome(**SCOPE, request_id=first.request_id - 1,
+                                    phase=pb.DENIED, reason=pb.STALE))
+        self.assertIsNone(d.outcome(stray))                     # not ours: the slot stays held
+        self.assertEqual(self.caller.pending, first.request_id)
         service.result(pb.CONFIRMED, first, evidence_id=1, hz=101_100_000)
         second, = pump(service, d)
         self.assertEqual((second.detents, second.first_sequence, second.last_sequence), (2, 12, 13))
@@ -1078,14 +1204,36 @@ class Rulings(unittest.TestCase):
         rulings.d6(self.model)
         d = Dial(self.caller)
         d.propose(descriptor())
-        d.handle(wire(pb.FaceReceipt(**DIAL, binding_revision=41, reason=pb.OK)))  # no cut
+        h = Host()
+        d.handle(h.receipt(41, through=0))                        # no cut
         self.assertEqual((d.active, d.applied[-1].reason), (None, pb.INVALID))
-        self.assertIsNone(d.handle(turn(11)))
-        d = Dial(self.caller)
+        self.assertIsNone(d.handle(h.turn(11)))
+        d, h = Dial(self.caller), Host()
         d.propose(descriptor())
-        self.assertIsNone(d.handle(turn(15)))                    # the stream says 15 came first
-        d.handle(receipt(41, 14))
+        self.assertIsNone(d.handle(h.turn(15)))                  # the stream says 15 came first
+        d.handle(h.receipt(41, 14))
         self.assertEqual((d.active, d.applied[-1].reason), (None, pb.STALE))
+
+    def test_d6a_stream_gap_or_reorder_is_a_missing_turn(self):
+        """A gap or a reorder in the host's stream sequence stops the binding as a
+        missing turn does, even where the device's own sequence looks whole."""
+        for broken in ("gap", "reorder"):
+            d, h = Dial(Caller()), Host()
+            d.propose(descriptor())
+            d.handle(h.receipt(41, 10))
+            first, lost, after = h.turn(11), h.stamp(turn(12, detents=0)), h.turn(12)
+            self.assertIsInstance(d.handle(first), pb.TuneStep)
+            settle(d, d.caller.sent[-1])
+            if broken == "gap":                       # a stream message is lost
+                self.assertIsNone(d.handle(after))
+            else:                                     # two arrive in the wrong order
+                self.assertIsNone(d.handle(after))
+                self.assertIsNone(d.handle(lost))
+            self.assertIsNone(d.active, broken)
+            self.assertIsNone(d.handle(h.turn(13)), broken)
+            d.propose(descriptor(42))                 # a fresh offer and receipt resume
+            d.handle(h.receipt(42, 13))
+            self.assertIsInstance(d.handle(h.turn(14)), pb.TuneStep, broken)
 
     def test_d7_deferred_then_applied_or_withdrawn(self):
         rulings.d7(self.model)
@@ -1102,7 +1250,7 @@ class Rulings(unittest.TestCase):
         d.tick(105)
         self.assertIsNotNone(d.deferred)
         d.tick(100 + GESTURE_IDLE_NS)                            # L7's idle timer ends the gesture
-        d.handle(receipt(42, 11), now=111)
+        d.handle(Host().receipt(42, 11), now=111)
         self.assertEqual(d.applied[-1].reason, pb.OK)
         l8.on_applied(d.applied[-1], 111)
         self.assertEqual(l8.applied[pb.RIGHT].binding_revision, 42)
@@ -1132,7 +1280,7 @@ class Rulings(unittest.TestCase):
         l8.offer(descriptor(42), 100)
         d.propose(l8.to_shell.pop())
         l8.tick(100 + APPLY_TIMEOUT_NS)
-        d.handle(receipt(42, 10), now=119)
+        d.handle(Host().receipt(42, 10), now=119)
         l8.on_applied(d.applied[-1], 121)
         self.assertEqual((d.active.binding_revision, l8.to_service), (42, []))
         w, = l8.to_shell
