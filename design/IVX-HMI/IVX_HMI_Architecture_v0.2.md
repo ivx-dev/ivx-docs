@@ -256,10 +256,11 @@ Vehicle access uses existing HAL, KUKSA/VSS, FlexRay gateway and deterministic c
 | Qt Core, Quick, QML, Controls | Primary UI technology |
 | Qt Multimedia | Evaluate against AGL/PipeWire services |
 | AGL compositor, layout, application management | Reuse; reconcile lifecycle ownership with Theia |
-| Neptune 3 UI | Adapt its patterns for controls, cards, lists, dialogs, media/climate and templates. Its QML is GPL-3.0 or commercial ([research](../../research/neptune3/README.md)), so copy no source without a licence decision |
+| Neptune 3 UI | Adapt its patterns for controls, cards, lists, dialogs, media/climate and templates. Its QML is GPL-3.0 or commercial ([research](../../research/neptune3/README.md)), so copy no source without a licence decision. Decision of 22 December 2026: IVX code is Apache-2.0 by default, and a component may be GPL or LGPL where a dependency requires it; each such component is named with its reason when it is introduced |
 | Qt Interface Framework | Evaluate against existing HAL/service interfaces |
-| Qt Application Manager | Evaluate only if AGL insufficient |
+| Qt Application Manager | Not adopted as a launcher or compositor owner. The IVX feature manifest follows the shape of its package manifest (`am-package`): a format header, id, version, localised name and description, categories, how the feature runs, and the intents it handles; IVX adds presentations, the contract hash and ports, permissions and audio streams (manifest v2, ivx-hmi) |
 | Qt Quick 3D / Surrounding Reality | Deferred/reference |
+| Qt GRPC | GPL-3.0 (no LGPL option). Used by Nina's view (`nina-car`) for `panel.v1`; no IVX repository links it. A binary that links it is distributed under GPL-3.0 as a whole, its Apache-2.0 sources included. GPL-3.0 and LGPL-3.0 (Qt itself) both require that the owner of a consumer device can install a modified version of the covered component, which the signed image and the update path must allow for before a product decision (M6) |
 | Qt Safe Renderer | Outside scope |
 | TrailCurrent Godwit | Rotary firmware, protocol, host integration and simulator reference |
 | Škoda Smart Dials | Industrial interaction reference |

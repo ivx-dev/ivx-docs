@@ -186,6 +186,7 @@ Entry 2026-12-21, UI-P01–P05 in host SITL.
   - Navigation, Vehicle and the context slots show "no feature", because Radio is the only Snapshot route in the contract, so mockup parity is partial.
   - Nina's panel is a placeholder.
 - **Next:** UI-P06–P08 under the AGL compositor in QEMU (the ivx-emu image). Then the Nina panel: per the user's decision of 2026-12-21, it is Nina's native Qt view (now built from the `nina-car` repository, whose Qt sources descend from nina-kiosk `qt/`) adapted to 370×336 below the System UI's header, not a WebView.
+- **Bench display (22 December 2026):** the Raspberry Pi 4 drives an HP L2208w over HDMI at 1680×1050 (the stock AGL `weston.ini` rotates that output by 90°, which the IVX image removes). Until the 1280×400 panel and the Radxa board arrive, the product screen is a 1280×400 slice of that monitor: the System UI, as the shell's background client, draws its scene at a fixed origin and leaves the rest black, and the activation region lies inside the slice. No display mode is changed. Geometry on the bench is slice coordinates plus the origin; on the real panel the origin is zero. Not yet run on the board.
 
 ### 22 December 2026 — Host and persona boundary
 
