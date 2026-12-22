@@ -29,6 +29,9 @@ MUTATIONS = [
     ("D7 L8 ignores DEFERRED", "test_d7", "entry[1] = now + GESTURE_LIMIT_NS", "pass"),
     ("D7 gesture limit unbounded", "test_d7", "entry[1] = now + GESTURE_LIMIT_NS", "entry[1] = now + 10**9"),
     ("D7 no idle timer in L7", "test_d7", "if self.held and now - self.touched >= GESTURE_IDLE_NS:", "if False:"),
+    ("D7 late OK after withdrawal granted", "test_d7", "        if entry is None or entry[0].control != a.control:\n            return",
+     "        if entry is None:\n            entry = [descriptor(a.binding_revision), 0]\n        if entry[0].control != a.control:\n            return"),
+    ("D7 withdrawal leaves the active binding", "test_d7", "        for slot in (\"offer\", \"deferred\", \"active\"):", "        for slot in (\"offer\", \"deferred\"):"),
     ("D9 deadline is the lease", "test_d9", "deadline_ns=min(now + OP_BUDGET_NS, d.valid_until_ns)", "deadline_ns=d.valid_until_ns"),
 ]
 

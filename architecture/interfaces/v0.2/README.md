@@ -48,7 +48,7 @@ Dispatch IDs of the new or renamed types, from the lock: `BindingDescriptor` 0xb
 - **The graph:** 5 nodes, 26 ports, 13 connections (v0.1's receipt route out, the grant route in), 17 message types and 4 enums. The lock has 66 lines.
 - **`check.sh` result:**
   - 28 oracle tests pass: 17 carried from v0.1 and 11 ruling tests (two for D5);
-  - 19 of 19 mutations are killed;
+  - 21 of 21 mutations are killed;
   - the D4 variant refuses the request;
   - 6 of 6 model checks fail on v0.1, and 8 of 8 v0.1 behaviours reproduce the review's findings;
   - v0.1's own `check.sh` still passes, unchanged.
@@ -63,7 +63,7 @@ Dispatch IDs of the new or renamed types, from the lock: `BindingDescriptor` 0xb
 | The Radio's grant comes only over `policy.service → radio.grant` | `test_d4` delivers messages by the routes in `graph.json`; the variant without the route refuses |
 | No turn lost while a request is in flight, and no `BUSY` from turning fast | `test_d5_*` |
 | The cut is checked in the order of the one stream | `test_d6` |
-| L8 can tell deferred from lost, and a gesture cannot hold an offer for ever | `test_d7` |
+| L8 can tell deferred from lost, and a gesture cannot hold an offer for ever; a receipt crossing a withdrawal grants nothing | `test_d7` |
 | An unanswered request frees the slot after the budget, not the lease | `test_d9` |
 
 **What this does not show.** It is a host oracle in Python, as v0.1 was. Nothing here is a result about Theia, TIPC, a socket or a board:

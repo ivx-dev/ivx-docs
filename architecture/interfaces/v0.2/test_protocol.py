@@ -1123,6 +1123,23 @@ class Rulings(unittest.TestCase):
         self.assertIsNone(d.deferred)
         d.tick(200)
         self.assertEqual((d.offer, d.active.binding_revision), (None, 41))
+        # The receipt and the withdrawal cross: L7 applies 42 just as L8's apply
+        # timeout withdraws it. L8 ignores the late OK and grants nothing; L7
+        # drops the binding when the withdrawal arrives.
+        l8 = Experience()
+        service = Service(granted=False)
+        d = Dial(self.caller)
+        l8.offer(descriptor(42), 100)
+        d.propose(l8.to_shell.pop())
+        l8.tick(100 + APPLY_TIMEOUT_NS)
+        d.handle(receipt(42, 10), now=119)
+        l8.on_applied(d.applied[-1], 121)
+        self.assertEqual((d.active.binding_revision, l8.to_service), (42, []))
+        w, = l8.to_shell
+        deliver("policy.grant", w, {"shell.decision": d.withdraw})
+        self.assertIsNone(d.active)
+        self.assertIsNone(d.route(turn(11)))
+        self.assertEqual(service.grants, {})
 
     def test_d8_one_name_per_exchange(self):
         rulings.d8(self.model)
