@@ -505,7 +505,16 @@ Inside the host: the plugin host runs the module, and the presenter (the module)
 
 Shown so far, once, in an emulator guest set up by hand (s-231e13df step 5): the System UI restarted while the radio played, the sound went on and the card showed it playing; the host killed while it played, muted within 0.3 s and the view said its state may be old. Not shown: the supervisor in the owner's role, which waits for Theia's answers on a child that is not a Theia node and on starting and stopping a child at run time (PLT-002 §4).
 
-**The wire.** Decided by the owner on 22 December 2026: HTTP with a server-sent stream is not kept. It is a valid way to talk across languages, but every route, body shape and event form on it is a convention of ours that nothing checks, and we do not want that overhead. The view's wire, and after it the audio port, carry **protobuf messages defined once in `.proto` files**:
+**The wire.** Decided by the owner on 22 December 2026: HTTP with a server-sent stream is not kept. It is a valid way to talk across languages, but every route, body shape and event form on it is a convention of ours that nothing checks, and we do not want that overhead. The view's wire, and after it the audio port, carry **protobuf messages defined once, in Artheia's language** (`.art`), as IVX's contract profile already is (IVX-API-001): Artheia's generator writes the `.proto` and the bounds file from the model, and each end's code is generated from that `.proto`. Nobody writes a `.proto` by hand, and the System UI, a plugin's host and a C++ service cannot disagree about a message. Using the language and its generator does not make an interface a Theia contract: the transport to Theia's own services stays Theia's, and these messages travel on IVX's wire.
+
+| From the one model | Generated with |
+|---|---|
+| `.proto` and the bounds (`.options`) | Artheia (`gen-fc --proto-out`, as ivx `bazel/contract.bzl` does for profile v0.2) |
+| C and C++ message code | `protoc` with nanopb |
+| Qt message and client classes | `qtprotobufgen`, `qtgrpcgen` |
+| Go message and service code | `protoc-gen-go`, `protoc-gen-go-grpc` |
+
+The encoders:
 
 | End | Encoder |
 |---|---|
@@ -513,7 +522,7 @@ Shown so far, once, in an emulator guest set up by hand (s-231e13df step 5): the
 | A Go process (the plugin host, Nina) | Go's protobuf |
 | A C or C++ service (the audio service, native parts) | nanopb, as Theia and IVX's native contract stack use it: it encodes almost in place and is much faster than the general library, at the price of a fixed upper bound for every array and string, which a contract on a head unit should state anyway. It is the same wire format, so the three ends understand each other |
 
-Every repeated field and string therefore has a stated bound in the message's options file, and a message that does not fit is refused, not cut. Qt GRPC is the candidate for carrying the messages (calls and streams, generated on each side); what is open is only how, and one proof answers it before the first interface is converted. Checked on 22 December 2026 against the emulator image and its SDK:
+Every repeated field and string therefore has a stated bound in the model, which the generator writes to the options file, and a message that does not fit is refused, not cut. Qt GRPC is the candidate for carrying the messages (calls and streams, generated on each side); what is open is only how, and one proof answers it before the first interface is converted. Checked on 22 December 2026 against the emulator image and its SDK:
 
 | Question | Found |
 |---|---|
