@@ -282,6 +282,17 @@ Manual pause, mute, source changes, cancellations and explicit selections are fi
 
 L8 consumes **trusted, freshness-qualified observations**, not direct raw FlexRay traffic. The existing gateway feeds KUKSA/VSS through IVX-VEH. Read grants, VSS mapping and signal freshness remain IVX-VEH work. Define a conservative policy state `DRIVING_UNKNOWN`: stale/missing speed or gear never means stationary, and a sender cannot self-declare `PARKED`. Driving-related UI restriction thresholds, regulatory review and occupant roles are **open** and require product approval. L8 is a distraction mitigation system, not an independently certified driving safety mechanism.
 
+**Where the car's state comes from (decision of 22 December 2026).** The owner's decision: the car's state is a state of the platform's State Management (Theia `sm`). The machine's own lifecycle (off, starting, running, degraded, update, shutdown) does not say whether the car stands or moves, so it is not used for that. IVX defines a vehicle function group in State Management with three states, and one conservative reading for everything else:
+
+| Value | Meaning | Set from |
+|---|---|---|
+| `parked` | Standing and secured | The vehicle observations of IVX-VEH (gear or parking lock, speed zero, fresh) |
+| `started` | Occupied and ready to drive, not moving | The same, with the drive ready |
+| `driving` | Moving, or able to move at once | Speed above zero or a drive gear engaged |
+| `state_unknown` | None of the above can be stood by: a stale or missing observation, any machine lifecycle state other than running, the group not present | Behaves as `driving` everywhere |
+
+L8's driving context, Nina's rules (the `car` family in her director and in the cabin domain) and the audio service read these four values and no other. A consumer maps the source's word to them in one table of its own and never reads the absence of a value. On the bench and in the emulator the value may come from a fixture, which is named as one in the configuration and in the log. Defining the function group and the adapter that sets it from IVX-VEH is open work; until it exists every consumer reads `state_unknown`.
+
 Presentation modes should be categorized by interaction burden: ambient status, glanceable feedback, brief choice, detailed reading, interactive web/keyboard. Restrict or defer high-burden content where current policy requires. Preserve independent physical radio/call/volume access, subject to service eligibility, even while reducing visual load. No RGB pattern substitutes for safety-critical warnings or mandatory cluster telltales.
 
 Accessibility requirements: textual/iconic feedback for color, large touch targets on round screens, predictable mode order, spoken alternatives where feasible, subdued LED brightness/day-night settings and non-flashing cues. Distinguish invalid source state, pending operation, confirmed state and failure in all modalities. Measure eye-off-road impact rather than asserting it is safe.
