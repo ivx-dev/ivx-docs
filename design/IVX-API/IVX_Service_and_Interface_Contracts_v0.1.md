@@ -55,6 +55,18 @@ L2 supplies execution, communication and lifecycle mechanisms across these owner
 | Audio, display and projection data | PipeWire graph, Wayland surfaces and licensed receiver transports under their respective owners | Pass scoped stream, surface and session references through control messages. Keep PCM, IQ samples, graphics buffers and maps on their data paths. |
 | Platform management | Theia supervisor, state, health, persistence and update ports under [IVX-PLT](../IVX-PLT/IVX_Platform_and_Deployment_v0.1.md) | Management commands have a distinct admission policy. Health, package activation and a service outcome cannot substitute for one another. |
 
+**What Theia's transport gives today.** Read from the code generated for profile v0.2 (Artheia `d210760`) and the runtime at Theia `6f4c4d9` by Theia's maintainer on 22 December 2026; the ordering and restart measurements are still to come, so these are code readings, not results.
+
+| Fact | Consequence for a contract |
+|---|---|
+| Dispatch is by message type, not by port, and a broadcast group is named by the type alone | A message type is carried by one connection only. The same type on two routes reaches both receivers, and neither can tell the route |
+| A sender port generates a broadcast. A broadcast is best effort: non-blocking, the result ignored, a new datagram socket per send, no order between two types even on one port | Use broadcast for state that the next message replaces. A stream that needs order is one message type with a sequence the receiver checks |
+| A connected reference (one connection into one mailbox) is ordered, but it is chosen in handwritten node code, not in the model. Its send blocks when the receiver is full, reports only that the local kernel took the frame, and does not reconnect by itself | A control route that uses it keeps its sequence, treats a failed send as loss, reconnects and resynchronises. A receiver that stops reading can stall its sender's thread: an authority that must still be able to withdraw other grants cannot depend on it alone |
+| Only a call, an operation with a reply and a timeout, confirms that the receiver handled a message | Grants and withdrawals to a service are candidates for a call; a timeout is treated as loss of the service |
+| A receiver gets broadcasts only after it joins the group in its own code, the producer has to watch the group, and a late joiner gets no last value | Snapshot first (§5): after joining, a consumer reads the current state by a call before it trusts the stream |
+
+Which connection of the profile uses which of these is decided with the transport evidence of M0; selecting the transport in the model, a connected send that cannot stall its sender, and a group per port are improvements put to Theia's maintainer.
+
 [First-round Perotheia model](../../research/agl/models/perotheia/) defines the actor and deployment vocabulary. Adaptive AUTOSAR informs the responsibility split. IVX uses Artheia to express permitted connections. An existing external protocol remains local to its adapter. A new inter-process binding needs an identified consumer and a measured gap.
 
 ## 3. Discovery and compatibility
