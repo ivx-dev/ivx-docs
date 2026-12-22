@@ -376,6 +376,13 @@ class Service:
 
     def submit(self, op, now=NOW, permitted=True):
         self.expire(now)
+        # Authority first, before any record is read: a sender without it is
+        # answered in its own scope, and neither spends nor reads the caller's IDs.
+        if not permitted or not matches(op, AUTHORITY):
+            reason = pb.FORBIDDEN if not permitted else pb.STALE
+            self.emit(pb.TuneOutcome(**{k: getattr(op, k) for k in SCOPE}, request_id=op.request_id,
+                                     outcome_revision=1, phase=pb.DENIED, reason=reason))
+            return reason
         known = self.records.get(op.request_id) or self.refused.get(op.request_id)
         if known:
             prior, outcome = known
@@ -385,7 +392,7 @@ class Service:
             self.emit(pb.TuneOutcome(**SCOPE, request_id=op.request_id, outcome_revision=1,
                                      phase=pb.DENIED, reason=pb.CONFLICT))
             return pb.CONFLICT                                # D2: the record is not touched
-        reason = self.admit(op, now, permitted)
+        reason = self.admit(op, now)
         self.highest = max(self.highest, op.request_id)       # D3: spent, whatever the outcome
         if reason != pb.OK:                                   # D1: recorded and sent
             outcome = pb.TuneOutcome(**SCOPE, request_id=op.request_id, outcome_revision=1,
@@ -404,13 +411,9 @@ class Service:
         self.calls += 1
         return pb.OK
 
-    def admit(self, op, now, permitted):
+    def admit(self, op, now):
         if op.request_id <= self.highest:
             return pb.STALE                                   # D3: at or below the high-water mark
-        if not permitted:
-            return pb.FORBIDDEN
-        if not matches(op, AUTHORITY):
-            return pb.STALE
         if op.deadline_ns <= now:
             return pb.EXPIRED
         held = self.grants.get(op.control)
@@ -952,6 +955,20 @@ class Rulings(unittest.TestCase):
         fresh.request_id = next(self.ids)
         self.assertEqual(service.submit(fresh), pb.OK)
         self.assertEqual(service.calls, 1)
+        # A sender without authority neither spends nor reads the caller's IDs.
+        service = Service()
+        op = request(self.caller)
+        outsider = wire(op)
+        outsider.profile_session = 3
+        self.assertEqual(service.submit(outsider), pb.STALE)
+        self.assertEqual(service.submit(op, permitted=False), pb.FORBIDDEN)
+        self.assertEqual(service.outcomes()[0].profile_session, 3)   # its own scope
+        self.assertEqual(lookup(service, op).reason, pb.NOT_FOUND)
+        self.assertEqual(service.submit(op), pb.OK)
+        self.assertEqual(service.submit(outsider), pb.STALE)          # not CONFLICT, not the record
+        last = service.outcomes()[-1]
+        self.assertEqual((last.phase, last.reason, last.profile_session), (pb.DENIED, pb.STALE, 3))
+        self.assertEqual(lookup(service, op).phase, pb.DISPATCHED)
 
     def test_d3_ids_increase_per_caller(self):
         service = Service(granted=False)

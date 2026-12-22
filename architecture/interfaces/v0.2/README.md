@@ -29,7 +29,7 @@ The [workflow](../../../.github/workflows/service-contracts.yml) runs v0.1's and
 | # | Model (package.art, component.art) | Oracle | Regression test |
 |---|---|---|---|
 | D1 | none: `Outcomes` already exists | Every submission gets one terminal `TuneOutcome` on the Outcomes port. A refusal is `DENIED` with its reason, kept in a separate store of four per caller and readable by `ReadOutcome` | `test_d1_refusal_recorded_and_sent` |
-| D2 | none | A spent ID with the same content gets the recorded outcome again. With other content it is `CONFLICT`, and the record is not touched. The v0.1 tests that edited a refused request now take a new ID | `test_d2_spent_request_id` |
+| D2 | none | A spent ID with the same content gets the recorded outcome again. With other content it is `CONFLICT`, and the record is not touched. Authority (permission, scope) is checked before any record is read, as in v0.1: a sender without it is answered in its own scope and neither spends nor reads the caller's IDs. The v0.1 tests that edited a refused request now take a new ID | `test_d2_spent_request_id` |
 | D3 | none | `Caller` gives the System UI one allocator and one ordered send path for both dials. An ID at or below the high-water mark is `STALE` and recorded, and refusals raise the mark too | `test_d3_ids_increase_per_caller` |
 | D4 | `ServiceGrant`, `BindingWithdrawn`; interface `Grants`; port `Experience.service` → `Radio.grant` | `Experience` (L8) sends a grant when an FM binding is applied, and a withdrawal when it is replaced or revoked. The `Radio` checks requests against the grant it holds. Delivery follows the generated graph | `test_d4_grant_reaches_radio_by_route`; negative variant |
 | D5 | `TuneStep.sequence` replaced by `first_sequence`, `last_sequence` | One request in flight per dial. Turns that arrive meanwhile are summed and sent as one request when the outcome comes, with the expected revision read at send time | `test_d5_fast_turns_are_summed`, `test_d5_two_detents_two_steps` (the composed S01 trace) |
@@ -48,7 +48,7 @@ Dispatch IDs of the new or renamed types, from the lock: `BindingDescriptor` 0xb
 - **The graph:** 5 nodes, 26 ports, 13 connections (v0.1's receipt route out, the grant route in), 17 message types and 4 enums. The lock has 66 lines.
 - **`check.sh` result:**
   - 28 oracle tests pass: 17 carried from v0.1 and 11 ruling tests (two for D5);
-  - 18 of 18 mutations are killed;
+  - 19 of 19 mutations are killed;
   - the D4 variant refuses the request;
   - 6 of 6 model checks fail on v0.1, and 8 of 8 v0.1 behaviours reproduce the review's findings;
   - v0.1's own `check.sh` still passes, unchanged.
@@ -58,6 +58,7 @@ Dispatch IDs of the new or renamed types, from the lock: `BindingDescriptor` 0xb
 |---|---|
 | Exactly one terminal outcome per submission, refusals included | `test_d1`: refusals and an admitted request in one trace; refusals evict only refusals |
 | A spent ID is never accepted with other content | `test_d2` |
+| A sender without authority neither spends nor reads the caller's IDs | `test_d2`, second half |
 | A refused ID raises the high-water mark | `test_d3`, second half |
 | The Radio's grant comes only over `policy.service → radio.grant` | `test_d4` delivers messages by the routes in `graph.json`; the variant without the route refuses |
 | No turn lost while a request is in flight, and no `BUSY` from turning fast | `test_d5_*` |
