@@ -55,7 +55,7 @@ L2 supplies execution, communication and lifecycle mechanisms across these owner
 | Audio, display and projection data | PipeWire graph, Wayland surfaces and licensed receiver transports under their respective owners | Pass scoped stream, surface and session references through control messages. Keep PCM, IQ samples, graphics buffers and maps on their data paths. |
 | Platform management | Theia supervisor, state, health, persistence and update ports under [IVX-PLT](../IVX-PLT/IVX_Platform_and_Deployment_v0.1.md) | Management commands have a distinct admission policy. Health, package activation and a service outcome cannot substitute for one another. |
 
-**What Theia's transport gives today.** Read from the code generated for profile v0.2 (Artheia `d210760`) and the runtime at Theia `6f4c4d9` by Theia's maintainer on 22 December 2026; the ordering and restart measurements are still to come, so these are code readings, not results.
+**What Theia's transport gives today.** Read from the code generated for profile v0.2 (Artheia `d210760`) and the runtime at Theia `6f4c4d9` by Theia's maintainer on 22 December 2026. Measured on an x86-64 host, two processes, two types alternating on one port, 2,000 messages, three runs: the generated broadcast delivered all of them with 69, 48 and 71 out of order; one connected reference delivered all in order. With the receiver killed and restarted mid-stream, the connected send reported failure for every later message and the old reference never recovered, while a new one connected at once; the broadcast sender learned nothing of the gap. The other rows are code readings; a full receiver queue was not tested.
 
 | Fact | Consequence for a contract |
 |---|---|
