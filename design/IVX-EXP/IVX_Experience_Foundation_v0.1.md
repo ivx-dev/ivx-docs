@@ -113,6 +113,32 @@ These are architectural seams, not requests to implement empty subsystems or fre
 
 The exact ontology, port signatures, linear resources, rule precedence, audio/activity focus policy and runtime integration are intentionally deferred. When introducing Metis, run the same selection contract tests against the new implementation; compare observable decisions and acknowledgements, then switch ownership explicitly. Never silently fall back to an imperative engine for actions requiring unavailable semantic authorization.
 
+### 6.1 From selection order to claims (ruling of 22 December 2026)
+
+The reference decides by explicit selection order (§3). The attention reducer of IVX-EXP Orchestration §5.1 now lives beside it (ivx-hmi `experience/attention/`, moved from ivx-experience) and the two are not yet connected. This section fixes what connecting them means; it is the next L8 increment, not part of M0.
+
+**A request for attention is a claim.** L8 builds the claim; a sender never states its own rank.
+
+| Field | Where it comes from |
+|---|---|
+| Source | A stable number per registered origin (the launcher, Nina, telephony, each plugin), fixed by the registry's configuration and never by load order |
+| Claim ID | Stable within its source. The launcher has one claim, the person's current selection: a newer selection is a new version of it, so two explicit selections never compete and today's behaviour is kept |
+| Activity | The stable number of the activity the claim asks to present |
+| Rank | Assigned by L8 from the kind of request of the authenticated source: a person's selection is `Explicit`; the classes are those of Orchestration §5.1 |
+| Expiry | On an injected monotonic clock that counts through suspend. The applied explicit selection does not expire. Every other claim has an expiry |
+| Eligible | The gate's result: registered, enabled, not failed, permitted by the constraints in force, and not yielded (below) |
+
+**A person's selection yields a higher claim; it is not refused by it.** When the person selects something while a higher-ranked claim is presented (an incoming call's screen), L8 marks that claim, at that version, as yielded: it is no longer eligible for the main presentation, and its activity goes on (the call continues). It does not come back at the next tick. A new version from its source (another call) is a new claim and may take the presentation again. Rank alone therefore never defeats an explicit selection.
+
+**A constraint does refuse.** A constraint is part of the gate, not a rank (a required view while reversing, a restriction while driving). An explicit selection that a constraint forbids is answered at once with a denial that names the constraint, and the presentation does not change.
+
+**Any other requester can lose, and is told.** A claim that is eligible and does not win is deferred: its requester receives a decision that says so and names the activity presented. It stays in the cut and wins when it is the best claim, until its expiry. At expiry the requester is told it expired. A claim is never applied after its expiry.
+
+**Before the cut:** one session per source, events applied in sequence within a session, a superseded session's claims dropped (the reference already fences generations; claims are fenced the same way). The cut, the clock value, the incumbent and the winner are recorded so that a decision can be replayed.
+
+**Tests that come with it:** the existing reference and System UI scenarios unchanged; a requester deferred behind an explicit selection, then expiring unapplied; a call taking the presentation from an explicit selection, the person selecting something else, and the call not returning until a new call; a constraint denying an explicit selection; the winner's feature removed and the cut recomputed; the same cut in every delivery order giving the same winner.
+
+
 ## 7. Engineering acceptance
 
 | ID | Evidence required | Status |
