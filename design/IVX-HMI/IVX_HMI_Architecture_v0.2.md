@@ -258,7 +258,7 @@ Vehicle access uses existing HAL, KUKSA/VSS, FlexRay gateway and deterministic c
 | AGL compositor, layout, application management | Reuse; reconcile lifecycle ownership with Theia |
 | Neptune 3 UI | Adapt its patterns for controls, cards, lists, dialogs, media/climate and templates. Its QML is GPL-3.0 or commercial ([research](../../research/neptune3/README.md)), so copy no source without a licence decision. Decision of 22 December 2026: IVX code is Apache-2.0 by default, and a component may be GPL or LGPL where a dependency requires it; each such component is named with its reason when it is introduced |
 | Qt Interface Framework | Evaluate against existing HAL/service interfaces |
-| Qt Application Manager | Not adopted as a launcher or compositor owner. The IVX feature manifest follows the shape of its package manifest (`am-package`): a format header, id, version, localised name and description, categories, how the feature runs, and the intents it handles; IVX adds presentations, the contract hash and ports, permissions and audio streams (manifest v2, ivx-hmi) |
+| Qt Application Manager | Not adopted. Its package manifest was compared with ours; see the plugin model below |
 | Qt Quick 3D / Surrounding Reality | Deferred/reference |
 | Qt GRPC | GPL-3.0 (no LGPL option). Used by Nina's view (`nina-car`) for `panel.v1`; no IVX repository links it. A binary that links it is distributed under GPL-3.0 as a whole, its Apache-2.0 sources included. GPL-3.0 and LGPL-3.0 (Qt itself) both require that the owner of a consumer device can install a modified version of the covered component, which the signed image and the update path must allow for before a product decision (M6) |
 | Qt Safe Renderer | Outside scope |
@@ -410,3 +410,35 @@ Revision 0.1 consolidates the accepted HMI philosophy and earlier logical archit
 Revision 0.2 records the accepted hybrid WebView/QML presentation design and Nina black-box integration boundary. No implementation or platform validation is implied.
 
 Correction 2026-12-21 (HMI-ADR-030): the persona is rendered natively in Qt Quick by Nina's own view, not a WebView. Native rendering performs better, and Nina's typed `panel.v1` contract already serves her other screens. The content WebView is unchanged.
+
+## 19. Plugin model and manifest (decision of 22 December 2026)
+
+The owner's decision. An IVX plugin is a Nina plugin with a native view and, where it needs one, a system part. It has one manifest, Nina's `plugin.yaml`, and is listed in the same marketplace ([nina-ai-dev/nina-plugins](https://github.com/nina-ai-dev/nina-plugins)). This replaces the separate IVX feature manifest; Qt Application Manager's package manifest was compared and is not adopted (its `id`, `version`, `categories`, `capabilities` and `intents` correspond to `name`, `version`, `category`, `needs` and the module's `tools`).
+
+| Part | What it is | Where it runs | Manifest |
+|---|---|---|---|
+| Module | The presenter and the domain logic, a WASM module on Nina's plugin contract (nina-live `wasmplug/ABI.md`): tools, `/ui` routes, a tick, events | A plugin host process of its own, in a WASM interpreter | `module:` (exists) |
+| View | What the person sees: a Qt/QML plugin in a shared library, with its presentations (card, full), icon and launcher entry | Loaded by IVI Core into the System UI process | `view:` (new) |
+| System part | What must exist on the device outside the plugin: a daemon, a package, a device. For the radio, `mpd`, which plays the stream | A service of the platform, provided by the image | `system:` (new) |
+
+Manifest additions, all optional for a plugin that has no such part:
+
+| Key | Meaning |
+|---|---|
+| `targets: [..., ivx]` | The target platform: `ivx` beside `host`, `android` and `ios`. The store offers a plugin only on a device it names |
+| `needs: [name/version, ...]` | What the device must offer: host facilities (`ivx-view/1`, `audio-focus/1`) and system parts. Checked at install and at activation, never found missing at the first call |
+| `brings: [plugin, ...]` | Plugins installed with it (as today) |
+| `category: branch/group` | Its group in the store and the launcher; branches and groups are the marketplace's |
+| `view: {library, qml, presentations, icon, order, launcher, ui}` | The shared library and QML module, the presentations as today's `ui.json` has them, and `ui`: the `/ui` routes the view may call with the JSON schema of each request and answer |
+| `system: {services: [{name, unit, provided_by, audio: {role}}]}` | Each service it relies on, the unit that runs it, who provides it (the image), and the audio role of what it plays |
+
+Runtime rules:
+
+1. **The view decides nothing and holds no state.** It calls its own module's `/ui` routes and draws the answers and events, each carrying a revision. After a restart of either side the view subscribes, then reads a snapshot.
+2. **The module's process is not the System UI's child.** The platform's process manager owns it, so it outlives a System UI crash and is still there when the System UI returns.
+3. **A module cannot corrupt its host or the System UI. It can still fail:** trap, loop, or ask for memory without end. The host bounds memory and time per call, reports a module that exceeds them, and restarts it. The host itself is native code under the process manager.
+4. **One instance of a module's state.** In the car Nina does not load a plugin's module into her own process; she reaches its tools over MCP served by the plugin host. A plugin works with Nina stopped.
+5. **Sound and vehicle go through the platform.** A module asks the audio service for focus through a host facility and obeys the answer; it never sets a volume. IVX's typed contracts (Artheia) remain the interface of platform services: audio, L8, the dial, the vehicle.
+6. **A system part is the image's.** A plugin names what it needs; installing a plugin never installs a daemon. Activation is refused when a named part is absent.
+
+Open, to be settled by the first plugin (internet radio: `s-231e13df` on the IVX side, `s-5a657c06` on the Nina side): which executable is the plugin host and under which licence (nina-live's `wasmplug` is GPL-3.0); the socket between view and host; how the audio service learns the process of a system part that plays; whether the contract's socket facility can speak a plain line protocol such as mpd's.
