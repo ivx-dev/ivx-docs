@@ -1,275 +1,279 @@
-# IVX architecture checked against practice v0.1: an AI agent on board
+# IVX architecture checked against practice v0.1 — an AI agent on board
 
-**Date:** 22 December 2026.
-**Docs baseline:** `main` at 6aaf6c3. The open PR #14 (`design/nina-native-persona`) was taken into account; nothing it already fixes is repeated here.
-**Status:** findings and recommendations, not new normative decisions. Decisions the owner has already taken are marked as decided.
+**Second iteration · 22 December 2026 · engineering review**
 
-## Why this review
+The [original report](https://github.com/ivx-dev/ivx-docs/blob/6c6c308f5da91432fb7ba6c228fdd48299701ffe/architecture/IVX_Practice_Review_v0.1.md) preserves the implementer's 9–22 December observations, recommendations and line references against `6aaf6c3`. This revision applies the [review handoff](https://github.com/ivx-dev/ivx-docs/blob/33873405d4174d5e4eae43c7bb185985ab1bf312/architecture/IVX_Practice_Review_v0.1.md#architecture-review--second-iteration-instructions-22-december-2026). It retains the finding IDs. Its dispositions supersede earlier recommendations. Existing baselines and release gates stand. [Docs #14](https://github.com/ivx-dev/ivx-docs/pull/14) at `9890f70` is a separate proposal.
 
-Between 9 and 22 December 2026 the following were built and run:
+## Review result
 
-- the System UI (L7);
-- a first executable L8;
-- IVI Core with generated feature plugins;
-- an own AGL amd64 image under QEMU, with RPM packaging, Mender, Theia, KUKSA and Godwit dials;
-- Nina in the launcher as a mandatory component in her own window.
+**Hold release.** First demonstrate exclusive microphone authority, zero unauthorized vehicle writes and UCM admission before activation. In parallel, identify the automotive product artifacts and their licences. Then prove a compatible installation and actual surface placement in the AGL image. Host tests establish useful lifecycle behavior. They cannot close any of these target gates.
 
-This review reads every current design document against that experience. The question is what having an AI agent on board an infotainment system means in practice, and where the architecture says something else, says nothing, or is confirmed.
+### Evidence and its limits
 
-## What was built: the evidence base
-
-| Area | What exists | Where |
+| Ref | Evidence | What it establishes |
 |---|---|---|
-| Image and update | AGL 22.0.1 `agl-ivi-demo-qt` with an IVX overlay, under QEMU:<br>• RPM packaging, Theia RPMs (TIPC, etcd), Mender client with theia-release/app/swp and `rpm` update modules, development PKI;<br>• a side-package RPM installed through Mender;<br>• 1280×400@60 pinned from the kernel command line to a screenshot test; ivx-shell replaces the demo homescreen;<br>• nina-core 0.7.1 installed. | meta-ivx-emu, ivx-emu/emu (local, not yet published) |
-| Vehicle signals | VSS 6.0-agl (1291 leaves) published into KUKSA Databroker 0.7.1 by path (v2 API), with a host console and an in-guest socket for tests. | ivx-flexgw-sim, `emu/ivxemu/vehicle.py` |
-| Dials | Two Godwit 240×240 dials over hidraw, both ways: ring, text and face out; turn, press and release in. | `emu/ivxemu/godwit.py`, `tests/test_dials.py` |
-| L7, L8, IVI Core | • System UI (L7) with a registry-driven launcher and Home cards.<br>• L8 reference: Qt-free, single decision writer, epoch/decision/generation fencing, acknowledgement of measured geometry.<br>• IVI Core: Qt plugin `.so` plus one backend process per feature, generated from Artheia. | ivx-hmi #2 (merged), #3 |
-| Nina component | Contract `ivx.persona/1`:<br>• the System UI starts her with L8 from a manifest;<br>• it supervises her (restart backoff 0.25–4 s, a truthful "Nina is restarting…" in her region);<br>• it places her own window over 370×336 at (910,64);<br>• it acknowledges persona decisions only when her window reports `applied`. | ivx-hmi #4 (`system-ui/PersonaComponent.h`) |
-| Nina's view | `nina-car --ivx-control`: her native Qt Quick view (presenter only, typed gRPC `panel.v1`), frameless, app_id `ivx-nina`. | nina-kiosk `qt/` a0ffdda |
-| Host demo | The System UI with the real `nina-car` (fake panel) in a nested 1280×400 X display:<br>• placed at exactly 370×336+910+64;<br>• minimize unmaps her window with the same pid, and the mic restores her;<br>• after a kill, the fallback shows and a new process comes back in place; the Radio presentation is untouched;<br>• killed while minimized, she comes back hidden. | this review (screenshots not committed) |
-| Transport measurement | Over QtGrpc/HTTP2 a server-stream event arrives before its unary reply in about 45% of rounds (150/150 delivered, through QEMU NAT). | `ivx-qml-grpc-check` |
+| H3 | [ivx-hmi #3](https://github.com/ivx-dev/ivx-hmi/pull/3), [host CI](https://github.com/ivx-dev/ivx-hmi/actions/runs/50916858342) at [d551f13](https://github.com/ivx-dev/ivx-hmi/commit/d551f133a9ace85b040466fd5fb167d3925da552), identical tree merged at [75d179e](https://github.com/ivx-dev/ivx-hmi/commit/75d179e9b1d2de25859dc1b431cc8794e77c584a) | Offscreen Qt System UI, C++ Reference L8 and IVI Core in one process. Trusted feature libraries with Core-managed backend processes. UI-P01–05 and L8-P01–05 are host evidence. L8-P07 is structural. Nina region is a placeholder here. |
+| H4 | [ivx-hmi #4](https://github.com/ivx-dev/ivx-hmi/pull/4), [initial review](https://github.com/ivx-dev/ivx-hmi/pull/4#pullrequestreview-6456561463) at `1c5e943`, [follow-up source](https://github.com/ivx-dev/ivx-hmi/commit/f1dac026773de2bebe7c04bdc58cbcfc90ff8ee9) and [passing host CI](https://github.com/ivx-dev/ivx-hmi/actions/runs/51024149556) | Candidate System UI starts a separate presenter via `ivx.persona/1`. The follow-up validates visibility and the visible rectangle, adds timeouts and delays backoff reset until healthy. Host fixture and child reports cannot attest Wayland placement, trusted identity or real capture isolation. |
+| N | [Pinned Nina audit and build evidence](../research/nina/automotive-split.md) | Published car Qt presenter and manifest, five host tests with fixture coverage, client/server schema comparison, historical and current Live packaging. Common core, car agent, composed ontology and target package set remain unverified. |
+| D | Implementer's nested X demo, `nina-kiosk/qt` at `a0ffdda`, fake panel | Reported window 370×336 at (910,64) below a 64 px header. Same PID across minimize/restore, visible and hidden restarts, Radio unaffected. Screenshots unavailable. Earlier `6d6b49b` drew tool cards over the face. Neither run tested Director loss. |
+| Q | Implementer's local `meta-ivx-emu` and `ivx-emu/emu` report | AGL 22.0.1 amd64 QEMU, 1280×400@60, RPM, Mender, Theia, development PKI, ivx-shell and `nina-core` 0.7.1. KUKSA 0.7.1 with 1291 VSS 6.0-agl leaves, simulator and two 240×240 Godwit dials. Layer revisions, image digest and run artifacts unavailable. Q findings require reproduction. |
+| G3 | Implementer's `ivx-qml-grpc-check` through QEMU NAT | 150/150 delivered, roughly 45% of stream events before unary replies. Evidence of reordering only. Only the server can establish which events the snapshot already contains. |
+| B | Board and vehicle | No new evidence on panel wiring, GPU, touch, acoustic behavior, radio links, gateway validity, timing or physical effect. |
 
-Two user decisions shape this review:
+### Ten cross-cutting findings
 
-- **21 Dec 2026:** the persona is Nina's native Qt view, not a WebView. This is PR #14.
-- **22 Dec 2026:**
-  - Nina is both updatable like a plugin (through Mender) and a separate window placed by the layout manager.
-  - She is mandatory and loaded with L8, not discovered by IVI Core; with no plugin marketplace yet, she is integrated as a component.
-  - No cards over her face; every card is a separate plugin loaded by IVI Core.
-
-## Summary: ten cross-cutting results
-
-Each row names the findings it groups; the finding IDs are in the registers below.
-
-| # | Result | Severity | Findings |
+| ID | Observed fact or reported evidence | Architecture gap and disposition | Register links |
 |---|---|---|---|
-| X1 | **Nina on board is two deployables and a component, not one "system plugin".**<br>• nina-core: an image RPM, a systemd user service, the `panel.v1` server.<br>• the persona view: `nina-car`, its own process and window, supervised and placed by the System UI under `ivx.persona/1`.<br>The documents call her optional/external, "hosted" internal content, or a plugin containing the Pi loop and Metis. None says who supervises which part. | blocker | HMI-R01, R03, R04, R05; AI-R01, R02, R20; PLT-R05, R06; EXP-R05, R12, R19 |
-| X2 | **The image cannot yet run the view against its own core.**<br>• nina-core 0.7.1 in the image has no `panel.v1` gRPC server (built without `-tags grpc`).<br>• No recipe installs `nina-car`.<br>• meta-ivx still installs the old WebEngine kiosk `ivx-nina-kiosk`. | blocker | AI-R03, R04; HMI-R06 |
-| X3 | **Window placement under AGL is unsolved.**<br>• Only one client can bind `agl_shell`; today ivx-shell does, at v4, and activates every app full-screen.<br>• Placing a persona window beside an application needs float/position (agl_shell v6/v9) or split (v11), and a decision on who the shell client is.<br>• A client cannot see its own position under Wayland, so the `applied` line is a self-report; the acknowledgement must come from the compositor/shell side.<br>This blocks UI-P06..P09 and L8-P06. | blocker | HMI-R02; PLT-R03, R04; EXP-R08; SEC-R07 |
-| X4 | **There is a second presentation writer.**<br>• Nina's core keeps a revisioned screen record (`panel.v1` SetScreen: guests, open guest, stage), writable by any of her screens.<br>• It shows cards, pages and stage media (video, photos) inside her region, outside L8 and outside any driving gate.<br>• The car view at 6d6b49b still drew her tools' cards over her face. | blocker | EXP-R01, R02, R09; AI-R08, R09; HMI-R07, R08; PLT-R16; API-R05; SEC-R10 |
-| X5 | **Microphone authority is not enforced.**<br>• nina-core opens capture itself (`parec`/`arecord` in `internal/audio/capture.go`) and changes the graph (`pactl move-source-output`, `module-echo-cancel`, `set-default-sink`): a second AEC and a second graph writer.<br>• Any panel client can set mic, wake-word and noise prefs.<br>• The car view leaves out "senses" only by a build flag, and the persona process inherits the System UI's environment and PipeWire socket.<br>• Lip sync and speaker direction have no defined source on board. | blocker | AUD-R01, R02, R03; AI-R06, R07; EXP-R10; HMI-R13; SEC-R09 |
-| X6 | **What is updatable, and what keeps it compatible, is undefined.**<br>• PLT-003 seeds one complete group and puts UCM in charge, but practice and the user's decision have Nina and plugins updated on their own through Mender.<br>• The Mender `rpm` path bypasses UCM, has no artifact verify key, and reports no rollback; the Theia modules flip `current` before any UCM hand-off.<br>• Contracts that gate compatibility live outside Artheia: `ivx.persona/1`, `panel.v1`, the backend handshake, and a whole-model contract hash with no major/minor.<br>• Qt plugin ABI ties every plugin and the view to the base's exact Qt.<br>• An endless restart never reaches a rollback. | major | PLT-R01, R02, R07, R08, R09, R10, R11, R14; API-R01, R04; AI-R11; SEC-R03 |
-| X7 | **There are two Qt builds.**<br>• ivx-hmi's hermetic Bazel build (Qt 6.12.0 installer SDK, no qtgrpc/qtimageformats) cannot be deployed and cannot build Nina's view.<br>• The image needs a BitBake/CMake build against AGL's Qt.<br>• The host demo needed her own Qt build and a library path; an inherited `LD_LIBRARY_PATH` would load the wrong Qt into her process. | major | HMI-R10; PLT-R13; IMP-R02; VAL-R02 |
-| X8 | **Practice found invariants the specs lack:**<br>• open the stream, then read state, then replay (G3);<br>• sinks may re-enter `submit`; L7 rechecks currency after every Core/QML call; execution runs from the event loop;<br>• list models update in place (a model reset sent clicks to the wrong launcher button);<br>• acknowledge measured geometry only;<br>• epochs must not repeat after a restart. | major | EXP-R06, R07, R13, R14; API-R06; AI-R16; HMI-R18; PLT-R15 |
-| X9 | **Vehicle write paths and development credentials ship in the image.**<br>• AGL's own HVAC and audiomixer services own 6 actuators.<br>• KUKSA v1 Set stores targets independently of v2 providers.<br>• The broker trusts KUKSA's public development JWT key.<br>• The simulator token has `actuate` scope and runs as root.<br>• The demo vehicle echoes every actuator by default (target-echo is not evidence).<br>• Nina's fake demo says "Done: 22 degrees". | blocker for the read-only premise | VEH-R01..R06; HMI-R16, R17; SEC-R04, R05; AI-R14; VAL-R03 |
-| X10 | **Evidence tiers and status are out of date.**<br>• No tier exists for the AGL QEMU image, the only place agl-shell placement can be qualified.<br>• Roadmap, inventory, layer tables and repo locations predate the work.<br>• No record entries exist for d551f13 (L8 fencing, re-entrancy) or the persona component. | major | VAL-R01, R04, R05; IMP-R01, R03..R06; PLT-R17, R18; EXP-R17, R18; HMI-R19 |
+| X1 | H3, H4 and N describe different revisions and artifacts. | Keep one mandatory logical Nina. The earlier conclusion of exactly two deployables is superseded. Identify runtime dependencies and supervision independently of source and package count. | HMI-R01–05, AI-R01–02/20, PLT-R05–06, EXP-R05/12/19 |
+| X2 | Q reports the older Live package and obsolete kiosk. N verifies the staged presenter. Live reverted its tagged server build to HTTP only. | Deployment blocker. Reproduce the target build, endpoint, startup and upgrade before removing kiosk dependencies. | AI-R03–04, HMI-R06 |
+| X3 | Q reports ivx-shell binding v4 fullscreen. H4 validates a client reply. | Placement blocker. Prefer System UI as sole shell client. Verify protocol, compositor and focus on the pinned target. No sufficiency claim for v9 or v11. | HMI-R02, PLT-R03–04, EXP-R08, SEC-R07 |
+| X4 | Live panel methods can change screen state. | Restrict persona content. Screen-local state cannot authorize cards, media or service actions. L8 admits offers without writing the desktop screen record. | EXP-R01–03/09, AI-R08–09, HMI-R07–08, PLT-R16, API-R05, SEC-R10 |
+| X5 | Reported desktop capture and graph manipulation can compete with IVX-AUD. | **Release blocker.** One capture grant, graph and AEC owner. Prove denial, revocation and truthful indicators. | AUD-R01–03, AI-R06–07, EXP-R10, HMI-R13, SEC-R09 |
+| X6 | Q reports direct RPM and Theia activation paths. | **Release blocker.** Independent delivery can preserve a compatible installed group. Mender delivers. UCM controls admission, activation and recovery. | PLT-R01–02/07–12/14, API-R01/04, AI-R11, SEC-R03 |
+| X7 | H3 uses a Bazel host SDK. N uses a separate CMake build with QtGrpc. | Qualify both against shared sources and contracts. Prove target ABI, modules, paths and reproducibility beyond matching a Qt minor. | HMI-R10, PLT-R13, IMP-R02, VAL-R02 |
+| X8 | H3 exercises reentrancy, generation fencing and measured layout. G3 demonstrates transport reordering. | Require session identity, stable gesture targets, currency after callbacks, actual application and consistent replay. | EXP-R06–08/13–14, API-R06, AI-R16, HMI-R18, PLT-R15 |
+| X9 | Q reports actuator providers, v1 target storage and development credentials. | **Release blocker.** Maintain read-only operation. Isolate simulator providers, deny both API paths and remove development trust. Echo cannot prove effect. | VEH-R01–06, HMI-R16–17, SEC-R04–05, AI-R14, VAL-R03 |
+| X10 | H3 is merged. H4, D and Q have different evidence quality. | Track host, AGL virtual target and board runs separately. Never advance a gate based on a report alone. | VAL-R01/04–05, IMP-R01/03–06, PLT-R17–18, EXP-R17–18, HMI-R19 |
 
-## Decisions for the owner
+## Owner direction and decisions
 
-These cannot be settled by the documents' authors alone. The first recommendation is the reviewer's.
+**Established direction.** Native Qt persona in a separately supervised window, mandatory with L8, independently deliverable through Mender. IVI Core loads card plugins. No cards over the face. IVX owns the Nina automotive product profile, ontology, domain composition, adapters and release policy. Shared source reuse does not require a fork.
 
-1. **Nina's screen record in the car (X4).**
-   - *Recommended:* in the car build her record covers her face and conversation only. Stage and guest pages are off until an L8 adapter admits them as offers.
-   - Alternative: L8 becomes a writer of her record.
-2. **The agl-shell client (X3).**
-   - *Recommended:* the System UI binds `agl_shell` itself (v9+) and replaces ivx-shell, so the layout owner is also the placer.
-   - Alternative: ivx-shell places windows on the System UI's request.
-3. **Microphone in the car profile (X5).**
-   - *Recommended:* nina-core takes a capture stream granted by IVX-AUD and opens no device itself. One AEC owner. The persona process gets no PipeWire capture access.
-4. **Nina's update unit and recovery (X6).**
-   - *Recommended:* the Nina component (nina-core + `nina-car` + manifest) is one Mender side-package set, admitted through a compatibility record (`panel.v1`, `ivx.persona/1`, base Qt). A restart budget turns a crash loop into a Mender rollback.
-   - PLT-003 names side packages as a delivery class instead of "one complete group".
-5. **What "mandatory" means (X1).**
-   - *Recommended:* always installed, started and supervised, but never a gate on L8 or native controls. Any experience rule run by Metis inside Nina has a deterministic L8 fallback. EXP-Foundation L13/L15 currently place L8 rules in Nina's Director.
-6. **Display link:** HDMI or DSI for the panel (PLT-R19). The emulator already assumes DSI-1 for the board.
-7. **Licence:** nina-core is declared GPL-3.0-only. In a signed, locked OTA image, GPLv3 installation-information terms apply (PLT-R21, AI-R19).
+| View | Boundary |
+|---|---|
+| Logical | Nina supplies conversation, semantic context and proposals. L8 owns experience decisions. Services own authorized execution and observed state. |
+| Source | The new `nina-car` repository currently builds the presenter named `nina-car`. The older `nina-core` Linux package originates in `nina-live`. See N for the separate common repository, ontology and plugin study. |
+| Process | H3 embeds L8 and Core in System UI. H4 supervises the presenter as a child. Q reports a user service for the older agent. Proposed target assigns platform supervision to the host and agent, Core to feature backends and System UI to the presenter. Pin actual process placement before qualification. |
+| Update | Describe each delivered artifact, the running processes it affects, compatible neighbors and the recoverable installed set. The manifest, QML, agent, ontology and host contracts may change together even when only one artifact arrives. |
+
+**Decisions 1–7 for owner review.** Directions already given above stand. The following mechanisms and closure tests are proposed.
+
+1. **Presentation.** Keep face, conversation and associated interaction local. Admit all other content through L8 and registered presentations. A typed offer carries request, activity, session, expiry, priority and allowed actions. Return admission or denial. Bind confirmation to actor, current profile, selected action and expiry. Reauthorize at execution. Cancel stale offers. Closing a card cannot implicitly stop a service.
+2. **AGL.** Prefer System UI as the single `agl_shell` client under the native compositor. Inspect advertised version, XML and implementation for activation, float, position, split, resize and focus. Associate the surface with the supervised client. Require compositor evidence of actual geometry, visibility, stacking, focus and input routing. If the pinned stack cannot confirm these, keep UI-P06–09 and L8-P06 open.
+3. **Audio.** IVX-AUD alone controls the graph, AEC and capture. Deliver only an authorized stream to the automotive agent. Deny direct devices, capture sockets and graph changes to the presenter and unauthorized clients. Derive indicators from AUD. Revoke on calls, profile changes, expiry or loss of authority. Restore UI without restoring capture.
+4. **Updates.** Mender stages verified artifacts. UCM checks trust, versions, device compatibility, persistence and recovery set before activation. Hold restarts and new admissions, revoke leases, drain or cancel outstanding work, then switch under one transaction. Bound retries and require sustained health across agent, authenticated panel, presenter and required services. On failure quarantine and reconcile, or recover an admitted compatible set under UCM. A crash loop alone never authorizes rollback.
+5. **Mandatory Nina.** Preserve one authoritative L8 decision writer. Metis through the Director remains the intended semantic implementation. H3 is a reference. Reject a permanent duplicate deterministic implementation of every semantic rule. Use the fault model below.
+6. **Panel.** Leave HDMI versus DSI unresolved until the actual board, panel, wiring and mode are validated. An emulator output name cannot select a connector.
+7. **Distribution.** Reopen the assessment against [source and asset notices](../research/nina/automotive-split.md#decision-7-remains-open). Require the actual dependency graph and release inventory before a licence conclusion.
+
+### Fault model for decision 5
+
+| Lost capability | Continue while independently authorized | Withhold and recover |
+|---|---|---|
+| Presenter | Native functions and a healthy agent may continue. Show truthful unavailable state. | Remove stale focus and bindings. Restart within budget and revalidate the new surface before acknowledging placement. |
+| LLM | Existing locally decidable controls and Director policy | Decline requests needing inference. Expire unfinished requests without replay. |
+| Pi loop | Service-owned state and independently healthy policy paths | Suspend agent planning and delegation. Cancel affected tasks and reconcile receipts before new requests. |
+| Director | Enforced revocation, expiry, observation and already authorized independent service behavior | Fail closed on new semantic decisions. Fence in-flight decisions. Restore one writer from current snapshots before readmission. |
+| Entire agent runtime | Platform supervision, revocation, reconciliation and independently authorized native paths | Withdraw agent offers and capture. Apply Director-loss rules wherever co-hosted. Reauthenticate, establish a fresh session and resynchronize without replay. |
+
+A process being alive cannot by itself establish capability health. If authority is unknown, withhold the dependent operation. No row above qualifies the proposed runtime.
 
 ## Findings registers
 
-Each finding uses these fields:
+Each row retains its original location against `6aaf6c3`. **Fact** denotes pinned source or host evidence, **Report** an implementer observation, **Gap** a missing guarantee, **Proposal** a candidate change and **Direction** an owner constraint. The final column groups the disposition by work package below. A recorded correction does not close an implementation gate.
 
-- **Severity:** blocker, major or minor.
-- **Type:**
-  - **C:** contradicted by practice;
-  - **G:** gap, not covered;
-  - **O:** outdated;
-  - **R:** risk.
-- **Kind of correction:**
-  - **record:** an engineering-record update, made directly on main;
-  - **PR:** a foundational design change;
-  - **decision:** needs the owner, listed above.
+### IVX-HMI
 
-Line numbers refer to `main` at 6aaf6c3.
+| ID | Original severity | Original location | Assessment | Package |
+|---|---|---|---|---|
+| HMI-R01 | blocker | Prototype §6 L138 | **Direction** — Separate native persona window under System UI supervision. Host placement D does not qualify Wayland. | A |
+| HMI-R02 | major | Prototype §6 L138-140 | **Gap** — Verify the actual agl-shell version, binding owner and supported roles. Propose UI-P10 for expand, minimize and projection coexistence. | C |
+| HMI-R03 | major | Prototype §1 L11 | **Direction** — One mandatory component. Drop the assumption that the Pi loop, Director and view must share a plugin or fixed package pair. | A |
+| HMI-R04 | major | HMI §4 L88-90; Prototype §3 L101-109 | **Gap** — Define parent death, orphan cleanup and restart ownership separately for the H3 host, feature children, agent and H4 presenter. | A |
+| HMI-R05 | major | Prototype §4 L117-126 | **Fact** — H4 exercises readiness, revision, visibility, geometry and timeout handling. Require restart during a pending placement and rejection of previous-session replies. | B |
+| HMI-R06 | major | Prototype record | **Report** — D used the older presenter with a fake panel. N verifies a successor host build only. | A |
+| HMI-R07 | major | HMI §5 L96, §13 L273/288; INF §5 L182 | **Direction** — IVI Core loads card plugins. Route typed data to registered presentations without overlays on the face. | B |
+| HMI-R08 | major | HMI §5.2 L122 | **Gap** — Separate local screen revision from authorized presentation requests under decision 1. | B |
+| HMI-R09 | major | HMI §6.1 L148, §7.2 L219 | **Gap** — Translate dial input through a current binding or confirmed focus. Do not rely on synthetic Tab/Return to identify the recipient. | B |
+| HMI-R10 | major | Prototype §1 L9; HMI §13 L288 | **Proposal** — Test common contracts, target ABI, QML imports, QtGrpc, plugins and runtime search paths in target CI. | C |
+| HMI-R11 | major | Prototype §1 L11; HMI §12 L267 | **Gap** — Qualify the independently delivered view against the admitted composition. | E |
+| HMI-R12 | minor | Prototype §2 L33, wireframes | **Report** — D reserves the top 64 px above the 370×336 window for System UI. H3 measured a full-height placeholder. | B |
+| HMI-R13 | minor | HMI §5.1 L104 | **Gap** — Define authorized lip-sync level and direction metadata, expiry and unavailable state. No presenter capture. | D |
+| HMI-R14 | minor | HMI §12, §17 L392; INF §1 L16 | **Fact** — N uses QtGrpc, Protobuf and image plugins. Verify the deployed module set separately for AGL services. | C |
+| HMI-R15 | minor | INF §5 L184 | **Proposal** — Distinguish the native presenter from a separately constrained on-demand content WebView. | B |
+| HMI-R16 | major | INF-01 L20, §2 L55, §4.5 L163, INF-T13 | **Report** — Q identified six HVAC and audio actuator claims and a separate v1 Set path. Verify denial for both. | F |
+| HMI-R17 | minor | INF §3.2 L85 | **Proposal** — On provider restart distinguish stale ownership from conflicting principals. Bound retries and never issue writes to probe ownership. | F |
+| HMI-R18 | minor | Prototype §8 | **Proposal** — Preserve gesture identity across list updates. Pin target and generation on press, recheck on release and cancel on replacement. In-place updates alone are insufficient. | B |
+| HMI-R19 | minor | Prototype L165, L186 | **Fact** — H3 merged with a placeholder. H4 and N supply separate candidate evidence. | G |
 
-### HMI and native infotainment (IVX-HMI v0.2, System UI prototype v0.1, IVX-INF v0.1)
+### IVX-EXP
 
-| ID | Sev | T | Where | Finding and recommendation | Kind |
-|---|---|---|---|---|---|
-| HMI-R01 | blocker | C | Prototype §6 L138 | **Finding:** "Embedded QML cards, full presentations and Nina are internal content, not independent Wayland windows". Nina is now a separate Wayland client (N4).<br>**Recommendation:** add HMI-ADR-031: the persona is a mandatory component in its own process and window, contract `ivx.persona/1`. The System UI owns geometry, visibility and the 64 px header; the compositor places her by app_id. | PR (decided) |
-| HMI-R02 | major | G | Prototype §6 L138-140 | **Finding:** only set_background, ready and activate are listed; the pinned agl-shell is v11.<br>**Recommendation:** add float/position/split to the investigation; add UI-P10 (persona placed by app_id through expand, minimize and projection). | record + decision 2 |
-| HMI-R03 | major | C | Prototype §1 L11 | **Finding:** "Nina … mandatory system plugin (including its Pi agentic loop, Metis…)".<br>**Recommendation:** name both deployables, nina-core and the persona component, with their compatibility via `panel.v1` and `ivx.persona/1`. | record (decided) |
-| HMI-R04 | major | G | HMI §4 L88-90; Prototype §3 L101-109 | **Finding:** supervision owners are incomplete.<br>**Recommendation:** add System UI → persona view, Core → feature backends, platform → Core process and nina-core. A System UI crash ends L7, L8 and Core and orphans the persona. | record |
-| HMI-R05 | major | G | Prototype §4 L117-126 | **Finding:** there is no persona contract row.<br>**Recommendation:** add the `ivx.persona/1` row and the prototype failure policy; add tests for a restart during a pending decision and for a stale `applied`. | record |
-| HMI-R06 | major | R | Prototype record | **Finding:** host tests used the reference `ivx-persona` fixture. The real `nina-car` now speaks the contract (a0ffdda) and passed the host demo, but is not in the image. | record |
-| HMI-R07 | major | C | HMI §5 L96, §13 L273/288; INF §5 L182 | **Finding:** "Nina presence … contextual cards"; an `IVX.Intelligence` card template.<br>**Recommendation:** cards are IVI Core plugins (N5); Nina sends typed card data only; the persona region shows face and conversation. | PR (decided) |
-| HMI-R08 | major | G | HMI §5.2 L122 | **Finding:** "Nina may request presentation" does not cover her own revisioned screen record (X4). | decision 1 |
-| HMI-R09 | major | G | HMI §6.1 L148, §7.2 L219 | **Finding:** the car view expects the dial as Tab/Backtab/Return key events. Focus belongs to the compositor, and no dial code exists in ivx-hmi.<br>**Recommendation:** L7 translates the dial into typed `panel.v1` selections, or grants focus under an applied binding. | PR |
-| HMI-R10 | major | G | Prototype §1 L9; HMI §13 L288 | **Finding:** two Qt builds (X7).<br>**Recommendation:** add a compatibility contract (same Qt minor, same module set), a target build in CI, and persona tests in the QEMU tier. | record + decision |
-| HMI-R11 | major | R | Prototype §1 L11; HMI §12 L267 | **Finding:** the persona's independent update and UCM authority are not reconciled with PLT-003 (X6). | decision 4 |
-| HMI-R12 | minor | O | Prototype §2 L33, wireframes | **Finding:** the header belongs to the System UI, not Nina. Her view is 370×336 at (910,64). | record |
-| HMI-R13 | minor | G | HMI §5.1 L104 | **Finding:** lip-sync level and speaker direction must reach the view through `panel.v1` from the core or IVX-AUD; the view never captures audio. | PR (small) |
-| HMI-R14 | minor | O | HMI §12, §17 L392; INF §1 L16 | **Finding:** gRPC/protobuf and QtGrpc are selected for the Nina panel and AGL services; qtimageformats was added. | record |
-| HMI-R15 | minor | O | INF §5 L184 | **Finding:** "persona and on-demand content WebViews" should read "persona view and content WebView". | record (add to #14) |
-| HMI-R16 | major | R | INF-01 L20, §2 L55, §4.5 L163, INF-T13 | **Finding:** AGL already owns 6 actuators, and KUKSA v1 Set is a second path (X9). | PR (with VEH) |
-| HMI-R17 | minor | G | INF §3.2 L85 | **Finding:** a restarting provider meets its own stale claim; it must retry, and this is not an ownership dispute. | record |
-| HMI-R18 | minor | G | Prototype §8 | **Finding:** add "update registry models in place, never reset during interaction". | record |
-| HMI-R19 | minor | O | Prototype L165, L186 | **Finding:** PR status and "Nina's panel is a placeholder" are out of date. The persona component is in #4. | record |
+| ID | Original severity | Original location | Assessment | Package |
+|---|---|---|---|---|
+| EXP-R01 | blocker | ORCH L79, L506 (EXP-ADR-006); FND L48 | **Gap** — Keep L8 as sole experience writer. Restrict panel SetScreen to allowed internal state. | B |
+| EXP-R02 | major | ORCH L193-197, L336-337; IFR L18 | **Proposal** — Map panel requests to typed offers, admission, user confirmation and service outcomes. A free-form Do action cannot convey authority. | B |
+| EXP-R03 | major | ORCH L63, L333-337; IFR L14/L18; DGR L13 | **Proposal** — Register panel.v1, ivx.persona/1 and Experience.h separately and show placement feedback in the diagram. | B |
+| EXP-R04 | major | FND L72; ORCH L40, L382 | **Gap** — Distinguish layout-only success while restarting from a live visible persona. Surface loss and recovery explicitly to L8. | B |
+| EXP-R05 | major | FND L13, L15 vs ORCH L28 | **Gap** — Presenter loss does not imply Director loss. Apply decision 5 according to actual dependencies. | B |
+| EXP-R06 | major | ORCH L352 | **Proposal** — Subscribe and buffer, obtain a snapshot at a server cursor, replay only the later contiguous suffix and deduplicate. Resnapshot on gaps, overflow or session change. Require equivalent consistency if no cursor exists. | B |
+| EXP-R07 | major | FND L96 | **Fact** — H3 permits reentrant submission. Recheck pending session, decision, identity and generation after Core, QML or sink callbacks before committing effects. | B |
+| EXP-R08 | major | FND L96; ORCH L189 | **Fact** — H4 checks visibility and the visible rectangle. Independent compositor confirmation and the external fixture path remain open. | C |
+| EXP-R09 | major | ORCH L283-285 (P08) | **Proposal** — Deny stage media or guest pages without admission. Test unknown driving state. | B |
+| EXP-R10 | major | ORCH L29, L38, L201, L291 | **Proposal** — Use AUD snapshots for actual capture. Panel preferences and hearing status are requests or observations only. | D |
+| EXP-R11 | major | ORCH L209, L222, L230-263 | **Report** — Godwit hidraw testing is separate from L8 binding and focus navigation. Test press through focus loss. | B |
+| EXP-R12 | minor | ORCH L88, L404 | **Proposal** — Give the supervised presenter one launcher. Test presenter crash, agent loss and whole-session loss separately. | A |
+| EXP-R13 | minor | ORCH L96 | **Fact** — H3 allocates process-local epochs. Require unique incarnations across process restarts within the same boot. Neither boot ID alone nor wall time suffices. | B |
+| EXP-R14 | minor | ORCH L97; FND L69-70 | **Fact** — H3 separates registry revision, projection revision and decision ID. Keep feature generation and session distinct. | B |
+| EXP-R15 | minor | ORCH L31, L142 | **Gap** — Define task-to-activity correlation beyond the host `activity:<feature>` identity. | B |
+| EXP-R16 | minor | ORCH L155-160, L230, §12.2 | **Gap** — H3 does not demonstrate the full arbitration schedule, binding descriptor or complete EXP test suite. | G |
+| EXP-R17 | minor | ORCH L486-491 | **Proposal** — Track host fixture, AGL virtual target and board evidence separately. | G |
+| EXP-R18 | minor | EXR L154; FND L132-135 | **Fact** — Record d551f13 under H3 and the H4 candidate separately with exact pins. | G |
+| EXP-R19 | minor | ORCH L20 | **Direction** — Replace historical WebView or ambiguous hosting language with a supervised native process and window. | A |
+| EXP-R20 | minor | ORCH L201 | **Fact** — H3 measures two layout states. General dynamic layout remains open. | B |
 
-### Experience, L8 (IVX-EXP Orchestration v0.2, Foundation v0.1, architecture/ interfaces and diagrams)
+### IVX-AI
 
-| ID | Sev | T | Where | Finding and recommendation | Kind |
-|---|---|---|---|---|---|
-| EXP-R01 | blocker | C | ORCH L79, L506 (EXP-ADR-006); FND L48 | **Finding:** "one authoritative writer". Nina's SetScreen record writes guests, open guest and stage in her region without L8 (X4). | decision 1 |
-| EXP-R02 | major | G | ORCH L193-197, L336-337; IFR L18 | **Finding:** `panel.v1` carries no request ID, activity, priority, expiry or admission result. `Do(Action{action,arg})` is a free-text method name, and a card's `Act` calls the plugin directly.<br>**Recommendation:** add a mapping table `panel.v1` → EXP contracts with the gaps marked; the Nina adapter (WP08) owns the translation. | record + PR |
-| EXP-R03 | major | O | ORCH L63, L333-337; IFR L14/L18; DGR L13 | **Finding:** no Nina↔L8 contract exists.<br>**Recommendation:** add as-built rows for `panel.v1`, `ivx.persona/1` and the C++ L8 contract; redraw the diagram with the persona placement path. | record |
-| EXP-R04 | major | G | FND L72; ORCH L40, L382 | **Finding:** persona availability is not an L8 input. A decision made while she is down is acknowledged as plain Applied.<br>**Recommendation:** feed none/starting/ready/restarting to L8 and acknowledge "degraded"; specify upstream `ivx.persona/1` lines (status, request restore) as intents. | PR + code |
-| EXP-R05 | major | R | FND L13, L15 vs ORCH L28 | **Finding:** if L8 rules run in Nina's Director, every Nina crash (she was killed twice in tests) is an L8 outage. | decision 5 |
-| EXP-R06 | major | C | ORCH L352 | **Finding:** "snapshot first, then deltas" does not hold on split stream/unary transports (G3).<br>**Recommendation:** specify the client protocol; add a per-epoch sequence or snapshot cursor; ask `panel.v1` for one. | PR |
-| EXP-R07 | major | G | FND L96 | **Finding:** the re-entrancy invariants (X8) are missing; make them normative for any Metis adapter. | record |
-| EXP-R08 | major | G | FND L96; ORCH L189 | **Finding:** the persona acknowledgement is a self-report, and its rectangle is not compared with what was sent. The L8 External path is a stub.<br>**Recommendation:** require compositor evidence per app_id. | PR (X3) |
-| EXP-R09 | major | R | ORCH L283-285 (P08) | **Finding:** stage video, photos and guest pages in her window are not gated by driving context.<br>**Recommendation:** add an EXP-T case "Nina opens a video while driving state is unknown". | decision 1 |
-| EXP-R10 | major | G | ORCH L29, L38, L201, L291 | **Finding:** the capture prefs are writable through `panel.v1`, and `Status.hearing` is Nina's own belief (X5).<br>**Recommendation:** take the indicators from AUD. | decision 3 |
-| EXP-R11 | major | G/O | ORCH L209, L222, L230-263 | **Finding:** the dial hardware is Godwit over hidraw (emulator evidence), and there is no binding code.<br>**Recommendation:** add a "focus-navigation binding" kind for the persona window. | record + PR |
-| EXP-R12 | minor | R | ORCH L88, L404 | **Finding:** L7 supervises the persona view; its package must not install another launcher for `ivx-nina`.<br>**Recommendation:** split ORCH L382 into core crash, view crash and session loss. | record |
-| EXP-R13 | minor | R | ORCH L96 | **Finding:** the epoch is an in-process counter that restarts at 1, while Nina's epoch is her start time in Unix ms.<br>**Recommendation:** make the epoch unique per boot. | code + record |
-| EXP-R14 | minor | O | ORCH L97; FND L69-70 | **Finding:** as built, the decision ID is the ordering, and intents carry the epoch only.<br>**Recommendation:** define `experienceRevision` accordingly. | record |
-| EXP-R15 | minor | G | ORCH L31, L142 | **Finding:** activities are `activity:<feature>` only; Nina's tasks share no activity identity. | record + decision |
-| EXP-R16 | minor | R | ORCH L155-160, L230, §12.2 | **Finding:** arbitration ticks, the 17-field binding descriptor and 46 tests are specified, none built.<br>**Recommendation:** add an as-built section and mark the unbuilt parts deferred. | record |
-| EXP-R17 | minor | G | ORCH L486-491 | **Finding:** add an "emulated target (AGL QEMU)" evidence tier, and note that the host persona tests used a fixture. | record |
-| EXP-R18 | minor | O | EXR L154; FND L132-135 | **Finding:** record entries are missing for d551f13 and the persona component. | record |
-| EXP-R19 | minor | O | ORCH L20 | **Finding:** "independently minimizable WebView" is left untouched by #14, and "hosted" is ambiguous; she runs in a separate process and window, placed by L7. | record (add to #14) |
-| EXP-R20 | minor | C | ORCH L201 | **Finding:** the prototype has two fixed layout states (constants 1280/64/370), with measured acknowledgement; "dynamic" remains a target. | record |
+| ID | Original severity | Original location | Assessment | Package |
+|---|---|---|---|---|
+| AI-R01 | major | components.md L51; models/README L11; AI-P03 L27 | **Report** — Q installs an older Live package. Mandatory Nina is owner direction independent of that package name. | A |
+| AI-R02 | major | AI §6; L227; WP05 L235 | **Proposal** — Document the persona child and the agent separately. ivx.persona/1 is the view control protocol. | A |
+| AI-R03 | major | PR #14 §6 | **Gap** — Published meta-ivx does not establish a car recipe. Verify the reported legacy WebEngine kiosk and remove its startup only with a proven replacement. | A |
+| AI-R04 | major | research/nina L22, L34 | **Fact** — Live v0.7.1 lacked the grpc tag. Live 514072b added it and 4b01d5d removed it. Verify the gRPC server in the automotive agent itself. | A |
+| AI-R05 | major | AI L92; research/nina L72 | **Proposal** — Require authenticated local transport and peer checks. Eliminate shared secrets in command lines and ambient environments. | D |
+| AI-R06 | major | AI-P09 L33, §8 L188, L58, L88 | **Report** — Desktop capture via parec or arecord and graph changes via pactl conflict with AUD authority. Prove the car profile denies them. | D |
+| AI-R07 | minor | AUD L210; AI §6 L168 | **Gap** — Omitting senses does not supply authorized lip-sync or direction data. | D |
+| AI-R08 | major | models/README L22; research/nina L7; AI §4.2, ADR-005 | **Direction** — Keep cards in Core and define typed choice and confirmation actions. | B |
+| AI-R09 | major | AI §6 L168, L139 | **Gap** — Gate desktop screen changes and video using decision 1, including AI-T13. | B |
+| AI-R10 | major | AI L79, L206, L212 | **Proposal** — Report panel, agent, Pi loop, model and Director health independently. A process restart or Status.mind alone cannot prove readiness. | A |
+| AI-R11 | major | AI L223, ADR-015; integration L32; PLT-003 L53 | **Fact** — H4 checks a non-empty version. Require a compatibility decision before activation. | E |
+| AI-R12 | major | models/nina L42 | **Gap** — N publishes a car presenter. A car agent profile excluding desktop media, guests and home defaults remains unverified. | A |
+| AI-R13 | major | AI §10 L202 | **Gap** — Bind occupant, account and credential lifetime to a profile session. Revoke on change. | D |
+| AI-R14 | major | ADR-010 L292, L194 | **Proposal** — Exercise AI-T11 against v1 Set and v2 actuation with the actual Nina principal. | F |
+| AI-R15 | minor | research/nina L7, L34, L46, L73 | **Fact** — The pinned typed panel schema covers selected operations. Inventory remaining HTTP-only functionality before assuming parity. | B |
+| AI-R16 | minor | AI §4 L90 | **Proposal** — Apply EXP-R06 to the car adapter. A screen revision cannot order all event kinds. | B |
+| AI-R17 | minor | AI §15 L302, L306 | **Report** — Separate earlier view and emulator probes from the pinned N host job. | G |
+| AI-R18 | minor | integration.md L22, L27, L50-69 | **Report** — Q reports Theia, Mender and TIPC. Publish layer and kernel revisions before changing inventory. | G |
+| AI-R19 | minor | integration.md L38-44 | **Gap** — Audit the old Live package, proposed shared core, models and assets separately under decision 7. | A |
+| AI-R20 | major | AI-P06 L30, ADR-003 L285; FND L15/L28 | **Direction** — Mandatory installation does not grant authority during dependency loss. Apply the decision 5 fault model. | B |
 
-### Intelligence and Nina (IVX-AI v0.1, research/nina, research/agl)
+### IVX-PLT
 
-| ID | Sev | T | Where | Finding and recommendation | Kind |
-|---|---|---|---|---|---|
-| AI-R01 | major | C | components.md L51; models/README L11; AI-P03 L27 | **Finding:** nina-core is an image package (meta-ivx `IMAGE_INSTALL`), not an optional external dependency. | record + decision 5 |
-| AI-R02 | major | G | AI §6; L227; WP05 L235 | **Finding:** no process/window model is given; "ivx-hmi owns web persona hosting and cards" is wrong.<br>**Recommendation:** cite `ivx.persona/1`. | PR (decided) |
-| AI-R03 | major | R | PR #14 §6 | **Finding:** the view the documents assume is not deployed: no `nina-car` recipe, and `ivx-nina-kiosk` (WebEngine, wants the removed homescreen) is still installed. | record |
-| AI-R04 | major | C | research/nina L22, L34 | **Finding:** the image's nina-core 0.7.1 pins fsttm-live 20261215 and has no `panel.v1` server; G3 was measured against a host build of `panel/grpc`.<br>**Recommendation:** pin a release built with `-tags grpc`. | record + action |
-| AI-R05 | major | G | AI L92; research/nina L72 | **Finding:** the view authenticates with a static bearer token from env or argv, over h2c TCP or a unix socket.<br>**Recommendation:** in the car, unix socket only, with peer-credential check. | PR |
-| AI-R06 | major | C | AI-P09 L33, §8 L188, L58, L88 | **Finding:** nina-core opens capture through PipeWire's pulse server itself, with no lease (X5). | decision 3 |
-| AI-R07 | minor | G | AUD L210; AI §6 L168 | **Finding:** the car exclusion of "senses" is required by design, but no replacement source for lip sync or direction is defined. | PR (small) |
-| AI-R08 | major | C | models/README L22; research/nina L7; AI §4.2, ADR-005 | **Finding:** cards are IVI Core plugins (N5); `ui_card` and guest cards are not rendered in the car; there is no typed path for choice/confirm cards. | PR (decided) |
-| AI-R09 | major | R | AI §6 L168, L139 | **Finding:** two revisioned writers (X4), and stage video bypasses AI-T13. | decision 1 |
-| AI-R10 | major | G | AI L79, L206, L212 | **Finding:** no health signal reaches L7/L8 when the core dies; the core is `Restart=on-failure` with no readiness.<br>**Recommendation:** map `Status.mind`/`ears` to NinaHealth. | PR (small) |
-| AI-R11 | major | C | AI L223, ADR-015; integration L32; PLT-003 L53 | **Finding:** update path and activation are undefined (X6); the persona contract checks no version. | decision 4 |
-| AI-R12 | major | G | models/nina L42 | **Finding:** no car profile exists: the image runs her desktop config (home map, radar, her own MPD as a second media player). | PR + decision |
-| AI-R13 | major | G | AI §10 L202 | **Finding:** she runs per Linux account with keys in the home directory; occupant profile, account and Nina home are not mapped, and there is no key-provisioning path. | decision |
-| AI-R14 | major | R | ADR-010 L292, L194 | **Finding:** AI-T11 must deny Nina's token on both v1 Set and v2 actuation (X9). | record + test |
-| AI-R15 | minor | O | research/nina L7, L34, L46, L73 | **Finding:** `panel.v1` is typed gRPC with no maps; persona facts, CardView and audio are still HTTP only. | record |
-| AI-R16 | minor | G | AI §4 L90 | **Finding:** add the stream/state/replay rule (G3). | record |
-| AI-R17 | minor | O | AI §15 L302, L306 | **Finding:** the source audit, view ctests and the QML probe on the emulator exist. | record |
-| AI-R18 | minor | O | integration.md L22, L27, L50-69 | **Finding:** Theia and Mender are in the factory base, TIPC is in the kernel, and the real layers are meta-ivx and meta-ivx-emu. | record |
-| AI-R19 | minor | G | integration.md L38-44 | **Finding:** no licensing row exists for nina-core (GPL-3.0-only, bundled onnxruntime and sherpa-onnx). | decision 7 |
-| AI-R20 | major | G | AI-P06 L30, ADR-003 L285; FND L15/L28 | **Finding:** what "mandatory" means. | decision 5 |
+| ID | Original severity | Original location | Assessment | Package |
+|---|---|---|---|---|
+| PLT-R01 | blocker | PLT-003 L37, L51, L53 | **Gap** — Independent delivery is consistent with one compatible installed group. Block activation that bypasses UCM. | E |
+| PLT-R02 | major | PLT-003 L98; PLT-COM-07 L23 | **Proposal** — Version each interface including contracts outside Artheia. Record owner, compatibility range, refusal and recovery behavior. | E |
+| PLT-R03 | blocker | SW L102; PLT-001 L115; PLT-003 L33 | **Report** — Q uses a fullscreen v4 shell client. Establish exclusive shell ownership before attempting placement. | C |
+| PLT-R04 | major | PLT-002 L70; PLT-001 L121 | **Proposal** — Require shell or compositor confirmation for placement and focus. | C |
+| PLT-R05 | major | PLT-002 L56-62 | **Fact** — H3 co-locates the host, L8 and Core. H4 adds a presenter child. Q's user service is separate evidence. | A |
+| PLT-R06 | major | SW L66-74; PLT-001 L112-117; PLT-003 L57 | **Gap** — H4 caps restart delay, not total attempts. Protect launch policy and bound restarts independently of the payload. | E |
+| PLT-R07 | major | PLT-003 L123-127 | **Proposal** — Add a quiescence handshake with each supervisor. Fence pending callbacks before switching. | E |
+| PLT-R08 | major | PLT-003 L50 | **Report** — Q locates the supervisor inside the switched tree. Prove a recovery path independent of that tree. | E |
+| PLT-R09 | major | PLT-001 L129; PLT-003 L119 | **Report** — Q reports theia-swp switching current before UCM and theia-app overlaying the live release. Require staging and admission first. | E |
+| PLT-R10 | major | PLT-003 | **Report** — The development Mender rpm path lacks rollback. Do not approve it as a production delivery class. | E |
+| PLT-R11 | major | PLT-003 L100, L88 | **Report** — Audit setcap, useradd and skipped dependency checks against the actual package contents. | E |
+| PLT-R12 | major | PLT-003 L86, L96 | **Gap** — Demonstrate provisioning and recovery before device certificates allow normal supervision. | E |
+| PLT-R13 | major | PLT-002 L88 | **Proposal** — Keep Bazel as application entry point. Verify target SDK/sysroot and BitBake packaging with identical source and contract pins. | C |
+| PLT-R14 | major | PLT-003 L48 | **Proposal** — Requalify Qt consumers on base changes. Update incompatible members as a matched set. | E |
+| PLT-R15 | major | PLT-COM-03 L19, L32, L72 | **Fact** — N verifies a QtGrpc client. Apply G3 ordering tests to each deployed binding. | B |
+| PLT-R16 | major | PLT-002 L70 | **Gap** — Desktop SetScreen must not bypass L8 admission. | B |
+| PLT-R17 | major | SW L32-43; SYS L59-70 | **Proposal** — Align L6 intelligence, L7 HMI/Core, L8 Experience and mandatory Nina composition. Show Mender delivery separately from UCM authority. | G |
+| PLT-R18 | major | SW L140; README L17; PLT-001 L10 | **Fact** — H3 locates reference L8 in ivx-hmi/experience. N supersedes the Live plus kiosk source assumption. Keep local layers distinct from published repositories. | G |
+| PLT-R19 | major | SW L102; SYS L40; DEV L212 | **Gap** — Resolve HDMI versus DSI under decision 6. | C |
+| PLT-R20 | minor | SW L109-110, L122; DEV L213; PLT-003 L47 | **Report** — Validate Godwit USB HID, HIDRAW and TIPC on the board. Keep any UHID test facility isolated. | C |
+| PLT-R21 | minor | PLT-001 L82 | **Gap** — Assess the actual OTA contents and installation obligations under decision 7. | A |
 
-### Platform, software stack, system (IVX-SW v0.4, IVX-PLT 001/002/003, SYS v0.6, DEV v0.3, README)
+### IVX-AUD
 
-| ID | Sev | T | Where | Finding and recommendation | Kind |
-|---|---|---|---|---|---|
-| PLT-R01 | blocker | C | PLT-003 L37, L51, L53 | **Finding:** "one compatible group" contradicts the independent Nina and plugin updates.<br>**Recommendation:** add a table of update units (delivery route, restart owner, recovery set). | decision 4 |
-| PLT-R02 | major | G | PLT-003 L98; PLT-COM-07 L23 | **Finding:** compatibility-relevant contracts live outside Artheia.<br>**Recommendation:** list each with its owner, version and mismatch rule. | PR |
-| PLT-R03 | blocker | G | SW L102; PLT-001 L115; PLT-003 L33 | **Finding:** ivx-shell binds agl_shell v4 and activates every app full-screen; the single agl_shell client cannot place the persona. | decision 2 |
-| PLT-R04 | major | R | PLT-002 L70; PLT-001 L121 | **Finding:** placement must be confirmed by the shell or compositor, not echoed by the client. | PR |
-| PLT-R05 | major | C | PLT-002 L56-62 | **Finding:** the process table misses the as-built topology: L8 and Core inside the System UI, backends as Core children, the view as a System UI child, nina-core as a user service. | record |
-| PLT-R06 | major | C | SW L66-74; PLT-001 L112-117; PLT-003 L57 | **Finding:** the System UI launches Nina from manifest `exec`/`env` and restarts her forever.<br>**Recommendation:** name the owner, take `exec`/`env` out of the updatable payload, and add a restart budget. | PR |
-| PLT-R07 | major | G | PLT-003 L123-127 | **Finding:** there is no update-hold interface for the in-process supervisors; a Mender install races the restart loop. | PR |
-| PLT-R08 | major | C | PLT-003 L50 | **Finding:** the Theia supervisor lives inside the switched tree (`/opt/theia` = `releases/…`). | PR |
-| PLT-R09 | major | C | PLT-001 L129; PLT-003 L119 | **Finding:** theia-swp flips `current` itself; the UCM state script is not installed and would run after the flip; `theia-app` overlays the live release. | PR |
-| PLT-R10 | major | G | PLT-003 | **Finding:** add "side package" (Mender `rpm` module, no rollback) as a delivery class. | record |
-| PLT-R11 | major | C | PLT-003 L100, L88 | **Finding:** Theia RPM scriptlets run `setcap` and `useradd`; nina-core is repackaged with `SKIP_FILEDEPS`. | decision |
-| PLT-R12 | major | C | PLT-003 L86, L96 | **Finding:** the Theia supervisor does not start without a device certificate, so UCM and recovery are absent before provisioning. | PR |
-| PLT-R13 | major | C | PLT-002 L88 | **Finding:** two Qt builds (X7).<br>**Recommendation:** build ivx-hmi against the AGL SDK sysroot (as Theia does) and add a target CI job. | PR |
-| PLT-R14 | major | R | PLT-003 L48 | **Finding:** a base Qt bump invalidates every plugin and the view; publish them as a matched set. | record |
-| PLT-R15 | major | O | PLT-COM-03 L19, L32, L72 | **Finding:** QtGrpc is selected, and the client ordering rule applies (G3). | record |
-| PLT-R16 | major | G | PLT-002 L70 | **Finding:** SetScreen vs L8 (X4). | decision 1 |
-| PLT-R17 | major | O | SW L32-43; SYS L59-70 | **Finding:** the layer table should read L6 Agentic intelligence, L7 HMI & IVI Core, L8 IVX Experience, L9 incl. Nina as a mandatory component; Mender sits next to UCM. | PR (decided by owner's stack) |
-| PLT-R18 | major | C | SW L140; README L17; PLT-001 L10 | **Finding:** L8 lives in `ivx-hmi/experience`; AI is nina-live plus nina-kiosk `qt/`; the platform work is in meta-ivx-emu and emu; there is no ivx-platform. | record + decision |
-| PLT-R19 | major | C | SW L102; SYS L40; DEV L212 | **Finding:** HDMI vs DSI-1. | decision 6 |
-| PLT-R20 | minor | O | SW L109-110, L122; DEV L213; PLT-003 L47 | **Finding:** the dials are USB HID over hidraw (still to confirm on the Elecrow firmware); the kernel needs HIDRAW, UHID and TIPC. | record |
-| PLT-R21 | minor | R | PLT-001 L82 | **Finding:** GPL-3.0 nina-core in a locked OTA image. | decision 7 |
+| ID | Original severity | Original location | Assessment | Package |
+|---|---|---|---|---|
+| AUD-R01 | blocker | AUD L41/56, L61, L76, L216; SEC L17/29 | **Report** — Q's desktop-style capture and second AEC risk require negative capture and graph-mutation tests for both processes. | D |
+| AUD-R02 | major | AUD L210; SEC-T13 L195 | **Proposal** — Enforce device and session policy independently of package exclusions. Verify no presenter recording even with a capture client available. | D |
+| AUD-R03 | major | AUD L150, L210; SEC L119 | **Fact** — H3 restores the panel without capture. Use actual grant state for the indicator and require fresh authorization for any activation. | D |
+| AUD-R04 | minor | AUD L173 | **Proposal** — Evaluate authenticated local lease IPC with peer identity, expiry and denial tests. | D |
 
-### Security, audio, connectivity (IVX-SEC v0.1, IVX-AUD v0.1, IVX-CON v0.1)
+### IVX-SEC
 
-| ID | Sev | T | Where | Finding and recommendation | Kind |
-|---|---|---|---|---|---|
-| AUD-R01 | blocker | C | AUD L41/56, L61, L76, L216; SEC L17/29 | **Finding:** nina-core captures and rewires the graph itself (X5); a second AEC.<br>**Recommendation:** add a test where nina-core's `pactl`/`arecord` is denied. | decision 3 |
-| AUD-R02 | major | G | AUD L210; SEC-T13 L195 | **Finding:** the persona process holds no capture permission, enforced by PipeWire/WirePlumber client policy or a separate uid, not only by a build flag.<br>**Recommendation:** add a package check: no `senses`, no `parec`. | record + PR |
-| AUD-R03 | major | G | AUD L150, L210; SEC L119 | **Finding:** the header mic glyph only restores the panel; `captureGranted()` is hard-coded false.<br>**Recommendation:** either a non-mic glyph, or a glyph whose state follows AUD's capture snapshot; decide whether a tap is a fresh activation sent to AUD. | decision |
-| AUD-R04 | minor | O | AUD L173 | **Finding:** the lease IPC candidate is gRPC on a unix socket with SO_PEERCRED. | record |
-| SEC-R01 | major | C | #14 SEC §7, SEC-T10 | **Finding:** "authenticated local channel", but the token is optional, static, in env or argv, over h2c.<br>**Recommendation:** in the car, unix socket in a 0700 directory, peer credentials or a 0600 token file, refuse to start without auth, no TCP or web panel. | PR |
-| SEC-R02 | major | G | SEC §7-8 | **Finding:** the component manifest accepts any path, a relative `exec` and any `env` (including `LD_PRELOAD`, `QT_PLUGIN_PATH`) on the full System UI environment, with no signature.<br>**Recommendation:** root-owned read-only manifest, absolute `exec` in a read-only prefix, env allowlist (`NINA_*`) on a minimal base, her own uid. The host demo needed a library path override for exactly this reason. | PR |
-| SEC-R03 | major (release) | C | SEC-P11 L35, L149, SEC-T21 L203; CON L111 | **Finding:** no `ArtifactVerifyKey`, `rpm -U` without signature enforcement, the public docker.mender.io certificate, and a path that bypasses UCM. | decision 4 |
-| SEC-R04 | major | R | SEC-WP02 L168, SEC-T23 L205 | **Finding:** development artefacts in the image: the KUKSA dev key, the simulator token (`read provide actuate`, to 2030, root), the dev fleet CA, the console token.<br>**Recommendation:** add an image QA check. | record |
-| SEC-R05 | major | C | SEC L147, SEC-T16 L198 | **Finding:** enforcement must cover v1 Set and v2 actuation; AGL actuator providers must not reach a live bus; change the demo line "Done: 22 degrees". | PR (with VEH) |
-| SEC-R06 | major | C | SEC L141, L70 | **Finding:** the dials are identified by Espressif's generic VID:PID plus a product string; there is no hidraw udev restriction, and UHID lets any process fake a HID device.<br>**Recommendation:** identity = port path + serial + allowlist; no UHID in a car image. | record + BSP |
-| SEC-R07 | major | G | SEC §7; CON L122 | **Finding:** app_id is self-claimed; dial input reaches her through Wayland keyboard focus.<br>**Recommendation:** bind the persona surface to the supervised pid; only L7/L8 move focus; minimizing removes focus. | PR |
-| SEC-R08 | minor | O | SEC L89 | **Finding:** gRPC is deployed (`panel.v1`, KUKSA v2, AGL services, Theia com over mTLS). | record |
-| SEC-R09 | minor | O | SEC L48, SEC-WP04 L170 | **Finding:** the threat is "Nina core or persona view opens the mic", not "WebView accesses ALSA". | record |
-| SEC-R10 | minor | R | SEC-P01 L25, L68, SEC-T11 L193 | **Finding:** `Do` and `SetScreen` are untyped and unbound; closing a guest card stops the radio. | decision 1 |
-| SEC-R11 | minor | G | SEC L79, L232 | **Finding:** no provisioning lifecycle is defined for the device CA (holder, issuance, rotation, revocation). | record |
-| CON-R01 | major | G | CON §4 L106-111 | **Finding:** Nina's core serves `/api/audio` (a remote phone mic over WebSocket), guest QR tickets and a `panel.v1` TCP listener.<br>**Recommendation:** in the car, unix socket only; guest and remote audio off unless CON and AUD admit them. | PR |
-| CON-R02 | minor | R | CON L110; SEC-T17 | **Finding:** the simulator's optional `0.0.0.0:4014` listener is unauthenticated; dev-only, forbidden by image QA. | record |
+| ID | Original severity | Original location | Assessment | Package |
+|---|---|---|---|---|
+| SEC-R01 | major | #14 SEC §7, SEC-T10 | **Gap** — N still exposes configurable endpoint and token inputs. Fail closed without peer authentication and restrict endpoints. | D |
+| SEC-R02 | major | SEC §7-8 | **Fact** — H4 checks absolute exec, manifest fields and NINA_* keys, and scopes credentials away from feature children. Require trusted provenance, minimal explicit keys and negative inheritance tests. | D |
+| SEC-R03 | major (release) | SEC-P11 L35, L149, SEC-T21 L203; CON L111 | **Report** — Q lacks verified artifacts and a UCM gate on the direct RPM path. Reject unauthorized or unsigned updates before mutation. | E |
+| SEC-R04 | major | SEC-WP02 L168, SEC-T23 L205 | **Report** — Exclude simulator tokens, development broker keys, fleet CA and console credentials. Inspect the built release image. | F |
+| SEC-R05 | major | SEC L147, SEC-T16 L198 | **Proposal** — Deny both write paths and isolate providers from a live bus. Replace simulated completion claims with evidence-qualified status. | F |
+| SEC-R06 | major | SEC L141, L70 | **Report** — Generic USB identifiers do not authenticate the dial. Validate device identity, port restrictions and test injection isolation. | C |
+| SEC-R07 | major | SEC §7; CON L122 | **Proposal** — Verify the surface belongs to the supervised client independently of self-claimed app_id. Remove focus when hidden. | C |
+| SEC-R08 | minor | SEC L89 | **Gap** — Record transport and authentication by tested endpoint. One gRPC client does not establish fleet deployment. | G |
+| SEC-R09 | minor | SEC L48, SEC-WP04 L170 | **Proposal** — Cover direct capture and graph access by both agent and presenter in the threat model. | D |
+| SEC-R10 | minor | SEC-P01 L25, L68, SEC-T11 L193 | **Gap** — Typed transport does not authorize Do or SetScreen. Deny implicit functional effects on card dismissal. | B |
+| SEC-R11 | minor | SEC L79, L232 | **Gap** — Specify device identity issuance, storage, rotation, revocation and recovery. | D |
 
-### Contracts, vehicle, validation, roadmap (IVX-API v0.1, IVX-VEH v0.1, IVX-VAL v0.2, IVX-IMP v0.2, validation/)
+### IVX-CON
 
-| ID | Sev | T | Where | Finding and recommendation | Kind |
-|---|---|---|---|---|---|
-| API-R01 | major | C | API §3 L67, L74 | **Finding:** the generated contract check is a SHA-256 of the whole model, required to match exactly at discovery and in the backend handshake. Any additive change breaks every feature, and there is no major/minor negotiation. | PR |
-| API-R02 | major | G | API §5 L106-110, API-T04 | **Finding:** only the Radio Snapshot route is generated; snapshot-then-delta is unexercised; the manifest `ui` block is an unregistered contract; Navigation and Vehicle have no route. | record + model work |
-| API-R03 | major | G | API §8 L186 | **Finding:** the real L7↔L8 contract is the C++ in `Experience.h` (generation, measured layout); align the names, and decide on an Artheia model before Metis replaces the reference. | PR |
-| API-R04 | major | G | API-01 L20, §2 | **Finding:** `ivx.persona/1` and the backend line protocol are outside §8. | PR |
-| API-R05 | major | G | API §8 L187 | **Finding:** the Nina boundary is gRPC `panel.v1`; no gRPC binding is listed, and IMP L138 says not to choose gRPC by default. | PR + decision 1 |
-| API-R06 | major | G | API-T04 L222, §9 | **Finding:** API-T04 and VAL-IT28 must run on every deployed binding, with seeded stream/unary reordering (G3). | record |
-| VEH-R01 | blocker | C | VEH L71, P02 L26, T11/T12 | **Finding:** AGL services own 6 actuators; v1 Set stores targets without v2 providers.<br>**Recommendation:** list, remove or deny them; zero-dispatch tests on both APIs. | PR |
-| VEH-R02 | major | G | VEH L71 | **Finding:** v2 claims are exclusive with stale-claim retry; sensors are not exclusive, so two providers can publish `Vehicle.Speed`.<br>**Recommendation:** path-scoped `provide` grants. | record + test |
-| VEH-R03 | major | R | VEH-T02 L223, §4 L77 | **Finding:** a gateway that repeats frames with fresh timestamps hides a frozen sensor; the mapper must carry source validity. | PR |
-| VEH-R04 | major | C | VEH L73 | **Finding:** the emulator injects at the VSS seam above the mapper; split SITL into VSS-seam and gateway-format injection. | record |
-| VEH-R05 | major | R | VEH-P10 L34, §9 L195, T13 | **Finding:** KUKSA datapoints carry no provenance; simulation identity must be a deployment property. | PR |
-| VEH-R06 | major | R | VEH §9 L197 | **Finding:** the dev artefacts (X9) are listed in VAL-IT29/SEC-T23 as a release-blocking check. | record |
-| VEH-R07 | minor | G | VEH §4.2 L116 | **Finding:** steering-wheel switches as latest-value VSS sensors can lose a short press; edge-preserving delivery is needed. | decision |
-| VAL-R01 | major | G | VAL §3 L62-73 | **Finding:** add a virtual-target tier (AGL QEMU): compositor, packaging, broker and OTA, but not GPU, panel, timing or RF. | PR |
-| VAL-R02 | major | G | VAL V2 L66 | **Finding:** non-claims of the host tier: offscreen software rendering, no qtgrpc, no RHI face shader. | record |
-| VAL-R03 | major | C | VAL §4.2 L102, L108 | **Finding:** the emulator vehicle echoes by default; evidence runs use `echo=false` and the stand-in's target/actuate reports as the write counter. | record |
-| VAL-R04 | major | G | VAL §5 | **Finding:** add VAL-IT36 (persona component lifecycle) and VAL-IT37 (stream/unary reordering over QtGrpc); name the emulator control protocol as the stimulus driver. | record |
-| VAL-R05 | minor | O | VAL §1 L17, §12 L344; validation/README L5 | **Finding:** the VEH range is T01-T25; the UI-P/L8-P IDs and host run records are missing. | record |
-| IMP-R01 | major | O | IMP §2 L28-37, §6 L212, IMP-R11 | **Finding:** the repo inventory is outdated (ivx-hmi builds and has CI); meta-ivx-emu and emu are local only. | record + decision |
-| IMP-R02 | major | C | M0-AC02 L187 | **Finding:** "no second application build" vs two Qt builds (X7). | PR |
-| IMP-R03 | major | O | M1 L171, WP04 L334, §2 L44 | **Finding:** per-criterion status is missing; L8 is in ivx-hmi, not ivx-experience. | record + decision |
-| IMP-R04 | major | O | §4/§5, §9 L380, IMP-R08 | **Finding:** no emulator milestone exists, and "offline-inspected reference" is outdated: the image boots in QEMU. | PR |
-| IMP-R05 | major | O | M3 L175, WP15 L344, IMP-R05 L406 | **Finding:** rewrite around the persona component (decided); Nina's IPC is known. | record (decided) |
-| IMP-R06 | minor | G | §10 L400-415, §9 L374 | **Finding:** missing risks: two Qt builds, G3, AGL actuators and v1, the dev key; Mender is not named. | record |
+| ID | Original severity | Original location | Assessment | Package |
+|---|---|---|---|---|
+| CON-R01 | major | CON §4 L106-111 | **Proposal** — Exclude remote microphone, guest tickets and public panel listeners from the car profile pending explicit CON and AUD admission. | D |
+| CON-R02 | minor | CON L110; SEC-T17 | **Report** — The optional unauthenticated simulator listener belongs only in isolated test deployments. Verify absence from release images. | F |
 
-## Confirmed by practice
+### IVX-API
 
-| ID | Statement in the docs | Evidence |
+| ID | Original severity | Original location | Assessment | Package |
+|---|---|---|---|---|
+| API-R01 | major | API §3 L67, L74 | **Fact** — Current whole-model digest matching is strict. Define compatible evolution explicitly before accepting additive differences. | E |
+| API-R02 | major | API §5 L106-110, API-T04 | **Gap** — Only Radio Snapshot is exercised. Register the manifest ui block and track absent Navigation, Vehicle and delta routes. | B |
+| API-R03 | major | API §8 L186 | **Proposal** — Map Experience.h intent, generation and measured feedback to the reviewed interface model before changing the decision implementation. | B |
+| API-R04 | major | API-01 L20, §2 | **Gap** — Record the persona control and backend handshake protocols separately from service RPC. | B |
+| API-R05 | major | API §8 L187 | **Proposal** — Register panel.v1 with explicit scope. This binding does not select gRPC for all services. | B |
+| API-R06 | major | API-T04 L222, §9 | **Proposal** — Seed stream-before-reply, duplicate, gap and reconnect cases in API-T04 and VAL-IT28 on each binding. | G |
+
+### IVX-VEH
+
+| ID | Original severity | Original location | Assessment | Package |
+|---|---|---|---|---|
+| VEH-R01 | blocker | VEH L71, P02 L26, T11/T12 | **Report** — Q reports six claimed actuators and independent v1 target storage. Require zero stored targets and zero dispatch on both APIs. | F |
+| VEH-R02 | major | VEH L71 | **Proposal** — Restrict provide permissions by path and principal. Test competing publishers and stale ownership. | F |
+| VEH-R03 | major | VEH-T02 L223, §4 L77 | **Gap** — Propagate source validity through the mapper. Fresh relay timestamps cannot hide frozen source data. | F |
+| VEH-R04 | major | VEH L73 | **Report** — Q injects at the VSS seam. Add separate gateway-format injection to exercise the mapper. | F |
+| VEH-R05 | major | VEH-P10 L34, §9 L195, T13 | **Proposal** — Bind simulation provenance to deployment and broker identity. Never infer it from data values. | F |
+| VEH-R06 | major | VEH §9 L197 | **Proposal** — Treat VAL-IT29 and SEC-T23 as release checks against the built image. | F |
+| VEH-R07 | minor | VEH §4.2 L116 | **Gap** — Preserve short switch edges independently of latest-value snapshots. | F |
+
+### IVX-VAL
+
+| ID | Original severity | Original location | Assessment | Package |
+|---|---|---|---|---|
+| VAL-R01 | major | VAL §3 L62-73 | **Proposal** — Add an AGL QEMU tier for compositor, broker, packages and updates. Reserve GPU, panel, acoustic, timing and RF proof for hardware. | G |
+| VAL-R02 | major | VAL V2 L66 | **Fact** — H3 is offscreen software rendering. N separately exercises QtGrpc serialization. Neither qualifies a target shader or physical rendering. | G |
+| VAL-R03 | major | VAL §4.2 L102, L108 | **Report** — Q echoes actuator targets by default. Disable echo and count target changes, provider dispatch and gateway writes independently. | F |
+| VAL-R04 | major | VAL §5 | **Proposal** — Reserve VAL-IT36 for persona lifecycle and VAL-IT37 for reordered stream/unary delivery after checking register allocation. Record the stimulus driver. | G |
+| VAL-R05 | minor | VAL §1 L17, §12 L344; validation/README L5 | **Gap** — Reconcile the VEH test range and link UI-P and L8-P records before reporting coverage. | G |
+
+### IVX-IMP
+
+| ID | Original severity | Original location | Assessment | Package |
+|---|---|---|---|---|
+| IMP-R01 | major | IMP §2 L28-37, §6 L212, IMP-R11 | **Fact** — H3 now has host CI. Record unpublished emulator sources as pending inventory. | G |
+| IMP-R02 | major | M0-AC02 L187 | **Proposal** — Preserve M0-AC02 and one maintained application build. Document target adaptation and external CMake inputs behind the integration entry point. | C |
+| IMP-R03 | major | M1 L171, WP04 L334, §2 L44 | **Proposal** — Separate logical ivx-experience ownership from H3 source location and report each acceptance criterion independently. | G |
+| IMP-R04 | major | §4/§5, §9 L380, IMP-R08 | **Report** — Q reports a booted image. Require a reproducible virtual-target checkpoint before promoting roadmap status. | G |
+| IMP-R05 | major | M3 L175, WP15 L344, IMP-R05 L406 | **Proposal** — Reconcile M3 and WP15 with the mandatory persona and the still-open automotive agent boundary. | A |
+| IMP-R06 | minor | §10 L400-415, §9 L374 | **Proposal** — Track build parity, transport ordering, broker permissions, development credentials and Mender/UCM integration as separate risks. | G |
+
+## What practice confirms
+
+| Original ID | Bounded conclusion |
+|---|---|
+| C1 | H3 demonstrates trusted Qt libraries and generation-fenced backend lifecycle. Native plugin faults still share the host address space. |
+| C2 | H3 confirms a single decision writer and measured embedded acknowledgement. L8-P06 stays open. Cross-process restart identity and compositor evidence are additional work. |
+| C3 | H3 confirms restore without capture. D reports a surviving presenter PID. No live microphone grant was tested. |
+| C4 | D observed native continuity through presenter loss only. The original general Nina-crash conclusion is withdrawn. See decision 5. |
+| C5 | N and H4 establish distinct panel and window protocols. Neither establishes an authenticated installed system. |
+| C6 | Q reports VSS discovery and gateway-loss tests. Source validity and physical gateway mapping remain open. |
+| C7 | G3 justifies ordering tests. Subscription before snapshot alone cannot establish lossless replay. |
+| C8 | Q reports the asymmetric fixture, RPM and no A/B root filesystem. Board wiring and recovery are unqualified. |
+| C9 | The implementer's historical `go version -m bin/nina` identified Pi, Metis and semantic-world in the Live build. Recheck the future automotive artifact independently. |
+
+## Disposition and proposed affected documents
+
+For owner review before normative changes. Each package groups related findings and has one coordinating owner. Keep the existing acceptance criteria until the owning designs and registers change together. G collects evidence throughout.
+
+| Order / package | Coordinating owner and affected documents | Closure evidence |
 |---|---|---|
-| C1 | IVI Core plugin model: a trusted Qt plugin plus one Core-owned backend process per feature, with a handshake; lifecycle with generations (Prototype §5, §4). | ivx-hmi #2/#3 |
-| C2 | L8 is a single deterministic decision writer, fenced by epoch, decision and generation; late or foreign acknowledgements are ignored; acknowledgement only on measured geometry and the actual presentation (ORCH L506, L189; FND §3-5; API-03/06). | `Reference.cpp`, `PresentationHost.cpp`, L8-P01..P07 |
-| C3 | Minimizing hides Nina but keeps her running; the mic icon restores the panel and grants no capture (AI-P12, EXP-P11, CON L59/L125, SEC-P05). | UI-P04/L8-P05; host demo with the real `nina-car` (same pid) |
-| C4 | A Nina crash does not disable native controls; the fallback is honest (EXP-P01, AI-P06, SEC §7). | NINA-P02; host demo (Radio untouched while she restarted) |
-| C5 | Nina stays opaque: a presenter-only view over a typed `panel.v1`, no IVX fork, a bounded line protocol for the window (EXP-P05, AI-P03, ADR-016). | nina-kiosk `qt/`, `ivx.persona/1` |
-| C6 | VSS is the canonical model; only the mapper changes per platform; staleness is computed by the consumer (VEH §4 L69, L77). | 1291 leaves from `ListMetadata`; `test_gateway_loss` |
-| C7 | Snapshot after subscribing, with a buffered suffix, is required (API §3 L68; INF §3.1 L73). | G3: the one "lost event" came from violating it |
-| C8 | 1280×400 and the asymmetric layout; no A/B root filesystem; RPM packaging (SYS, PLT-001 L80/L129). | pinned display chain; `ivx-emu-mender.inc` |
-| C9 | Metis and the Pi loop live inside Nina's core (AI ADR-002). | `go version -m bin/nina`: pi, metis-runtime, semantic-world |
+| 1 · D — Audio and security | IVX-AUD with IVX-SEC, IVX-CON and IVX-AI | Negative direct-capture and graph tests under both identities. Show one AEC, authorized stream, revocation on call/profile change, correct indicators and no credential leakage. |
+| 1 · F — Read-only vehicle | IVX-VEH with IVX-SEC, IVX-INF, IVX-AI and IVX-VAL | Release image scan and distinct simulator deployment. Run v1/v2 denials with echo disabled, verify zero target mutations and dispatch, then prove stale data becomes unavailable. |
+| 1 · E — Update compatibility | IVX-PLT-003 with PLT-001/002, IVX-API, IVX-SEC and IVX-CON | Demonstrate staging without activation, mismatch and signature refusal, hold/restart coordination, interruption recovery and bounded unhealthy-set handling. |
+| 2 · A — Automotive Nina and ontology | IVX-AI with IVX-SW, IVX-PLT, IVX-IMP and Nina/AGL research | Pin core, car profile, shared and automotive ontology imports and release notices. Produce the recipe, installed-file manifest, verified agent handshake and single-launcher migration. |
+| 2 · B — L8 and presentation | IVX-EXP with Foundation, IVX-HMI, System UI prototype, IVX-INF, IVX-API, interfaces and diagrams | Exercise all five faults, typed offer denial, replay gaps, restart in one boot, reentrant replacement, stale feedback and press/release across registry changes. Prove one writer. |
+| 2 · C — Native AGL | IVX-PLT-001/002 with IVX-HMI, IVX-SW, IVX-SYS, IVX-DEV and IVX-IMP | Rebuild from locked inputs, compare target runtime dependencies, run UI-P06–09 and L8-P06 with compositor traces. Proposed UI-P10 tests the persona window. Record board evidence separately. |
+| Throughout · G — Validation and inventory | IVX-VAL with IVX-IMP, validation records, requirements, ADR index, research and root README | Link each run to a commit, command, environment, expected and actual outcome, logs and limits. Add layer locks, image digest and protocol versions for QEMU, board/panel IDs for hardware. |
 
-## Disposition
-
-- **Record items:** made directly on `main` by the owners of each document. This file is the reference.
-- **Corrections already decided by the owner** (N4, N5, the layer stack):
-  - HMI-R01, R03, R07;
-  - AI-R02, R08;
-  - EXP-R19;
-  - IMP-R05;
-  - PLT-R17.
-
-  These go to PR #14, which already carries the related persona correction.
-- **Decisions 1–7:** wait for the owner. Each decided item then becomes its own PR in the affected families.
-- **Next implementation steps that would close the most findings:**
-  1. a nina-core release with `panel.v1` gRPC and a `nina-car` recipe in the image, replacing `ivx-nina-kiosk`;
-  2. the agl-shell client decision and a persona placement test in QEMU (UI-P06..P10);
-  3. a car profile for Nina (unix socket, no capture of her own, no stage or guests);
-  4. the image QA check for development artefacts.
+**Review history.** First iteration at `6c6c308`. Architecture disposition at `3387340`. Second iteration in [docs #15](https://github.com/ivx-dev/ivx-docs/pull/15) reconciles the registers, revisits C1–C9 and records the proposed package scope. No production qualification or approval of the remaining choices is implied.

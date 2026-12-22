@@ -1,10 +1,12 @@
-# Nina as she is: external surface against IVX-AI §4
+# Nina external surface against IVX-AI §4 — 19 December snapshot
+
+> **22 December update.** See the [automotive source and build audit](automotive-split.md) for the published Qt presenter, car gRPC and Live HTTP split, ontology and distribution gaps. The HTTP/SSE-only assessment below describes the original pins.
 
 [Engineering research](../README.md) · [Intelligence v0.1 §4](../../design/IVX-AI/IVX_Intelligence_Architecture_v0.1.md#4-nina-external-integration-contract) · [Implementation roadmap IMP-R05](../../design/IVX-IMP/IVX_Implementation_Roadmap_v0.2.md#10-decision-log-blockers-risk-treatment-and-stop-go-rules)
 
 **Question.** What external surface does Nina expose today? How does each interface proposed in IVX-AI §4 map onto it?
 
-**Direction.** IVX integrates Nina as she is, with her persona, her services and her plugins. Today her user interface is a web panel (nina-kiosk over fsttm-live's HTTP/SSE API). Configuration and display cards are to be re-implemented in Qt later. Refactoring Nina herself is later work. This study records facts and gaps. It makes no design decision.
+**Original scope.** The study examined the web panel in nina-kiosk over fsttm-live’s HTTP/SSE API and the external services and plugins available at those revisions. It predates the native presenter decision.
 
 **Method.** Source inspection only, with nothing deployed or connected to a service. Two test runs (see Evidence). Line references are to the revisions in the table below. Section 4 mapping verdicts:
 - `ok`: the mechanism exists and fits.

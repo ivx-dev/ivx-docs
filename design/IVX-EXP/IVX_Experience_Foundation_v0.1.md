@@ -12,7 +12,7 @@ L8 is an explicit architectural component, not a collection of launcher callback
 
 The long-term direction is to express experience domain rules using Metis linear logic, composed through the Metis Director and shared ontology ports. Concrete domains upcast events and intentions into abstract semantic ports. The ontology supplies the common vocabulary and admissibility relationships; the Director executes composed logic. L8 remains the owner of the experience-domain definition even when its reasoning executes within the Director. Do not introduce a competing permanent imperative policy engine.
 
-This is a proposed evolution of EXP v0.2, particularly EXP-P01/P05 and the existing L6 independence model. Nina is intended to be a mandatory, independently updatable system plugin containing the Pi agentic loop, Metis Director and Semantic World. Production dependency, offline operation and failure policies require coordinated EXP/SW/AI review. The initial prototype uses a local deterministic implementation, not a claim that the target Metis integration is operational.
+This is a proposed evolution of EXP v0.2, particularly EXP-P01/P05 and the existing L6 independence model. Nina is intended as a mandatory logical component. Track the presenter, Pi loop, Metis Director and Semantic World separately for supervision and health. Independent delivery remains subject to UCM compatibility and recovery policy. Production dependency, offline operation and failure policies require coordinated EXP/SW/AI review. The initial prototype uses a local deterministic implementation, not a claim that the target Metis integration is operational.
 
 ## 2. Component boundaries
 
@@ -132,7 +132,7 @@ Coding agents should inspect current Core APIs, implement the smallest compatibl
 Initial entry, 2026-12-21: foundational direction and prototype contract recorded. No code, tests or Metis port implementation performed. Decisions still open: concrete API naming, process placement, ontology vocabulary and composition, mandatory Nina failure semantics, focus policy, timing and production qualification. Reconcile the future semantic execution model with EXP v0.2 and parent designs through explicit review; do not silently supersede their existing invariants.
 
 Entry 2026-12-21, the first executable L8.
-- **Revision:** [ivx-hmi #3](https://github.com/ivx-dev/ivx-hmi/pull/3), commit `12441af` on main `0e0ba2f`. The PR is under review, not merged.
+- **Revision:** [ivx-hmi #3](https://github.com/ivx-dev/ivx-hmi/pull/3), initial commit `12441af` on `0e0ba2f`. This entry records the pre-merge run. See the 22 December follow-up for the merged revision.
 - **Code:**
   - `experience/` is the Bazel target `//experience:experience`, with no Qt dependency. `Experience.h` holds the §4 contract as plain C++ values: registry input, intent, decision, feedback and projection. `Reference.{h,cpp}` is the deterministic reference implementation, the single decision writer.
   - It runs linked into the System UI host process; no daemon, transport or Metis.
@@ -147,3 +147,11 @@ Entry 2026-12-21, the first executable L8.
   - Denial reasons use feature IDs, not display names.
   - The `external` kind is accepted by L8, but L7 acknowledges it as failed until the compositor work (UI-P07).
   - No Metis adapter yet; the contract tests are meant to run against it before ownership switches.
+
+### 22 December 2026 — Merged host reference
+
+[Host CI](https://github.com/ivx-dev/ivx-hmi/actions/runs/50916858342) passed at [d551f13](https://github.com/ivx-dev/ivx-hmi/commit/d551f133a9ace85b040466fd5fb167d3925da552), merged unchanged in [75d179e](https://github.com/ivx-dev/ivx-hmi/commit/75d179e9b1d2de25859dc1b431cc8794e77c584a). Run `scripts/bazel test --lockfile_mode=error //experience:reference_test //tests/system-ui:system_ui_test` in that checkout.
+
+- The [reference](https://github.com/ivx-dev/ivx-hmi/blob/d551f133a9ace85b040466fd5fb167d3925da552/experience/Reference.cpp) assigns a stable process-local epoch per instance. Registry input and projection revisions advance independently. A fresh process can reuse an epoch. Test process restart within the same boot before relying on the epoch across IPC.
+- The [host](https://github.com/ivx-dev/ivx-hmi/blob/d551f133a9ace85b040466fd5fb167d3925da552/system-ui/PresentationHost.cpp) checks decision currency across reentrant calls. Home requires confirmation. An absent observation cannot confirm Home. Measured layout must accompany the observed presentation.
+- L8-P06 remains OPEN. L8-P07 establishes a replaceable boundary by structure only. Preserve one policy writer when porting to Metis. The [proposed fault model](../../architecture/IVX_Practice_Review_v0.1.md#fault-model-for-decision-5) separates presenter loss from loss of semantic authority. This run exercised neither a live Director nor an AGL compositor.
