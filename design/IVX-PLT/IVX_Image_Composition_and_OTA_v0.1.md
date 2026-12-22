@@ -24,6 +24,17 @@ Ask one question for every dependency. *Can the device start, diagnose a failed 
 | PLT-OTA-05 | Admit a release only against a compatible base, a declared data migration path and a locally available recovery set. Start provisionally and commit durably before admitting normal writes. |
 | PLT-OTA-06 | Preserve mutable data, configuration and device identity under separate policies. An application release cannot replace boot policy, unit definitions, privileges, trust anchors or device credentials. |
 
+### Development image and product image (measured 22 December 2026)
+
+Every image built so far is AGL's `agl-ivi-demo-qt` with IVX added. Checked by `scripts/product_check.py` in the `ivx` repository, run after every image build, the emulator image of 22 December has 18 findings that no car may carry: a root login without a credential, AGL's publicly known KUKSA development keys (four packages), a media player daemon reachable beyond the device, and nine databroker tokens, one from each AGL demo application and service that reads the vehicle (audio mixer, HVAC, navigation, media player, dashboard, the VSS helper, the CAN provider's configuration) and one of IVX's simulator.
+
+So the demo image cannot become a product image by removing a few packages: the demo applications bring their vehicle credentials with them. The consequences:
+
+| Image | What it is | Rule |
+|---|---|---|
+| Development image (the emulator's, the bench board's) | The AGL demo image with IVX added | Built with `--development`; its record lists the findings it carries. Installing plugins from the unsigned marketplace is allowed here only (IVX-HMI §19.1) |
+| Product image | An image recipe of IVX's own, on AGL's platform packages without the demo applications | Must pass the product check with no finding. Not started: it follows the first board bring-up, and M0 and M1 are shown on development images |
+
 ### Which AGL launcher?
 
 The [Vimba 22.0.1 Pi 4 inventory](../../research/agl/evidence/pi4-packages.csv) and [offline unit inspection](../../research/agl/evidence/README.md) identify distinct components. The stock demo starts `launcher.service` with dependencies on `homescreen.service` and `applaunchd`. The demo homescreen in turn needs the compositor and launch daemon. The [upstream app template](https://git.automotivelinux.org/AGL/meta-agl/tree/meta-app-framework/recipes-core/applaunchd/applaunchd/agl-app@.service?id=ccb02d52238be73282b85e10099b3f4dd5b68467) runs a named application. Verify the actual unit graph on each built image.
