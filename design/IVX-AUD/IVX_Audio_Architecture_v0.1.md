@@ -502,15 +502,23 @@ Start with AUD-WP01–04 and WP05/WP09/WP11 integration slice. Coding agent must
 
 ### 19.5 State of the increment (22 December 2026)
 
-Implementation: ivx-hmi `audio/` (policy core, simulated backend), `system-ui/AudioHost` (the typed in-process adapter) and the L8 observation in `experience/`, at `df0adf1`.
+Implementation: ivx-hmi `audio/` (policy core, simulated and PipeWire backends, `aud-graph-check`), `system-ui/AudioHost` (the typed in-process adapter) and the L8 observation in `experience/`, at `5a7e267`; meta-ivx `98aff5d` (WirePlumber fragment, audiomixer not started).
 
 | Gate | Status | Evidence tier |
 |---|---|---|
 | AUD-EXP-P01–P06 | PASS | Host only: the real System UI host and L8 reference, offscreen, on the **simulated** backend. The Radio, Navigation-prompt and Nina-TTS clients are fixtures inside the test, not feature backends, and a Receiver presentation stands in for a navigation screen |
-| AUD-EXP-P07 | NOT_RUN | Needs a PipeWire graph |
+| AUD-EXP-P07 | PASS, emulator image only | QEMU x86-64, AGL 22.0.1, PipeWire 1.6.8, WirePlumber 0.5.14, three boots. `aud-graph-check` runs the policy core and the PipeWire backend in one process with two tone streams of its own; levels measured on the sink monitor and on the sound card's output recorded by QEMU. Not run on the bench Pi 4, and not through the System UI, which is not in the image yet |
 | AUD-EXP-P08 | Documented below | No Metis code |
 
-Not yet done, and not claimed by the gates: the Radio feature's own backend registering with AUD and asking for focus; any sound.
+Measured on the emulator image: a stream at its own volume 0.5, ducked by AUD to 0.25, plays at 0.125 of the reference (0.126 on the monitor, 0.125 on the card's output) and returns to 0.5 on release. AUD writes `Props.volume` and `Props.mute` on the stream node and never `channelVolumes`, which stays the application's; the two multiply. The eight role loopbacks stayed at 1.0 with the fragment in place, and every change on both streams and the master was AUD's.
+
+Open after this increment, in this order:
+
+1. **A stream can undo what AUD writes on it.** AUD's duck and mute are properties of the application's own stream node, and its own volume is a multiplier AUD does not bound. An application that raises its own volume cancels a duck; one that writes its own mute or volume back is a second writer, and after two such changes inside the window AUD stops writing that property for the quiet period, which leaves the application audible. Sufficient among cooperating first-party features. Not sufficient for code IVX does not write (a projection receiver, a third-party player) or for the rule that a stream without focus is silent. Enforcement for those needs a point the application cannot write: its link, or a node in front of the sink that the session manager owns. To be shown on the image before a design is chosen.
+2. **Applications in other processes cannot ask for focus.** The client interface is in-process. The Radio feature's own backend registering with AUD and asking for focus needs the IPC of §19.2.
+3. **The System UI with the PipeWire backend has not run on a target.** On the host it runs without a daemon and grants nothing.
+4. **Pause on a graph** (Nina over navigation) is tested on the host only.
+5. **The emulator image is not reproducible from pushed commits.** Its meta-ivx tree carries uncommitted recipes, and meta-ivx-emu and the emulator scripts have no remote. The audio files in that tree are byte-equal to meta-ivx `98aff5d`.
 
 **Order of enforcement for a grant.** Everything the new lease silences or ducks is confirmed first; only then is its own stream unmuted, and only when that is confirmed is the lease active. AUD does not rely on a client waiting for its grant before it plays, for the same reason it mutes streams nobody registered.
 
