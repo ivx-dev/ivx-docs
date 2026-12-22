@@ -386,3 +386,66 @@ References supplied in preliminary research and project discussions (not indepen
 - [IVX HMI v0.2](../IVX-HMI/IVX_HMI_Architecture_v0.2.md)
 
 Revision 0.1 records the initial audio architecture and proposed contracts for subsequent engineering decomposition. No implementation or validation completion is claimed.
+
+
+## 19. L8 Experience integration — initial executable increment
+
+Owner direction, 22 December 2026: implement audio focus together with event wiring to [IVX Experience](../IVX-EXP/IVX_Experience_Foundation_v0.1.md), not as an isolated policy simulator. This increment retains the deterministic AUD policy and existing executable L8 reference. The future Metis composition described below is a proposed evolution, not a second active policy engine or an amendment to the native audio recovery requirement.
+
+### 19.1 Ownership and semantic boundary
+
+L8 owns coherent activity context, visual attention and contextual control binding; AUD owns playback/capture leases, authorized roles, actual graph state and enforcement. An activity may be visually foreground without audio focus, or audible without a visible panel. Home or Nina minimization does not implicitly release audio or grant capture. Functional clients request focus directly from AUD; L8 is not a mandatory transport hop. L8 supplies context and consumes confirmed audio observations. Neither component writes the other's authoritative state.
+
+```mermaid
+flowchart LR
+  D[Radio / Navigation / Phone / Nina adapters] -->|typed focus requests| A[IVX Audio Manager]
+  D -->|activity observations| E[L8 Experience]
+  E -->|activity context / authorized control intent| A
+  A -->|confirmed focus / route / gain / capture observations| E
+  E -->|presentation and control projection| H[L7 System UI]
+  H -->|typed user intent| E
+  A <-->|enforce / observe| W[AGL / WirePlumber / PipeWire]
+  E -. future ontology ports .-> M[Metis Director]
+  A -. future audio domain ports .-> M
+```
+
+Future target: L8 contributes activity and attention rules; the audio domain contributes compatibility and resource semantics. Concrete observations are upcast through shared ontology ports and composed by Metis Director. Admitted decisions are downcast into typed AUD requests, with confirmed outcomes returned as observations. Linear resources may represent exclusive conversational capture or bounded shared playback eligibility. The exact ontology, rule placement and authority handoff remain open. No duplicated semantic writer: migrate a covered decision only after equivalent contract tests and explicit ownership transfer. AUD retains independent identity checks, privacy, expiry, enforcement, reconciliation and native recovery; define Director outage behavior before migration. No semantic result constitutes an actual graph acknowledgement.
+
+### 19.2 Initial event wiring contract
+
+Logical names below are proposed, not frozen IDL. Inspect existing Artheia/Theia contracts and actual AGL integration first; reuse approved transport and types rather than introduce a parallel event bus. Host SITL may use typed in-process adapters with the same semantics. Separate commands, observed events and projections.
+
+| Message | Producer → consumer | Meaning |
+|---|---|---|
+| ActivityContextChanged | L8 → AUD | Current activity identity/generation, selected presentation, context revision; no automatic playback grant |
+| RequestFocus / ReleaseFocus / RenewFocus | Registered functional adapter → AUD | Existing §8 lease contract; role assigned by trusted registration |
+| PlaybackIntentChanged | Functional service → AUD | Confirmed user play/pause/stop/source intent, not transient policy suspension |
+| FocusStateChanged | AUD → client and L8 | Pending/active/suspended/revoked/denied; confirmed enforcement and reason |
+| AudioStateChanged | AUD → L8 and relevant clients | Confirmed base gain, effective gain, mute, route, stream state and capture status as applicable |
+| AudioControlIntent | L7 → L8 → authorized AUD operation | User volume/mute intent associated with current applied control binding; reject stale binding |
+| AudioSnapshot | AUD → reconnecting consumers | Consistent current inventory, leases and observations with revision/cursor |
+
+Carry authenticated source, service incarnation, activity/stream/session generation where applicable, correlation ID, monotonic observation/expiry and revision. Use independently scoped revisions; do not compare L8 and AUD counters as one clock. Snapshot plus deltas must have a consistent cursor or equivalent reconciliation; no ordering assumption across RPC streams. Fence stale replies, deduplicate requests, bound queues, reject unknown roles, do not replay commands on reconnect. Publish actual applied state only after backend confirmation; pending/failed/unknown distinct. Do not feed an observation back as a new command. L8 must not block presentation on audio event delivery; AUD must not block native playback on L8 availability. No PCM on the event interface.
+
+### 19.3 First end-to-end slice
+
+Implement a separately testable AUD policy component and backend adapter, integrate with the existing L8 reference and System UI host, and provide registered Radio/media and Navigation prompt clients (fixtures acceptable where real functional adapters are not ready). Use existing native feature registry and generation fencing; do not add feature-specific policy to QML. A host simulation backend is explicitly labelled simulated; then exercise actual PipeWire streams on the AGL virtual target or documented bench target. Inspect pinned AGL audio service and WirePlumber ownership before choosing graph control; do not run two policy writers.
+
+Sequence: user starts Radio through its authorized functional path; Radio requests GAIN; AUD confirms grant and actual stream state; L8 observes audio state. User selects Navigation via launcher; L8 applies presentation through L7 without stopping Radio. Navigation requests GAIN_TRANSIENT_MAY_DUCK for a valid bounded prompt; AUD applies attenuation and confirms before prompt playback; L8 receives observation, retaining Navigation visual attention. Prompt completes or expires; AUD releases only that lease and recomputes from current user intent. Volume changes during ducking are applied to base gain and reflected in the control projection. Radio remains selected for audio independently of visual selection.
+
+Add Nina TTS fixture as a second transient source to exercise overlap, cancellation and strongest attenuation; actual Nina voice integration and capture follow WP06–08. Do not open microphone access in this playback increment. Incoming call/capture revocation invariants remain mandatory before telephony/assistant capture is enabled.
+
+### 19.4 Coding-agent acceptance and evidence
+
+| ID | Gate (all NOT_RUN at authoring) |
+|---|---|
+| AUD-EXP-P01 | Independently build/test policy and L8; typed event adapter wired to real System UI host, no QML arbitration |
+| AUD-EXP-P02 | Radio audible while Navigation visually foreground; Home and Nina toggle do not change playback intent |
+| AUD-EXP-P03 | Bounded prompt requests duck, enforcement ack precedes prompt, release restores current base gain; show correlated trace |
+| AUD-EXP-P04 | Change volume during duck, manual pause/source change, overlapping transient leases and cancellation; no stale restoration |
+| AUD-EXP-P05 | Backend failure, owner death, expiry, duplicate release, stale epoch/generation and reconnect snapshot; no false active grant |
+| AUD-EXP-P06 | L8 unavailable/restarted: native AUD path remains usable; reconcile observations without replay; stale control binding rejected |
+| AUD-EXP-P07 | Actual PipeWire/AGL or documented bench graph: two playback streams, measured attenuation and release, graph evidence and no competing writer; distinguish from SITL |
+| AUD-EXP-P08 | Document future Metis adapter seam and one-writer handoff; no live Metis or capture qualification claimed |
+
+Start with AUD-WP01–04 and WP05/WP09/WP11 integration slice. Coding agent must inspect current repositories, choose implementation placement/build and existing contract reuse with rationale, deliver executable code plus tests and event trace, and record exact revisions, commands, environment and PASS/FAIL/BLOCKED/NOT_RUN. If target graph access is blocked, report it separately rather than marking simulation as target success. Defer exact production priorities, ontology schema, microphone/AEC, receiver and telephony integration, and physical qualification. This section is implementation assignment, not evidence of completed code.
