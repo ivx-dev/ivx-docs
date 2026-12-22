@@ -499,3 +499,31 @@ Add Nina TTS fixture as a second transient source to exercise overlap, cancellat
 | AUD-EXP-P08 | Document future Metis adapter seam and one-writer handoff; no live Metis or capture qualification claimed |
 
 Start with AUD-WP01–04 and WP05/WP09/WP11 integration slice. Coding agent must inspect current repositories, choose implementation placement/build and existing contract reuse with rationale, deliver executable code plus tests and event trace, and record exact revisions, commands, environment and PASS/FAIL/BLOCKED/NOT_RUN. If target graph access is blocked, report it separately rather than marking simulation as target success. Defer exact production priorities, ontology schema, microphone/AEC, receiver and telephony integration, and physical qualification. This section is implementation assignment, not evidence of completed code.
+
+### 19.5 State of the increment (22 December 2026)
+
+Implementation: ivx-hmi `audio/` (policy core, simulated backend), `system-ui/AudioHost` (the typed in-process adapter) and the L8 observation in `experience/`, at `df0adf1`.
+
+| Gate | Status | Evidence tier |
+|---|---|---|
+| AUD-EXP-P01–P06 | PASS | Host only: the real System UI host and L8 reference, offscreen, on the **simulated** backend. The Radio, Navigation-prompt and Nina-TTS clients are fixtures inside the test, not feature backends, and a Receiver presentation stands in for a navigation screen |
+| AUD-EXP-P07 | NOT_RUN | Needs a PipeWire graph |
+| AUD-EXP-P08 | Documented below | No Metis code |
+
+Not yet done, and not claimed by the gates: the Radio feature's own backend registering with AUD and asking for focus; any sound.
+
+**Order of enforcement for a grant.** Everything the new lease silences or ducks is confirmed first; only then is its own stream unmuted, and only when that is confirmed is the lease active. AUD does not rely on a client waiting for its grant before it plays, for the same reason it mutes streams nobody registered.
+
+**Master volume steps.** A step from a dial or a button is relative to the value AUD is moving to, not to the last confirmed one, so two quick steps are two steps. The control shows the confirmed value.
+
+**Service epoch.** A restarted AUD has a new epoch. It is taken from something that differs at every start, never a constant.
+
+**The Metis adapter seam (AUD-EXP-P08).** Semantics are chosen in three places of the policy core and nowhere else: admission (granted, delayed or denied), the action a rule maps to (duck, pause, replace, delay, deny) and the suspension pass. Everything around them stays native and is never delegated: identity, token, epoch and binding checks, expiry, the confirmation and pause bounds, enforcement through the backend, reconciliation and the second-writer rule. On the L8 side the seam is the `Experience` interface, which already receives the audio observation.
+
+Handing one decision to the Metis Director takes four steps, and the first candidate is the delay rule for a request into a paused role:
+
+1. **Shadow.** The Director computes the same decision from the observations. AUD logs any disagreement; the native rule stays the writer.
+2. **Equivalence.** The tests and mutations that cover the rule run against the Director-backed decision and still pass.
+3. **Transfer.** A configuration revision names the Director as the owner of that one decision, and the snapshot shows it, so the decision never has two writers.
+4. **Outage.** If the Director gives no answer within the confirmation bound, AUD decides that request by its native rule and reports that it did. A Director result is never a graph acknowledgement: a grant still waits for the backend.
+
