@@ -14,7 +14,7 @@ System concept, subsystem designs, ADRs and specifications for Intelligent Vehic
 | IVX-CON | Connectivity | [design](design/IVX-CON/) | ivx-connectivity |
 | IVX-AUD | Audio Architecture | [design](design/IVX-AUD/) | ivx-hmi for the first increment (§19); ivx-audio later |
 | IVX-VEH | Vehicle Integration | [design](design/IVX-VEH/) | ivx-vehicle |
-| IVX-AI | Intelligence Architecture | [design](design/IVX-AI/) | ivx-experience |
+| IVX-AI | Intelligence Architecture | [design](design/IVX-AI/) | ivx-hmi `experience/` |
 | IVX-INF | Native Infotainment Architecture | [design](design/IVX-INF/) | ivx-infotainment (proposed) |
 | IVX-EXP | Experience Orchestration | [design](design/IVX-EXP/) | ivx-hmi `experience/` |
 | IVX-API | Service & Interface Contracts | [design](design/IVX-API/) | Cross-repository (proposed) |
