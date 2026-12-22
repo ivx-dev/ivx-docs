@@ -93,6 +93,19 @@ Exceptions granted: none yet. Navigation's position is the expected first one an
 
 On a target the rule is enforced, not only written: the Databroker's authorisation gives the observer its read grant and the gateway its provider grant, and no other IVX process holds a token. Until the image does that, a check of the image counts the Databroker's clients.
 
+**What the image does today (measured by ivx-image in a guest of emulator image `…20261222215849`, one boot, 23 December 2026; `notes/databroker-215849.md` on s-e069938d).** Databroker 0.7.1 with the VSS 6.0 catalogue of AGL (1291 leaves), TLS on, and no answer at all without a token.
+
+| Found | What it means for IVX |
+|---|---|
+| The tokens in the image are AGL's published development tokens, readable by every user; one of them may write and actuate everything | The Databroker enforces nothing here. IVX's images get a signing key of their own, tokens with an allowlist of paths readable by one user each, and AGL's tokens are neither installed nor trusted |
+| Four clients are connected: AGL's HVAC service, AGL's `agl-vss-helper`, AGL's CAN provider, and our simulated gateway. The System UI and the audio service are not | Three of the four are AGL's demonstration parts and leave IVX's images |
+| `agl-vss-helper` writes start values after every start of the Databroker, among them `Vehicle.Speed` 0 and the gear in park, each with a fresh time | **A fresh speed of 0 on this image is not evidence that the car stands still.** It is fabricated vehicle state (against VEH-P04 and VEH-P10) and is removed from every IVX image |
+| A value keeps standing with its old time when its provider goes away, and nothing says the provider is gone | Freshness cannot be read from the Databroker's presence of a value; the observer judges age itself and learns of a provider's silence another way |
+| A reader sees the Databroker's time of receipt, not the source's time; a provider that sends an old value again makes it look new | The source's time and session travel in a way of their own, from the gateway's mapper, or the observation says that it has no source time |
+| The Databroker keeps no values over its restart | After a restart every observation is unknown until its provider has sent again |
+
+Not tried there: what a subscriber sees when a provider ends or the Databroker restarts, and the board.
+
 **Consumer → service:** UI and Nina can request future typed vehicle capabilities, but the live default always denies writes. Requests are not silently redirected to a simulator. Simulation requires an explicit environment/identity and provenance label.
 
 ### 4.1 Illustrative observation schema (not a frozen wire format)
