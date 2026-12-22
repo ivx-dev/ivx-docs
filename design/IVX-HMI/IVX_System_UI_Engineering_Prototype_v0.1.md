@@ -4,6 +4,8 @@
 **Implementation:** [ivx-hmi](https://github.com/ivx-dev/ivx-hmi), building on [PR #2](https://github.com/ivx-dev/ivx-hmi/pull/2).  
 **Traceability:** [HMI v0.2](IVX_HMI_Architecture_v0.2.md), HMI-WP03/WP10, HMI-T26–28; [Experience](../IVX-EXP/), [Platform](../IVX-PLT/), [Connectivity](../IVX-CON/), [Implementation roadmap](../IVX-IMP/). Related evolving [UX architecture PR #12](https://github.com/ivx-dev/ivx-docs/pull/12) and [QtIF research PR #13](https://github.com/ivx-dev/ivx-docs/pull/13).
 
+> **22 December engineering update.** The [current integration record](#22-december-2026--host-and-persona-boundary) supersedes the original system-plugin, WebView and embedded-persona assumptions in §§1–6. The embedded panel describes the host fixture only. Plan for a mandatory native presenter in its own supervised window. The number of update units remains open.
+
 ## 1. Purpose and scope
 
 Build the persistent native Qt Quick System UI, not a standalone launcher or replacement compositor. The prototype establishes the visual shell and contracts between launcher, IVI Core, L8 and AGL by executable iteration. Use Bazel and existing pinned Qt tooling. Begin with stub feature backends and a Nina presentation fixture; preserve existing generator and Core tests. No real receiver, microphone, LLM or vehicle dependency is required for the first slice.
@@ -162,7 +164,7 @@ Update this document alongside implementation PRs. Record date, experiment ID, c
 Initial entry (2026-12-21): agreed visual states and provisional contract recorded; no build, rendering, protocol or receiver tests performed for this document. Open: actual Core API, process placement, pinned AGL geometry support, persona WebView integration, production mandatory-Nina failure policy and receiver-approved viewports.
 
 Entry 2026-12-21, UI-P01–P05 in host SITL.
-- **Revision:** [ivx-hmi #3](https://github.com/ivx-dev/ivx-hmi/pull/3), commit `12441af` on main `0e0ba2f`. The PR is under review, not merged.
+- **Revision:** [ivx-hmi #3](https://github.com/ivx-dev/ivx-hmi/pull/3), initial commit `12441af` on `0e0ba2f`. This entry records the pre-merge run. See the 22 December follow-up for the merged revision.
 - **Environment:** GCC 15.3.0 (AGL 22.0.1 SDK), Qt 6.12.0, offscreen with Qt Quick's software renderer.
 - **Commands:**
   - `scripts/bazel test --lockfile_mode=error //...`: 6/6 PASS.
@@ -184,6 +186,14 @@ Entry 2026-12-21, UI-P01–P05 in host SITL.
   - Navigation, Vehicle and the context slots show "no feature", because Radio is the only Snapshot route in the contract, so mockup parity is partial.
   - Nina's panel is a placeholder.
 - **Next:** UI-P06–P08 under the AGL compositor in QEMU (the ivx-emu image). Then the Nina panel: per the user's decision of 2026-12-21, it is Nina's native Qt view (nina-kiosk `qt/`) adapted to 370×336 below the System UI's header, not a WebView.
+
+### 22 December 2026 — Host and persona boundary
+
+[Host CI](https://github.com/ivx-dev/ivx-hmi/actions/runs/50916858342) passed at [d551f13](https://github.com/ivx-dev/ivx-hmi/commit/d551f133a9ace85b040466fd5fb167d3925da552). The tree merged unchanged in [#3](https://github.com/ivx-dev/ivx-hmi/commit/75d179e9b1d2de25859dc1b431cc8794e77c584a). Reproduce with `scripts/ci host`. The [host scenarios](https://github.com/ivx-dev/ivx-hmi/blob/d551f133a9ace85b040466fd5fb167d3925da552/tests/system-ui/main.cpp) cover reentrant replacement and measured layout, including a 376 px application height after resizing to 1280×440. UI-P01–05 stay scoped to the offscreen host.
+
+The [#4 candidate](https://github.com/ivx-dev/ivx-hmi/blob/f1dac026773de2bebe7c04bdc58cbcfc90ff8ee9/system-ui/PersonaComponent.cpp) supervises the presenter through `ivx.persona/1`. Its readiness timeout, placement watchdog, reply validation and restart delay are host mechanisms. The [automotive build](../../research/nina/automotive-split.md) stages `nina-car --ivx-control` separately. The intended expanded window occupies (910,64,370,336) below the System UI header. Keep cards in IVI Core. A missing presenter should be visible as unavailable even if the remaining layout succeeds.
+
+UI-P06–09 remain NOT_RUN here. For the proposed UI-P10, verify the supervised surface through expansion, minimize, restart and projection under the pinned AGL compositor. Record actual visibility, geometry, focus and input destination independently of the child reply. See [practice review X3 and X8](../../architecture/IVX_Practice_Review_v0.1.md#ten-cross-cutting-findings).
 
 ### L8 implementation companion
 
