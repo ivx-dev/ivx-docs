@@ -76,6 +76,7 @@ What the move needs from the supervisor is asked of Theia's maintainer first; no
 | A user and privileges per child | The System UI runs as the session's user, on the compositor's socket; plugin hosts should not run as it |
 | Which child a process is | The audio service identified a caller and a stream by the systemd unit of its process; it needs the same answer from the supervisor |
 | Order against AGL's units | The System UI needs the compositor, the audio service needs PipeWire; both are systemd's |
+| The supervisor's own start must not hold back the first picture | In today's image the supervisor's unit starts only when the device certificate exists, etcd answers and the network is online (read in meta-ivx-emu `247065f`, not tested). With the System UI as its child, a car that is not provisioned, has a broken etcd or no network would show no Home, and no screen to provision it from. Those waits have to move inside the tree, to the services that need them, without spending a restart budget; the first frame and the recovery path depend on none of them (PLT-003) |
 
 Until those are answered the units built so far stay as they are on development images, and nothing new is built on socket activation or on a property only a systemd unit has.
 
