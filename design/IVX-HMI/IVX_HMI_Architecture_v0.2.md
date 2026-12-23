@@ -700,15 +700,19 @@ One record says what is open and what is in front. IVI Experience is its only wr
 
 | Part | Size | What |
 |---|---|---|
-| Top bar | 910 wide with Nina's panel, 1280 without | Home, **one button for each plugin that has a view** **[owner]**, settings, volume, clock |
-| Cards' area | 890 by 326 with Nina's panel, 1260 by 326 without | Home, or the card in front, or settings |
-| Nina's panel | 370 by 400 at the right | her picture over the whole panel, no title strip above it; the microphone and voice buttons and the button that makes her small lie on her picture **[owner]**; the glyphs on its left edge |
+| Top bar | 910 by 64 with Nina's panel, 1280 by 64 without | **one row of buttons that scrolls sideways** **[owner]**: Home, one for each plugin that has a view, settings last; and the clock. With Nina made small, also her circle and microphone (below) |
+| Cards' area | under the top bar: 910 by 336 with Nina's panel, 1280 by 336 without (890 by 326 and 1260 by 326 inside the margins) | Home, or the card in front over the whole of it, or settings. Nothing else **[owner]** |
+| Nina's panel | 370 by 400 at the right, the full height | her picture over the whole of it and **nothing of the System UI on it**: no strip with her name, no button of ours **[owner]**. On her picture, drawn by her own view: microphone, voice, a home icon, the button that makes her small; the glyphs on its left edge |
 
-The space that Home kept for navigation is not used in this iteration: the cards take the whole of Home **[owner]**. The fixed slots of today's Home (navigation, media, vehicle, three for context) and the `region:` word in `plugin.yaml` go.
+The space that Home kept for navigation is gone in this iteration, with its slot and its tile: the cards take the whole of Home **[owner]**. How navigation is hosted beside the cards is worked out later. The fixed slots of today's Home (navigation, media, vehicle, three for context) and the `region:` word in `plugin.yaml` go.
 
 **A button in the top bar has three looks:** not open, open (a mark under it), in front (filled). So the top bar alone always shows the stack, also when Nina's panel is hidden or she is not running.
 
-**A plugin's button is its icon alone, 56 wide; the one in front shows its title beside the icon.** Measured on the demo image (ivx-image), the bar has about 520 pixels for buttons with Nina's panel open: buttons with titles hold three plugins, icons hold eight. The buttons stand in the order of `view.order`. With more than eight plugins the eighth place is a button "more" that shows all plugins with their titles in the cards' area; it is named here and not built in this iteration.
+**The row of buttons scrolls; nothing is cut and there is no "more"** **[owner, 23 December, in place of my icons-only correction]**. A button is the plugin's icon and title, as a tab of Nina Live; they stand in the order of `view.order`, Home first, settings last. Measured on the demo image (ivx-image), the bar has about 520 pixels for the row with Nina's panel open, which holds three such buttons: the rest is reached by scrolling the row. When the Home button is scrolled out of sight, **the home icon on Nina's picture** goes to Home.
+
+**Nina made small** **[owner]**: her part of the screen is gone, the top bar and the cards' area are the full 1280, and the top bar gains at its right end a round circle that stands for her and a microphone that pulses while she listens and is grey while she sleeps. A tap brings her back. What the microphone shows comes from her state as her side tells it, never from a guess (§5.1).
+
+The volume and mute buttons of today's top bar are not in the owner's description of it ("the plugin buttons scrollable and some time, and that's about it"); the left dial is the volume. They stay until the owner has said.
 
 ### 20.4 Home
 
@@ -760,7 +764,7 @@ Nina's attention is a set of her rules: what she and the person have before them
 | The person asked for it just now by voice (class Voice) | in front, for its time | in front, for its time; the other is docked and **comes back afterwards** | docked: its glyph appears, marked as new |
 | Unasked: something rang, she tells of something (class Notice) | parked: in front for its time. Moving, or not known: docked, its glyph marked | docked, its glyph marked | docked, its glyph marked |
 
-Parked, moving or not known is the driving context of IVX-EXP §4, taken from the Vehicle Observer; in tests and in the emulator its stand-in node gives it and can be switched. A claim never closes a card and never moves the person out of settings. While a call has the screen, claims are docked. When her attention moves from one plugin to another, the first card is docked at once and the second is treated as above: this is **[owner]** "until the focus or attention mechanism is shifted from this card".
+Parked, moving or not known is the driving context of IVX-EXP §4 and §9. IVI Experience reads it from Theia's State Management, which the Vehicle Observer tells (IVX-VEH §4); it is published on no port of ours a second time. In tests and in the emulator the observer's stand-in tells State Management and can be switched; when it says nothing, the state falls back and reads as not known. A claim never closes a card and never moves the person out of settings. While a call has the screen, claims are docked. When her attention moves from one plugin to another, the first card is docked at once and the second is treated as above: this is **[owner]** "until the focus or attention mechanism is shifted from this card".
 
 **Without Nina** every card is opened by the person; nothing opens by itself. That is a limit of this iteration and is said so here: a plugin's own event (a timer that rings) reaches the screen through her rules only.
 
@@ -836,7 +840,7 @@ After a restart of IVI Experience the stack is empty and Home shows: nothing rem
 4. Turning the right encoder past the last open card reaches Home.
 5. A spoken request brings its card to the front unless the person is using another card at that moment; something unasked only adds a glyph when a card is in front or the car moves.
 6. Closing a card stops nothing; stopping the radio is the radio's stop.
-7. Home has six cells, eight without Nina's panel; what does not fit is reached from the top bar. The top bar's buttons are icons; only the one in front has its title.
+7. Home has six cells, eight without Nina's panel; what does not fit is reached from the top bar. An empty cell shows nothing.
 8. The right dial no longer tunes the radio while cards are moved between; that comes back later as a sub-mode.
 9. The times: 8 s, 20 s, none; a docked answer lives ten minutes.
 
