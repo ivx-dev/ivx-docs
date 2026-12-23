@@ -752,7 +752,7 @@ As Nina Live's wide layout does it; the third column says where the car differs.
 
 **In Nina Live her mind does not open cards.** She calls a tool; her core makes that tool's card and opens it; the last one wins and nothing is weighed. A failed or refused tool shows nothing. A plugin cannot ask to be shown. The car keeps exactly this and puts a wire where Live has one process:
 
-- **Nina to IVI Experience: an attention claim**, sent by her core when a tool of a plugin was called and succeeded. Its own id and number, the plugin, the tool, the cause, how long it holds. Which of a plugin's tools bring its card is declared beside the tool in `nina/tools.yaml` (`shows: full`, or `shows: none`), as Live declares it in `cards.json` under `tools`. A claim with a lower number than the one Experience holds for that id is ignored, and an ended claim does not come back.
+- **Nina to IVI Experience: an attention claim**, sent by her core when a tool of a plugin was called and succeeded. Its own id and number, the plugin, the tool, the cause. It carries no time: how long a card stays up is IVI Experience's alone (20.5). Which of a plugin's tools bring its card is declared beside the tool in `nina/tools.yaml` (`shows: full`, or `shows: none`), as Live declares it in `cards.json` under `tools`. A claim with a lower number than the one Experience holds for that id is ignored, and an ended claim does not come back.
 - **IVI Experience decides the focus**: it puts that plugin's card up and docks the one before, as Live does. Two things of the car come first, and only these: while a call has the screen, and while the person is in settings, the claimed card is docked to its glyph and not put up. What moving and parked change beyond that is IVX-EXP §9's and is not decided here.
 - **IVI Experience to Nina: the record**, at every change: what is up, what is docked. Her view draws the glyphs from it (20.7). In Live her panel keeps this record; here Experience does and her side is told.
 
@@ -768,10 +768,10 @@ The driving context (parked, moving, not known) is IVX-EXP §4 and §9's. IVI Ex
 
 As in Nina Live:
 
-- A glyph stands for a docked card: a thing that goes on, or an answer of the last ten minutes. It is a button of 60 by 68 with an icon and one word under it ("radio", a timer's time left, an answer's title), 8 apart, the newest on top.
+- **A glyph stands for every open card, the one that is up too.** Live's own rule for her face beside her pages (`nina-card.js` `guestDock`: "Beside her pages a glyph always stays: what her pages show changes under it, and the glyph brings its page again"); only upright, where the card lies over her face, has the open card none. A card is open while its thing goes on, or for ten minutes after an answer. It is a button of 60 by 68 with an icon and one word under it ("radio", a timer's time left, an answer's title), 8 apart, the newest on top.
 - They stand on the edge of her picture that faces the cards (in the car its left edge), from 22% of its height down. **Four fit in 400 pixels; Live shows five.** Older ones are not shown, as in Live.
 - A plugin brings no glyph of its own: the icon is `view.icon`, the word comes from its state line or its title.
-- **Her view draws them**, from the record (20.6), as her web view draws them from her panel's record today; a tap on a glyph comes back the same way and is a request to Experience like any other. Her view decides nothing. **To confirm with nina-controller:** that her Qt view draws them as her web view does, and whether in Live's wide layout the card that is up keeps its glyph.
+- **Her view draws them**, from the record (20.6), as her web view draws them from her panel's record today; a tap on a glyph comes back the same way and is a request to Experience like any other. Her view decides nothing. **To confirm with nina-controller:** that her Qt view draws them as her web view does, (Whether the card that is up keeps its glyph is answered from Live's code: it does.)
 - When her panel is hidden, or she is not running, the top bar's buttons carry the same (20.3).
 - A glyph is not a card. The rule of §5 and HMI-ADR-031 stands: no card is drawn over her face.
 
