@@ -198,7 +198,7 @@ For confirmation, return a typed `InteractionResult` with `presentationId`, sele
 
 ### 6.2a Cards: the stack, the focus and attention claims (23 December 2026)
 
-What L8 decides for plugins' cards is written in one place, [IVX-HMI §20](../IVX-HMI/IVX_HMI_Architecture_v0.2.md): which cards are open and which is in front, the classes of time after which a card that attention opened goes back to its glyph, how a claim of Nina's attention is admitted against the card in front, and the bindings of the two dials in the contexts Home, card and settings. L8 is the only writer of that record; L7 lays it out and confirms; Nina asks and is told. Nothing there changes the gate and the ranking of §5: a claim made on the person's spoken request is of class Voice, an unasked one of class Notice, the person's own opening of a card of class Explicit.
+What L8 decides for plugins' cards is written in one place, [IVX-HMI §20](../IVX-HMI/IVX_HMI_Architecture_v0.2.md), and it is Nina Live's behaviour: which cards are open and which is up, the two times after which an unused card goes back to its glyph and Home shows (90 s, 180 s when the person opened it), that a claim made when a tool of Nina's succeeded puts its card up and docks the one before, and the bindings of the two dials in the contexts Home, card and settings. L8 is the only writer of that record; L7 lays it out and confirms; Nina asks and is told. The gate of §5.1 stands before all of it; of the ranking of §5.1 this iteration uses only that a call and the person's settings come before a claim.
 
 ### 6.3 Persona and web placement
 
