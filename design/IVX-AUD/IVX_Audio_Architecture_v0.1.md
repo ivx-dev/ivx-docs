@@ -334,6 +334,8 @@ Not yet shown on a graph (AUD-EXP-P07): that the property AUD writes on a stream
 
 A new stream node is audible from the moment it appears until AUD's mute on it is confirmed. Closing that gap needs nodes that are created muted (a WirePlumber hook), which belongs to the PipeWire backend (AUD-EXP-P07).
 
+**The hook's mute is the stream's birth (23 December 2026; ivx-hmi `8331b9f`).** The image has that hook (meta-ivx `mute-new-streams.lua`): it mutes every new stream some milliseconds after the node appears, so that a stream is silent until AUD answers and for as long as AUD is down. The rig's sound case showed what that costs when AUD is faster than the hook: in 10 of 12 emulator runs the hook's mute came after AUD's unmute of a granted stream, up to 0.275 s late, and the stream fell silent until AUD wrote again. The rule since then: there are two writers of a stream's mute and they never overlap. The hook writes once, at birth; the backend tells AUD of a new stream only when that mute is on the graph, and every write after it is AUD's. A stream nobody mutes within a second is announced all the same and AUD mutes it; the count of such births is a fault signal, zero on an image with the hook. Still open: a client that creates its stream already muted, and streams that exist when `ivx-audiod` connects, are announced at once, so a late hook can still follow AUD's write there; the hook is to mark the node it has muted so that the backend waits for the mark and not for a value.
+
 ## 15. Work packages for coding agents
 
 | ID | Deliverable | Acceptance gate |
