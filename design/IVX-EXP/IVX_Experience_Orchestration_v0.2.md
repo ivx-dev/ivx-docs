@@ -196,6 +196,10 @@ Admission result: `ACCEPTED` (eligible and chosen), `QUEUED`, `DEFERRED`, `REJEC
 
 For confirmation, return a typed `InteractionResult` with `presentationId`, selected semantic option ID, current activity/owner session, rendering revision, modality and user confirmation status. The registered activity resolves the action via the relevant domain service, which checks authorization and domain-state revision. A card cannot directly invoke a random method name or reuse an expired confirmation.
 
+### 6.2a Cards: the stack, the focus and attention claims (23 December 2026)
+
+What L8 decides for plugins' cards is written in one place, [IVX-HMI §20](../IVX-HMI/IVX_HMI_Architecture_v0.2.md): which cards are open and which is in front, the classes of time after which a card that attention opened goes back to its glyph, how a claim of Nina's attention is admitted against the card in front, and the bindings of the two dials in the contexts Home, card and settings. L8 is the only writer of that record; L7 lays it out and confirms; Nina asks and is told. Nothing there changes the gate and the ranking of §5: a claim made on the person's spoken request is of class Voice, an unasked one of class Notice, the person's own opening of a card of class Explicit.
+
 ### 6.3 Persona and web placement
 
 Default presentation includes a persistent logically active Nina persona in a user-minimizable area, and a native primary activity surface. Layout allocation is **dynamic**, not a hardcoded permanent pixel split across the 1280 × 400 Waveshare display. Nina's persona is her native Qt Quick view over typed gRPC `panel.v1` (HMI-ADR-030, 2026-12-21). QML provides preferred typed cards, and external content uses a separate isolated on-demand WebView. The persona shader's GPU budget, and the content WebView's integration, performance, licensing and sandbox process behavior, require validation. A persona view crash does not terminate Nina, and external web content cannot reach Nina's interfaces. Listening and speaking indicators are verified against actual capture/focus state rather than persona animation alone.

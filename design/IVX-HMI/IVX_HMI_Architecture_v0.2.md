@@ -391,6 +391,7 @@ Additional planned acceptance scenarios:
 | HMI-ADR-029 | Nina black-box integration; internal reasoning independently evolves | Agreed |
 | HMI-ADR-030 | Nina persona rendered by Nina's native Qt Quick view over typed gRPC `panel.v1`, in the System UI persona region; no persona WebView | Agreed (2026-12-21) |
 | HMI-ADR-031 | Nina is a mandatory persona component: its own process and window, started with L8 (not discovered by IVI Core), supervised and placed by the System UI under `ivx.persona/1`, updatable on its own (Mender); no cards over her face, every card is an IVI Core plugin | Agreed (2026-12-22) |
+| HMI-ADR-032 | Cards as in Nina Live: IVI Core lays out, IVI Experience decides the focus and the cards' times, Nina decides the attention and asks; one record of what is open with one writer; glyphs of the open cards at Nina's panel; the encoders move between, expand and close cards (§20) | Proposed (2026-12-23), owner's direction |
 
 ## 17. Open design and verification items
 
@@ -662,3 +663,187 @@ Rules that follow from how the generator works (the `theia` agent's reading of A
 Qt GRPC is in the image and, since 23 December, its generators are in the SDK (`sdk-20261223`; a Qt client and a nanopb program were shown to encode one message to the same bytes). It is kept for links to services that speak gRPC themselves; it is not used between the System UI and a backend of ours. Its licence as the image's manifest records it: commercial, or LGPL-3.0-only, or GPL-2.0-only.
 
 Until the first plugin runs in this form, the radio stays on its first wire (the Go host, HTTP on a Unix socket, JSON packets to the audio service), and no further convention is built on it. The lifecycle ownership above holds on either.
+
+## 20. Cards: Home, the expanded card, the stack and settings (owner's direction of 23 December 2026)
+
+**Status: proposed by ivx-controller from the owner's direction; to be read by the owner.** Lines marked **[owner]** are the owner's words of 23 December; lines marked **[choice]** are mine where those words left it open, and are listed again in 20.11. The description of Nina Live that this was made from is nina-controller's (subject s-1b002603, `steps/step1-live-cards.md`); what a plugin's three panels are is the plugin specification (subject s-249cf2bd).
+
+### 20.1 Who does what
+
+| Who | Decides | Does not decide |
+|---|---|---|
+| **IVI Core** (L7, with the System UI) | the layout: where each card is, its frame and head, the top bar, the place of the glyphs, the settings page; it reports what the person did and what is really on the screen | which card is in front, and for how long |
+| **IVI Experience** (L8) | the focus: which cards are open, which one is in front, when a card goes back to its glyph, what the two encoders mean at this moment | where anything is drawn; what a plugin does |
+| **Nina** (L6) | the attention: which plugin she and the person have before them, and why | the focus. She asks; Experience decides; she is told the result |
+| **A plugin** | the content of its panels and its state, including whether something of its goes on | when it is shown. A plugin cannot ask to be shown |
+
+**[owner]** "IVI Core does layout, IVI Experience decides where focus is, and Nina decides where attention is."
+
+One record says what is open and what is in front. IVI Experience is its only writer; every change has a revision; IVI Core draws it, and Nina is told it. A request made against an old revision is refused with the record as it is. This is Nina Live's record of her screen with one change: in Nina Live any screen wrote it and the last write won.
+
+### 20.2 Words
+
+| Word | Meaning |
+|---|---|
+| card | a plugin's collapsed panel: its presentation of `kind: card`, on Home |
+| expanded card | the same plugin's `kind: full` presentation, in the place of Home |
+| open | a plugin whose expanded card is in the stack: in front, or docked |
+| in front | the one open card that is drawn. At most one |
+| docked | open and not in front: only its glyph shows |
+| the stack | the open cards in the order they were last in front; at most four **[choice]** |
+| glyph | a small button for an open card: the plugin's icon and one word |
+| focus | which open card is in front, or Home. IVI Experience's |
+| attention | Nina's ruling on what she and the person have before them. An input to focus, never the focus itself |
+| close | the card leaves the stack and its glyph goes. **It stops nothing**: the radio plays on |
+
+### 20.3 The screen (1280 by 400)
+
+| Part | Size | What |
+|---|---|---|
+| Top bar | the full width | Home, **one button for each plugin that has a view** **[owner]**, settings, volume, clock |
+| Cards' area | 890 by 326 with Nina's panel, 1260 by 326 without | Home, or the card in front, or settings |
+| Nina's panel | 370 by 400 at the right | her picture over the whole panel, no title strip above it; the microphone and voice buttons and the button that makes her small lie on her picture **[owner]**; the glyphs on its left edge |
+
+The space that Home kept for navigation is not used in this iteration: the cards take the whole of Home **[owner]**. The fixed slots of today's Home (navigation, media, vehicle, three for context) and the `region:` word in `plugin.yaml` go.
+
+**A button in the top bar has three looks:** not open, open (a mark under it), in front (filled). So the top bar alone always shows the stack, also when Nina's panel is hidden or she is not running.
+
+### 20.4 Home
+
+- A grid of cells in two rows: **three columns with Nina's panel, four without**, so six or eight cells. A cell is about 290 by 158.
+- A card takes one cell, or two beside each other when its plugin says `size: 2`.
+- **Which cards show:** the cards the person has switched on, in the person's order; where the person has said nothing, every installed plugin's card in the order of `view.order`. They are placed until the cells are full. **What does not fit is not on Home**, and is reached by its button in the top bar or by voice. Home never scrolls.
+- The choice (on, off, order) is a setting of the System UI, changed on the settings page (20.9). **[owner]** "we can decide which cards is showing."
+- IVI Core draws each card's frame and head (icon, title, one line of state) from `plugin.yaml` and the plugin's state; the plugin's QML fills the content from the shared catalog (ruling on the plugin specification, 5.2). A plugin that is not running has its card with that said in the head, in words.
+- A tap on a card's head expands it.
+
+### 20.5 Opening, docking, closing
+
+| What happens | Result |
+|---|---|
+| The person opens a plugin: its button in the top bar, a tap on its card's head, the left encoder pressed on Home | it is in front and **stays** until the person changes it; the card that was in front is docked |
+| Nina's attention goes to a plugin (20.6) and Experience admits it | it is open: in front for its time, or docked at once (20.6) |
+| The time of a card that attention opened runs out with no use | it is docked. What was in front before it comes back if it is still open, else Home |
+| Home in the top bar | Home shows; every open card is docked; nothing is closed |
+| A glyph, or the top bar's button of an open card | that card is in front; the same again docks it |
+| Close: the cross in the expanded card's head, or the right encoder pressed **[owner]** | the card leaves the stack. What was in front before it comes back if it is still open, else Home. Nothing of the plugin is stopped |
+| A docked card whose thing has ended (the radio stopped; ten minutes after an answer) | it leaves the stack by itself |
+| A fifth card is opened | the docked card that was in front longest ago leaves the stack |
+| The plugin of an open card stops running | its card stays and says so in its head; when it is removed or switched off it leaves the stack |
+
+**A card's time.** A plugin states a class for its expanded card in `plugin.yaml`; the numbers belong to IVI Experience, in one place, so that two plugins of one class behave alike:
+
+| `dwell:` | Stays in front | For |
+|---|---|---|
+| `glance` | 8 s | something done: the radio after "play some jazz", a timer set |
+| `read` | 20 s | something to read: an answer, a forecast |
+| `stay` | until the person changes it | a plugin that is worked in |
+
+Any use of the card (a touch, a turn or press of an encoder on it, a call of its operations by the person) starts the time anew. A card the person opened has no time, whatever its class. There is no "tap to keep it" for the driver to answer.
+
+**A glyph's life.** A plugin's state says whether something of its goes on (one field, `active`, in the shared stamp beside `link`). A docked card that attention opened lives while `active` is true, and otherwise for ten minutes. A card the person opened lives until it is closed.
+
+### 20.6 Attention and focus
+
+Nina's attention is a set of her rules: what she and the person have before them, drawn by `named`, `touched`, `told`, `shown` or `rang`, with weights. In Nina Live these rules exist and are not connected to the screen. In the car they are, by two messages on her port.
+
+**Nina to IVI Experience: an attention claim.** The plugin, the cause, whether the person asked for it in this turn, the tool that was called, how long the claim holds. She sends it when her rules put a plugin before the person, and she withdraws it when they move away. A tool that failed or was refused makes no claim: nothing is shown for it. What a tool's call means is declared beside the tool in the plugin's `nina/tools.yaml`: `shows: full`, `shows: card` (the card on Home is outlined for a moment, nothing opens) or `shows: none`.
+
+**IVI Experience to Nina: the focus.** At every change: what is in front, what is open, and why (the person, attention, time, closed). So she knows what the person sees, can speak of "the card on the screen", and a touch on a card reaches her rules as `touched`. In Nina Live she is not told this.
+
+**What Experience does with a claim.** First the gate of IVX-EXP §5.1 (the plugin eligible and running, the profile, the driving context, a call). Then:
+
+| The claim | Home shows | A card is in front, not in use | A card is in front and in use (touched or turned within 3 s) |
+|---|---|---|---|
+| The person asked for it just now by voice (class Voice) | in front, for its time | in front, for its time; the other is docked and **comes back afterwards** | docked: its glyph appears, marked as new |
+| Unasked: something rang, she tells of something (class Notice) | parked: in front for its time. Moving, or not known: docked, its glyph marked | docked, its glyph marked | docked, its glyph marked |
+
+A claim never closes a card and never moves the person out of settings. While a call has the screen, claims are docked. When her attention moves from one plugin to another, the first card is docked at once and the second is treated as above: this is **[owner]** "until the focus or attention mechanism is shifted from this card".
+
+**Without Nina** every card is opened by the person; nothing opens by itself. That is a limit of this iteration and is said so here: a plugin's own event (a timer that rings) reaches the screen through her rules only.
+
+### 20.7 The glyphs at Nina's panel
+
+**[owner]** "glyph for this card is appearing on the Nina image. It's like running stack of cards … we have already two glyphs on Nina side, and user can switch."
+
+- Every open card has a glyph, the one in front too, and that one is marked **[choice]** (in Nina Live the open card has none; with encoders the person must see where they are).
+- A column on the left edge of her picture, the newest on top, 56 by 56 with 8 between, from 72 pixels down: four fit and leave her face free.
+- A glyph is the plugin's `view.icon` and one word, the plugin's state line cut to a word or its title. A plugin brings no glyph of its own.
+- **Who draws them.** Her picture is her own window, so her view draws them, from the stack that IVI Experience tells Nina (20.6), handed by her core to her view over `panel.v1` as it hands her screen's record today. A tap on a glyph comes back the same way and is a request to Experience like any other. Her view decides nothing. **To confirm with nina-controller:** that her Qt view can draw the glyphs from that record as her web view does.
+- When her panel is hidden, or she is not running, the top bar's buttons carry the same (20.3).
+- A glyph is not a card. The rule of §5 and HMI-ADR-031 stands: no card is drawn over her face, and four glyphs at the edge leave it free.
+
+### 20.8 The encoders
+
+**[owner]** "if right encoder rotated, it's move between cards, and right encoder press, it's close card, and left encoder press, it's expand card."
+
+| Where | Right turned | Right pressed | Left pressed | Left turned |
+|---|---|---|---|---|
+| Home | a mark moves from card to card | the mark goes | the marked card is expanded | volume |
+| A card in front | the next or the one before of the open cards comes in front; after the last comes Home **[choice]** | the card is closed | the card is docked, Home shows **[choice]** | volume |
+| Settings | from card to card; inside a card, from control to control | out of the card; out of settings | into the card; the control is used | volume |
+
+- These are bindings of the Context Binding Manager (§7): IVI Experience issues the descriptor for the context, IVI Core reads the physical event under it and sends a typed request (`Next`, `Previous`, `Close`, `Dock`, `Select`). The mark on Home is IVI Core's own, like a scroll position; which card is in front is never IVI Core's.
+- This takes the right dial's turn away from the plugin itself (the radio's next station in §6.1's matrix) while cards are moved between. A plugin's own use of the dial comes back as a sub-mode of the dial's centre, §6; not in this iteration.
+- The emulator has no dials: four keys stand in for the four events, and the screen says so.
+
+### 20.9 Settings
+
+**[owner]** "Nina settings have section for authentication and a plugin, and some Nina cards for character selection and sound … When plugin installed, plugin card added in the setting scrollable panel, and plugin configure button bring the user to this panel."
+
+One page in the cards' area, one column that scrolls, opened by the gear in the top bar. It is not part of the stack and has no glyph; leaving it brings back what was there before.
+
+| # | Card | Whose |
+|---|---|---|
+| 1 | Sign-in | Nina's (empty until accounts in a shared car are ruled) |
+| 2 | Plugins: each installed plugin with its state, and **Configure** | the System UI's |
+| 3 | Who is here: the choice of character | Nina's |
+| 4 | Microphone, voice, sound | Nina's |
+| 5 | Home: which cards show, and their order | the System UI's |
+| 6… | one card for each installed plugin that has settings, in the order of the top bar | the plugin's `kind: settings` presentation |
+
+- **A plugin's card comes in when the plugin is installed and goes when it is removed**, without a restart of anything.
+- **Configure** is on the Plugins card's row and, as a gear, in the head of the plugin's expanded card. It opens settings at that plugin's card and outlines it for a moment.
+- **Nina's own cards** are cards as data (the plugin specification, 2.3 B): her core gives the card's elements, the System UI draws them with the same catalog as every plugin's. **To confirm with nina-controller.**
+- A plugin keeps its own settings (ruling on the plugin specification, 5.1). Nina cannot open or change settings by voice.
+- Text can be typed only when the car is known to be parked; not known is not parked (IVX-EXP §4). Switches and choices work always.
+
+### 20.10 The messages
+
+Shared models in ivx `manifests/`, one source, imported (§19.2). IVI Experience gets a role of its own in the address ledger; today it runs in the System UI's process.
+
+| From → to | Message | Carries |
+|---|---|---|
+| IVI Core → Experience | the registry | each plugin: eligible or why not, `active`, `link`, its presentations with `dwell` and `size` |
+| IVI Core → Experience | a request | who (top bar, card, encoder, glyph, settings), what (`Select`, `Home`, `Next`, `Previous`, `Dock`, `Close`, `Settings`, `Persona`), which plugin, the revision it was made against |
+| IVI Core → Experience | use | the person used the card in front: its time starts anew |
+| IVI Core → Experience | feedback | a decision applied or failed, with the measured layout |
+| Experience → IVI Core | a decision, then the record | what is in front, the stack in order with who opened each, Nina's panel shown or not, the bindings of the two dials; epoch and revision |
+| Nina → Experience | an attention claim, and its end | 20.6 |
+| Experience → Nina | the focus | 20.6; it is also what her view draws the glyphs from |
+
+Today's `Experience.h` in ivx-hmi already has registry, intent, decision, feedback and projection with epochs, and applies a decision only when IVI Core confirms it. This design adds the stack, the times, the claims and the bindings to it; it replaces nothing of it.
+
+After a restart of IVI Experience the stack is empty and Home shows: nothing remembered becomes current by itself (IVX-EXP §4).
+
+### 20.11 Choices of mine the owner may turn
+
+1. Every open card has a glyph, the one in front too, marked.
+2. At most four open cards; a fifth pushes out the one in front longest ago.
+3. The left encoder pressed on an expanded card docks it (expand and its opposite on one control).
+4. Turning the right encoder past the last open card reaches Home.
+5. A spoken request brings its card to the front unless the person is using another card at that moment; something unasked only adds a glyph when a card is in front or the car moves.
+6. Closing a card stops nothing; stopping the radio is the radio's stop.
+7. Home has six cells, eight without Nina's panel; what does not fit is reached from the top bar.
+8. The right dial no longer tunes the radio while cards are moved between; that comes back later as a sub-mode.
+9. The times: 8 s, 20 s, none; a docked answer lives ten minutes.
+
+### 20.12 Shown when
+
+1. Two plugins on Home in the emulator's guest; each expanded by its top bar button, by a tap and by the left key; the top bar marks both.
+2. One expanded, then the other: two glyphs on Nina's picture; a glyph, the right keys and the top bar each switch between them; close removes one and the other comes back.
+3. "Nina, play some jazz" while the weather is in front: the radio's card comes for its time, then the weather is back; the radio's glyph stays while it plays and goes when it is stopped.
+4. The same while the weather's card is being touched: the radio only gets a glyph.
+5. A claim made against an old revision is refused; a late answer of IVI Core changes nothing (the tests the reference implementation has today, extended).
+6. Nina stopped: the cards open by hand, the top bar shows the stack, nothing opens by itself.
+7. A plugin installed while the System UI runs: its button, its card if a cell is free, its settings card.
