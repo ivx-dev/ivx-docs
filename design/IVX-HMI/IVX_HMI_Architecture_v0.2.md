@@ -594,13 +594,25 @@ What the scheme needs before it is a product path, each found by the prototype:
 | A call that never returns is ended from outside at its time limit (300 ms asked, 300.2 ms measured) and the plugin goes on | Theia's watchdog (main since `9e1e61a5`): the heartbeat carries how long the current handler has run; with `handler_limit_ms` in the node's config the supervisor restarts the process. The plugin does not go on: it starts again |
 | Memory bounded by the module's page limit | The supervisor's `mem_limit` for the process. It counts address space (the point "The memory cap is not usable as it stands" holds for any C++ node and is measured again without the interpreter) |
 | Code that is not trusted cannot reach the system | Never the reason: plugins are ours and built in our tree (the owner's decision of the morning). A native plugin can do what any program of ours can; what it may do is held by review and by the process's own limits |
-| One file runs in Nina Live and in the car | No longer. A car plugin's logic is native; Nina Live keeps her modules. Where both products have the same plugin (the radio), its logic exists twice, once as Nina Live's module and once as the car's node. **Open for the owner:** whether that is intended, or whether one source is to serve both |
+| One file runs in Nina Live and in the car | No longer. A car plugin's logic is native; Nina Live keeps her modules. Where both products have the same plugin (the radio), its logic exists twice, once as Nina Live's module and once as the car's node. **Decided by the owner the same evening: two sources.** Nina Live's module is not touched |
 
 What this ends, and what stays:
 
 - **Ends:** WAMR in the image and in ivx-hmi (the choice of interpreter above, the executable-stack work of ivx-hmi `64c1066` and meta-ivx `c94a7f1`), the module limits of the manifest (`module.limits`), the conversion of the module's JSON to the plugin's messages in the common library, and the row "The module is not changed" of the plugin's model. The measurements of the first plugin's spike that concern the interpreter are history; those about the generated node inside Qt, the restart times and the order of answers and events stand.
 - **Stays:** the three lifecycles; one process for each plugin under a supervisor of the plugins' own; the plugin's own messages and interfaces; the stamp `{start, revision}` on every state; the common tools' interface through which Nina reaches a plugin, now answered by the node's own handlers (a tool's arguments and result remain JSON as bytes, because Nina's side speaks it); the audio client port; her rules in a plugin's package; everything of "A plugin added to a deployed runtime".
 - **To be redone after the M0 pause:** the model of a plugin (s-9cfbb379) without the module, and the first plugin (s-1fe70fc0, s-8e88dea6) as a native node from Theia's scaffold.
+
+**A plugin and Nina (the owner's direction of 23 December 2026, evening).** "C++ only, two sources for the radio. The only Go runtime is in [Nina] itself. And Nina can talk to other plugin through the API protocol directly." A plugin's lower part is C++: the presenter, the domain logic and its talk with the platform's services. Nina is the only Go program in the car. What a plugin brings for her, and how she reaches it:
+
+| Part | What it is |
+|---|---|
+| Her way to a plugin | Directly, by the plugin's own protocol, on Theia's transport. No MCP between Nina and a car plugin, no HTTP and no socket of ours. This replaces "Nina's way to a plugin's tools" above, which had one common interface for all plugins |
+| A Metis composition | The plugin's rules, which plug it into Nina's port. The calls of that port travel on Theia's transport as well |
+| Its own system prompt | With its tool calling: the plugin says what the model is told about it |
+| A delegate for each tool | In the plugin's node: each tool the model may call has its handler there. A tool and a view speak to the same one instance of the plugin's state |
+| The Director | A plugin is wired to Nina's Director, which decides who has the floor |
+
+This is the next step of a plugin's integration: richer in interfaces, with the domain logic in the plugin and the machinery to bring that logic into Nina. Its form is specified from Nina Live's existing data flows by nina-controller (s-9421bfa0: every flow as it is today, its form on Theia's transport, what a scaffolded plugin contains for Nina, and the radio end to end). The radio is then written again as the first such plugin by ivx-plugin, from Theia's scaffold, with the wiring to the Director (s-39be8681). Until the specification is passed, nothing in this block is a contract.
 
 **The model of a plugin (design by revisor, s-9cfbb379, passed on 23 December 2026; models that parse and generate are on that subject).**
 
