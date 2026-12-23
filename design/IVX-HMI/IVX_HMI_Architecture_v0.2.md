@@ -610,9 +610,21 @@ What this ends, and what stays:
 | A Metis composition | The plugin's rules, which plug it into Nina's port. The calls of that port travel on Theia's transport as well |
 | Its own system prompt | With its tool calling: the plugin says what the model is told about it |
 | A delegate for each tool | In the plugin's node: each tool the model may call has its handler there. A tool and a view speak to the same one instance of the plugin's state |
-| The Director | A plugin is wired to Nina's Director, which decides who has the floor |
+| The Director | A plugin is wired to Nina's Director. In her code today the Director decides whether a deed goes ahead, for whom, or only after a yes; who has the floor is the dialogue's |
 
-This is the next step of a plugin's integration: richer in interfaces, with the domain logic in the plugin and the machinery to bring that logic into Nina. Its form is specified from Nina Live's existing data flows by nina-controller (s-9421bfa0: every flow as it is today, its form on Theia's transport, what a scaffolded plugin contains for Nina, and the radio end to end). The radio is then written again as the first such plugin by ivx-plugin, from Theia's scaffold, with the wiring to the Director (s-39be8681). Until the specification is passed, nothing in this block is a contract.
+This is the next step of a plugin's integration: richer in interfaces, with the domain logic in the plugin and the machinery to bring that logic into Nina. Its form is specified from Nina Live's existing data flows by nina-controller (s-9421bfa0: every flow as it is today, its form on Theia's transport, what a scaffolded plugin contains for Nina, and the radio end to end). The radio is then written again as the first such plugin by ivx-plugin, from Theia's scaffold, with the wiring to the Director (s-39be8681). The specification was passed the same evening (s-9421bfa0, `steps/step1-spec.md`, by nina-controller from the code of Nina Live at the M0 commits; it is the source until it is moved into IVX-AI). What it fixes:
+
+| Point | As specified |
+|---|---|
+| A tool | An operation of the plugin's own interface, typed, one request message and one handler each; the handler is the delegate. The view and Nina call the same operation, so there is one state by construction. There is no separate tools' interface and **no JSON on the wire**: the sentence above that a tool's arguments and result remain JSON as bytes no longer holds |
+| A plugin built after Nina | Its package carries the compiled descriptors of its messages (`nina/messages.binpb`). Nina builds the typed request from them; the model's JSON becomes a typed message inside her process and a call that does not fit is refused there. Her program holds none of the plugin's names |
+| Making itself known | The node calls `Attach` on Nina's node (a role of its own in the ledger) with its id, its start and the hash of its descriptors; she takes everything else from the platform's record, never from the peer, and refuses a node whose hash is not the installed package's. IVI Core compares the same hash for the view library |
+| What happened later | On every new revision the node sends one small common event, "my state changed"; Nina then asks the plugin's state operation. She needs no event of a type she was built without, and a lost event costs only time |
+| The prompt and the tools' words | Files in the package (`nina/prompt.md`, `nina/tools.yaml`). They follow what is installed, not what is running: a plugin that restarts changes nothing in her prompt. Her voice's prompt changes only when she sleeps, because changing it ends the conversation |
+| The Metis composition | The plugin's rules, built and checked on the build machine and loaded into the running Nina from the record. Nothing of the port crosses the wire by itself: the plugin's typed state goes in as facts, the typed call goes out as the deed. Order of a deed: the Director, the plugin's rules on fresh readings, the delegate, then the outcome the delegate answered |
+| A call whose outcome is unknown | Is never sent again. A plugin that died in the middle of a call is told to her voice as exactly that |
+
+**No Director runs in the car today** (read by the specification and checked by the reviewer in nina-car `4050b43`: her core is opened without a world, and she does not start on rules). Bringing one up is the largest piece of this work and is not the plugin's; it is tried first (s-9421bfa0, step 2). Open in the same step: whether that Director is the one IVX-EXP names as the single writer of L8's decisions.
 
 **The model of a plugin (design by revisor, s-9cfbb379, passed on 23 December 2026; models that parse and generate are on that subject).**
 
