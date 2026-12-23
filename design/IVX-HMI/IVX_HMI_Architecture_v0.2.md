@@ -806,7 +806,7 @@ One page in the cards' area, one column that scrolls, opened by the gear on Nina
 
 - **A plugin's card comes in when the plugin is installed and goes when it is removed**, without a restart of anything.
 - **Configure** is on the Plugins card's row and, as a gear, in the head of the plugin's expanded card. It opens settings at that plugin's card and outlines it for a moment.
-- **Nina's own cards** are cards as data (the plugin specification, 2.3 B): her core gives the card's elements, the System UI draws them with the same catalog as every plugin's. **To confirm with nina-controller.**
+- **Nina's own cards** (who is here, microphone and voice, and on Home her timers, agenda, routines and "What I am doing and why") are plugins to IVI Core like any other **[owner, 24 December]**: a view of the catalog that IVI Core loads, a node that her core serves, and for settings the plugin's `settings:`. There is no card handed over as data and no second way to draw.
 - A plugin keeps its own settings (ruling on the plugin specification, 5.1). Nina cannot open or change settings by voice.
 - Text can be typed only when the car is known to be parked; not known is not parked (IVX-EXP §4). Switches and choices work always.
 
@@ -844,7 +844,7 @@ Everything not listed here is Live's behaviour and Live's numbers.
 | 8 | A card the person opened is docked to a glyph like any other | Home's card opened large has no glyph and is lost on a reload | Live's own known fault |
 | 9 | Text in settings only when the car is known to be parked; a settings card for which cards show on Home | no such thing | driving; the owner |
 | 10 | Not there: the stage (videos, photos, the forecast large), the upright layout with a card over her picture | there | not for a driver; one layout |
-| 11 | Nina's own settings cards drawn by the System UI from her card's data | drawn by her page | her view in the car is her picture only |
+| 11 | Nina's own cards (timers, agenda, routines, "What I am doing and why") and her settings cards are plugins to IVI Core: a view of the catalog that IVI Core loads, and a node that her core serves. One mechanism for every card | her own page draws them | the owner, 24 December: "Nina owns presenter, but IVI Core gets the views … we don't really need multiple data paths" |
 
 **Of the encoders, two choices are mine and the owner may turn them:** the left encoder pressed on a card that is up docks it (the opposite of expanding, on the same control), and turning the right encoder past the last open card reaches Home. And one consequence: while the right dial moves between cards it does not tune the radio (§6.1's matrix); that comes back as a sub-mode of the dial.
 
