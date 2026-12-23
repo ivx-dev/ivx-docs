@@ -718,12 +718,14 @@ The space that Home kept for navigation is gone in this iteration, with its slot
 
 ### 20.4 Home
 
-- A grid of cells in two rows: **three columns with Nina's panel, four without**, so six or eight cells. A cell is about 290 by 158.
-- A card takes one cell, or two beside each other when its plugin says `size: 2`.
-- **Which cards show:** the cards the person has switched on, in the person's order; where the person has said nothing, every installed plugin's card in the order of `view.order`. They are placed until the cells are full. **What does not fit is not on Home**, and is reached by its button in the top bar or by voice. Home never scrolls.
-- The choice (on, off, order) is a setting of the System UI, changed on the settings page (20.9). **[owner]** "we can decide which cards is showing."
-- IVI Core draws each card's frame and head (icon, title, one line of state) from `plugin.yaml` and the plugin's state; the plugin's QML fills the content from the shared catalog (ruling on the plugin specification, 5.2). A plugin that is not running has its card with that said in the head, in words.
-- A tap on a card's head expands it.
+**Home is Nina Live's Home, ported** **[owner, 24 December: "the cards are scrollable, which is okay even on the screen we have, and not all cards need full width"]**. The source is nina-kiosk `ha-ui/www/nina` (`side.html`, `nina-pages.js`, `nina-domain-card.js`); the port's order with Live's numbers is s-1b002603 `steps/step3-port.md`.
+
+- **One column that scrolls** under the top bar, gap 8; the window itself never scrolls.
+- **A card is as high as its content**, not a cell. It takes the whole width, or **two share a row** at equal widths when both say `size: half` in `plugin.yaml`. A small card may be only its head.
+- **A card's ground is a scene**, one of Nina's pictures, cut at the card's `focus` and darkened at the edges only; the widgets on it are transparent. `view.scene` and `view.focus` in `plugin.yaml`.
+- On it: the icon in a round disc, the title, one line, and the controls in one row beneath. A tap on the head opens the expanded card (20.5).
+- The order is the person's (settings, 20.9), then `view.order`. Fixed slots, `region:` and the space for navigation are gone **[owner]**; how navigation is hosted beside the cards is worked out later.
+- An earlier text of this section had a grid of six or eight cells without scrolling. That was my invention and is withdrawn.
 
 ### 20.5 Opening, docking, closing
 
@@ -834,7 +836,7 @@ Everything not listed here is Live's behaviour and Live's numbers.
 |---|---|---|---|
 | 1 | Her picture at the right, the cards at the left | her picture at the left | the car's screen as it is accepted |
 | 2 | A button for each plugin in the top bar, and the time at its right | a tab for each page; the clock on Home | the owner |
-| 3 | Home is a grid of what fits, six cells or eight, and which cards show can be set | one column that scrolls, every card in a fixed order | the owner; 336 pixels of height |
+| 3 | Which cards show on Home, and in what order, can be set | every card, in a fixed order | the owner |
 | 4 | Four glyphs | five | 400 pixels |
 | 5 | One writer of the record, IVI Experience; a request names the revision it was made against | any screen writes, the last write wins; a write with `rev` is refused when stale | three parties in place of one process; Live's own safer form |
 | 6 | The cross closes the card and stops nothing | the cross stops the radio | a press of an encoder closes; closing and stopping must be two things |
@@ -854,7 +856,7 @@ Everything not listed here is Live's behaviour and Live's numbers.
 4. A card the person opened and does not use goes back to Home after 180 s; a touch or an encoder on it starts the time anew.
 5. A request of IVI Core made against an old revision is refused with the record as it is; a claim with an older number is ignored; a late answer of IVI Core changes nothing (the tests the reference implementation has today, extended).
 6. Nina stopped: the cards open by hand, the top bar shows the stack, nothing opens by itself. Shown with a test plugin that has an unasked event (the counter with a timer that rings): with her running its card comes, with her stopped it does not.
-7. A plugin installed while the System UI runs, by the car's installer into its own folder: its button, its card if a cell is free, its settings card. The weather is the first plugin with a settings presentation (the person's yes).
+7. A plugin installed while the System UI runs, by the car's installer into its own folder: its button, its card on Home, its settings card. The weather is the first plugin with a settings presentation (the person's yes).
 8. On the host, with the counter under five names: a fifth card pushes out the one in front longest ago.
 9. While a call has the screen (the rig's audio stand-in), a claim is docked.
 10. With the driving context's stand-in at moving or not known, text cannot be typed in settings; at parked it can.
