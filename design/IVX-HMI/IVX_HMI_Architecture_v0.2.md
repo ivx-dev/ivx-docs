@@ -702,19 +702,19 @@ One record says what is open and what is in front. IVI Experience is its only wr
 
 | Part | Size | What |
 |---|---|---|
-| Top bar | 910 by 64 with Nina's panel, 1280 by 64 without | **one row of buttons that scrolls sideways** **[owner]**: Home, one for each plugin that has a view, settings last; and the clock. With Nina made small, also her circle and microphone (below) |
+| Top bar | 910 by 64 with Nina's panel, 1280 by 64 without | **Home and the plugins' buttons in one row that scrolls sideways, and the time at the right. Nothing else** **[owner, 24 December]**: no volume, no mute, no microphone. With Nina made small, also her bubble (below) |
 | Cards' area | under the top bar: 910 by 336 with Nina's panel, 1280 by 336 without (890 by 326 and 1260 by 326 inside the margins) | Home, or the card in front over the whole of it, or settings. Nothing else **[owner]** |
-| Nina's panel | 370 by 400 at the right, the full height | her picture over the whole of it and **nothing of the System UI on it**: no strip with her name, no button of ours **[owner]**. On her picture, drawn by her own view: microphone, voice, a home icon, the button that makes her small; the glyphs on its left edge |
+| Nina's panel | 370 by 400 at the right, the full height | **Nina Live's face card, ported as it is** **[owner, 24 December]**, and nothing of the System UI on it. On her picture: at the top left her bubble (it pulses while she listens, grey while she sleeps), her name, her state in a word (asleep, awake …) and the flag with the number of surprises; at the top right `mic`, `voice`, home and the gear for settings; below, her hint and the last turns. The glyphs on its left edge (20.7) |
 
 The space that Home kept for navigation is gone in this iteration, with its slot and its tile: the cards take the whole of Home **[owner]**. How navigation is hosted beside the cards is worked out later. The fixed slots of today's Home (navigation, media, vehicle, three for context) and the `region:` word in `plugin.yaml` go.
 
 **A button in the top bar has three looks:** not open, open (a mark under it), in front (filled). So the top bar alone always shows the stack, also when Nina's panel is hidden or she is not running.
 
-**The row of buttons scrolls; nothing is cut and there is no "more"** **[owner, 23 December, in place of my icons-only correction]**. A button is the plugin's icon and title, as a tab of Nina Live; they stand in the order of `view.order`, Home first, settings last. Measured on the demo image (ivx-image), the bar has about 520 pixels for the row with Nina's panel open, which holds three such buttons: the rest is reached by scrolling the row. When the Home button is scrolled out of sight, **the home icon on Nina's picture** goes to Home.
+**The row of buttons scrolls; nothing is cut and there is no "more"** **[owner]**. A button is a tab of Nina Live: the plugin's icon and a **short** title, one word where there is one ("Radio", not "Internet radio") **[owner, 24 December]**; `view.title` is at most 12 characters and the check refuses a longer one. They stand in the order of `view.order`, Home first. When the Home button is scrolled out of sight, the home button on Nina's picture goes to Home; her gear goes to settings (20.9), which has no button in the row.
 
-**Nina made small** **[owner]**: her part of the screen is gone, the top bar and the cards' area are the full 1280, and the top bar gains at its right end a round circle that stands for her and a microphone that pulses while she listens and is grey while she sleeps. A tap brings her back. What the microphone shows comes from her state as her side tells it, never from a guess (§5.1).
+**Nina made small** **[owner]**: her part of the screen is gone, the top bar and the cards' area are the full 1280, and the top bar gains, left of the time, her bubble as on her picture: it pulses while she listens and is grey while she sleeps. A tap brings her back. What it shows comes from her state as her side tells it, never from a guess (§5.1). Making her small is the one button on her picture that Nina Live does not have **[owner, 23 December: "we can add button to minimize her"]**.
 
-The volume and mute buttons of today's top bar are not in the owner's description of it ("the plugin buttons scrollable and some time, and that's about it"); the left dial is the volume. They stay until the owner has said.
+**The volume is not on the screen** **[owner, 24 December: "zoom plus minus make no sense, same as mute"]**: it is the left dial's (§6.1), and in the emulator two stand-in keys. Not ported from her face card, with the reason: the QR and the phone button (pairing with Nina Pocket, not in the car) and the line to write to her (no keyboard for a driver).
 
 ### 20.4 Home
 
@@ -791,7 +791,7 @@ As in Nina Live:
 
 **[owner]** "Nina settings have section for authentication and a plugin, and some Nina cards for character selection and sound … When plugin installed, plugin card added in the setting scrollable panel, and plugin configure button bring the user to this panel."
 
-One page in the cards' area, one column that scrolls, opened by the gear in the top bar. It is not part of the stack and has no glyph; leaving it brings back what was there before.
+One page in the cards' area, one column that scrolls, opened by the gear on Nina's picture, as in Nina Live; while she is small or not running, by a press and hold on the Home button. It is not part of the stack and has no glyph; leaving it brings back what was there before.
 
 | # | Card | Whose |
 |---|---|---|
@@ -833,7 +833,7 @@ Everything not listed here is Live's behaviour and Live's numbers.
 | # | In the car | In Nina Live | Why |
 |---|---|---|---|
 | 1 | Her picture at the right, the cards at the left | her picture at the left | the car's screen as it is accepted |
-| 2 | A button for each plugin in the top bar | a tab for each page | the owner |
+| 2 | A button for each plugin in the top bar, and the time at its right | a tab for each page; the clock on Home | the owner |
 | 3 | Home is a grid of what fits, six cells or eight, and which cards show can be set | one column that scrolls, every card in a fixed order | the owner; 336 pixels of height |
 | 4 | Four glyphs | five | 400 pixels |
 | 5 | One writer of the record, IVI Experience; a request names the revision it was made against | any screen writes, the last write wins; a write with `rev` is refused when stale | three parties in place of one process; Live's own safer form |
