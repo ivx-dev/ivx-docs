@@ -700,13 +700,15 @@ One record says what is open and what is in front. IVI Experience is its only wr
 
 | Part | Size | What |
 |---|---|---|
-| Top bar | the full width | Home, **one button for each plugin that has a view** **[owner]**, settings, volume, clock |
+| Top bar | 910 wide with Nina's panel, 1280 without | Home, **one button for each plugin that has a view** **[owner]**, settings, volume, clock |
 | Cards' area | 890 by 326 with Nina's panel, 1260 by 326 without | Home, or the card in front, or settings |
 | Nina's panel | 370 by 400 at the right | her picture over the whole panel, no title strip above it; the microphone and voice buttons and the button that makes her small lie on her picture **[owner]**; the glyphs on its left edge |
 
 The space that Home kept for navigation is not used in this iteration: the cards take the whole of Home **[owner]**. The fixed slots of today's Home (navigation, media, vehicle, three for context) and the `region:` word in `plugin.yaml` go.
 
 **A button in the top bar has three looks:** not open, open (a mark under it), in front (filled). So the top bar alone always shows the stack, also when Nina's panel is hidden or she is not running.
+
+**A plugin's button is its icon alone, 56 wide; the one in front shows its title beside the icon.** Measured on the demo image (ivx-image), the bar has about 520 pixels for buttons with Nina's panel open: buttons with titles hold three plugins, icons hold eight. The buttons stand in the order of `view.order`. With more than eight plugins the eighth place is a button "more" that shows all plugins with their titles in the cards' area; it is named here and not built in this iteration.
 
 ### 20.4 Home
 
@@ -834,7 +836,7 @@ After a restart of IVI Experience the stack is empty and Home shows: nothing rem
 4. Turning the right encoder past the last open card reaches Home.
 5. A spoken request brings its card to the front unless the person is using another card at that moment; something unasked only adds a glyph when a card is in front or the car moves.
 6. Closing a card stops nothing; stopping the radio is the radio's stop.
-7. Home has six cells, eight without Nina's panel; what does not fit is reached from the top bar.
+7. Home has six cells, eight without Nina's panel; what does not fit is reached from the top bar. The top bar's buttons are icons; only the one in front has its title.
 8. The right dial no longer tunes the radio while cards are moved between; that comes back later as a sub-mode.
 9. The times: 8 s, 20 s, none; a docked answer lives ten minutes.
 
