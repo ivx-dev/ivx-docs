@@ -22,6 +22,8 @@ System concept, subsystem designs, ADRs and specifications for Intelligent Vehic
 | IVX-VAL | Integration & Validation Strategy | [design](design/IVX-VAL/) | Cross-repository (proposed) |
 | IVX-IMP | Implementation Roadmap | [design](design/IVX-IMP/) | Cross-repository (proposed) |
 
+**Stable points.** [M0](baselines/M0.md), 23 December 2026: the commit of every repository that carries the tag `M0`, what was shown at that point and what was not.
+
 ## Document baseline
 
 | Document | Revision | Status | Priority | Remaining effort |
