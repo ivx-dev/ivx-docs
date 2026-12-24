@@ -906,6 +906,39 @@ Everything not listed here is Live's behaviour and Live's numbers.
 
 **Of the encoders, two choices are mine and the owner may turn them:** the left encoder pressed on a card that is up docks it (the opposite of expanding, on the same control), and turning the right encoder past the last open card reaches Home. And one consequence: while the right dial moves between cards it does not tune the radio (§6.1's matrix); that comes back as a sub-mode of the dial.
 
+
+### 20.11a The left pane: a second side window, the mirror of Nina's
+
+**[owner, 24 December 2026, evening]** "It's first example when we can divide the screen in the 3 areas ... the basic my proposition is to mirror Nina's own screen on the left ... for dedicated application ... it can be also collapsible", for the film and the radio now and for navigation and Android Auto later; "this layout should be coordinated with IVI experience. So if user collapsed navigation and did something on the screen, when his deed is finished, the navigation are back. But with the video, it's different strategy. If user collapsed the video, he just wanted the sound but not video on the screen." The sizes, the two kinds of occupant and the order of the steps below are my proposal, put to him the same evening and not yet answered point by point.
+
+**What is there already.** Nina's panel is a process of its own with a Wayland window of its own; the System UI is agl-compositor's shell client and places that window by `agl_shell` (float, position) at the rectangle its layout manager gives, under the contract `ivx.persona/1` (place, applied). The left pane is the same thing on the other side.
+
+**The rectangles** (1280 by 400). Both side panes have the full height; the top bar and Home are between them.
+
+| Left pane | Nina | Pane | Top bar and Home | Nina's panel |
+|---|---|---|---|---|
+| none | open | | 910 | 370 |
+| none | small | | 1280 | |
+| open | open | 455 by 400 | 455 | 370 |
+| open | small | 640 by 400 | 640 | |
+
+With a pane open Home is one column of the compact cards it has already (they are about 440 wide today) and scrolls; a card opened stands in the middle. The occupant's own card is not on Home while it has the pane.
+
+**Nothing is said on the screen about any of it.** No dialogue, no hint, no line of explanation: opening an application that asks for the pane puts it there; the small button in the pane's corner, the mirror of Nina's, folds it away while the application runs on, and its button in the top bar keeps the mark of an open one; a tap there brings it back; the cross ends it.
+
+**Experience decides, the layout manager only measures.** Whose the pane is and whether it is folded are answers of the experience rules (L8), in the form the dials have; the layout manager turns three facts (a pane or none, folded or not, Nina open or small) into the rectangles above. One application has the pane at a time.
+
+**What happens to a folded pane is the occupant's kind, said in its `plugin.yaml`:**
+
+| Kind | Example | Folded by the person |
+|---|---|---|
+| `returns` | navigation, Android Auto | comes back by itself when what the person turned to is finished: the card they opened is closed, or Home has not been touched for some seconds; and at once when the occupant has something that cannot wait (a turn ahead) |
+| `stays` | the film, the radio | stays folded until the person brings it back: they wanted the sound and not the picture. The sound goes on |
+
+A fold that the system made (the film while the car moves) ends when its cause ends. What "finished" is in seconds and in scenes is the rules' to fix and to walk.
+
+**Two kinds of occupant, one contract of rectangles.** (1) A presentation of a plugin drawn in the System UI's window, as a card is: the film and the radio first. (2) A window of another process, placed as Nina's is (`ivx.persona/1` generalized): navigation, Android Auto, and the film as its rehearsal. Not known yet: how agl-compositor sizes the window of an application that does not speak our contract (`set_app_split` knows one level of two windows; `set_app_scale`), and how large Android Auto's picture must be; both are tried before they are promised.
+
 ### 20.12 Shown when
 
 1. Two plugins on Home in the emulator's guest; each expanded by its top bar button, by a tap and by the left key; the top bar marks both.
