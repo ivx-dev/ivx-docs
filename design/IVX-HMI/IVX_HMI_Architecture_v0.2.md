@@ -756,6 +756,18 @@ The space that Home kept for navigation is gone in this iteration, with its slot
 - The order is the person's (settings, 20.9), then `view.order`. Fixed slots, `region:` and the space for navigation are gone **[owner]**; how navigation is hosted beside the cards is worked out later.
 - An earlier text of this section had a grid of six or eight cells without scrolling. That was my invention and is withdrawn.
 
+**The rows of Home (owner, 24 December 2026, afternoon).** "We need a bit adjustment for the collapsed cards on the home screen. 1. Weather - one liner on top. Move weather icon to row front. 2. Radio - half width - left column - reduce size. 3. Climate - right column - just numbers - driver/passenger seats. 4. Third row: Agenda/Timer. Both half width. 5. Fourth row: News / Video. 6. Other plugin small cards reachable by scrolling."
+
+| Row | Left half | Right half |
+|---|---|---|
+| 1 | the weather's one line across the whole width, its icon at the front of the line | |
+| 2 | Radio, smaller than before | Climate: numbers only, the driver's seat and the passenger's |
+| 3 | Agenda | Timers |
+| 4 | News | Videos |
+| then | every other plugin's small card, two to a row, by scrolling | |
+
+The order is one table in IVI Core's Home and not a number in each plugin; a plugin the table does not name comes after, by its number in the ledger. **A card that is not in the image leaves no hole (my ruling):** the cards keep this order and flow two to a row, so an image without Agenda and Videos shows Radio and Climate, then Timers and News, then the rest. Expanded cards and panels are not changed by this.
+
 ### 20.5 Opening, docking, closing
 
 As Nina Live's wide layout does it; the third column says where the car differs.
