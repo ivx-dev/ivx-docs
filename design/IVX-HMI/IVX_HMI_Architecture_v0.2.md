@@ -795,6 +795,8 @@ As Nina Live's wide layout does it; the third column says where the car differs.
 
 **The Agenda opens Live's page (owner, 24 December 2026).** "Calendar panel - is HTML rendering called from agenda icon. It's Google Calendar port, so we keep it like this. From agenda we have also task and her notes ... Basically agenda expanded card meets HTML. Everything should work, but backend." The calendar is not a plugin of its own in the shell: the Agenda's small card is on Home, and opened it is Live's own page, the calendar, her tasks and her notes. Until the Google plugin is ported each of them shows Live's own empty or not-signed-in state.
 
+**The radio and the film, open: controls left, content right (owner, 24 December 2026, on the candidate image).** "Radio and video still have vertical design. We need to switch them to horizontal design, otherwise nothing is visible, especially on the video. ... we need possibility to expand video to the full home frame. We cannot do it to the full screen, and it's not really needed ... The controls should be on the left side and video or radio cards on the right." Both open cards have a narrow left column of controls and, to its right, the film or the stations' cards; no head of ours, only the cross. The film's expand button gives it the whole frame: the place of a panel, under the top bar and beside Nina's panel, which both stay.
+
 ### 20.6 Attention and focus
 
 **In Nina Live her mind does not open cards.** She calls a tool; her core makes that tool's card and opens it; the last one wins and nothing is weighed. A failed or refused tool shows nothing. A plugin cannot ask to be shown. The car keeps exactly this and puts a wire where Live has one process:
