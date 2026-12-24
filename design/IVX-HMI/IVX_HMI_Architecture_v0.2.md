@@ -664,6 +664,23 @@ Qt GRPC is in the image and, since 23 December, its generators are in the SDK (`
 
 Until the first plugin runs in this form, the radio stays on its first wire (the Go host, HTTP on a Unix socket, JSON packets to the audio service), and no further convention is built on it. The lifecycle ownership above holds on either.
 
+### 19.3 Web cards: a plugin's view as HTML (owner's decision of 24 December 2026)
+
+The owner, after a day of native ports of Nina Live's cards: "We start porting Nina Live, but we stop it halfway. We are in the prototype and purity is not a luxury we can afford. I propose to add web view to our system, and just move the Nina plugins as is on the web rendering. We are not rendering everything, we are rendering just particular views for plugin in HTML." And on the wire: "HTTP/JSON wires is permitted. We still have to stream it over tipc/theia, because otherwise we will do the big mess of ports and endpoints, and we have already addressing scheme working out." The plan below was accepted the same day, to be built without a measurement first, the weather as the first card ("it doesn't have proper graphic … we redesign weather plugin from Nina Live, render it html").
+
+| Point | Rule |
+|---|---|
+| What stays native | The shell (top bar, plugin buttons, the Frame, dials, layout and focus), Nina's persona window, and the views built before this day (radio, climate, news, "What and why"). No further native port of a Live card is begun |
+| A second kind of view | A plugin's view is a library (section 19.2) or `web`: a `web/` folder with the card's HTML and scripts. IVI Core shows it in a web view inside the native Frame, so the Frame's states, the Plugins card, the top-bar button, the dial's mark, expand and collapse are one for both kinds. The generator scaffolds either |
+| The engine | Qt WebEngine, in the emulator image first. A web view for each card, one profile, one renderer process for all; if the engine will not share it, all web cards in one page. A page that dies is loaded again by IVI Core |
+| Files | Served by IVI Core from the plugin's installed folder under a scheme of our own. They do not cross Theia |
+| Network | A page has none: every request but its own scheme is refused. No process of ours listens on a port for a card |
+| Data | IVI Core hands the page its plugin's state as JSON and takes its calls, and reaches the plugin's node by the ledger's address, instance = plugin id. A page reaches its own plugin's node and no other. A plugin with a typed model uses that model's state and operations as JSON. A card whose half lives with Nina and speaks Live's own routes uses two generic messages of the shared model (a call with its answer, an event; a path and a JSON body, bounded, in pieces when large) |
+| What is given up | The JSON of a card is not checked when it is built: a card and its node that disagree are found when they run. This relaxes section 19.2's "no JSON, no HTTP" for web cards and for nothing else; it stays in force between our own processes otherwise |
+| Not decided here | The bench boards (the Pi 4 has 4 GB and no screen to test on; the Radxa has 8 GB), a product image, and the licence under which Live's card code is carried in a public repository |
+
+A first estimate, given to the owner before the decision and not measured in the car: the engine about 150 to 250 MiB once; a card 5 to 12 MiB in a shared renderer, 1 to 3 MiB as an element of one page, 30 to 50 MiB with a renderer of its own. Live's whole page was measured at about 55 MiB in a desktop browser. The numbers of the first image with the engine replace these when they are there (subject ivx-web-cards).
+
 ## 20. Cards: Home, the expanded card, the stack and settings (owner's direction of 23 December 2026)
 
 **Status: proposed by ivx-controller from the owner's direction; to be read by the owner.** Lines marked **[owner]** are the owner's words of 23 December; lines marked **[choice]** are mine where neither those words nor Nina Live gave an answer. The description of Nina Live that this was made from is nina-controller's (subject s-1b002603, `steps/step1-live-cards.md`); what a plugin's three panels are is the plugin specification (subject s-249cf2bd).
