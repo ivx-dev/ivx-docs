@@ -463,11 +463,11 @@ flowchart LR
   H -->|volume / mute under the applied binding| A
   A -->|confirmed base gain and mute| H
   A <-->|enforce / observe| W[AGL / WirePlumber / PipeWire]
-  E -. future ontology ports .-> M[Metis Director]
+  E -. future ontology ports .-> M[Experience composition of L8]
   A -. future audio domain ports .-> M
 ```
 
-Future target: L8 contributes activity and attention rules; the audio domain contributes compatibility and resource semantics. Concrete observations are upcast through shared ontology ports and composed by Metis Director. Admitted decisions are downcast into typed AUD requests, with confirmed outcomes returned as observations. Linear resources may represent exclusive conversational capture or bounded shared playback eligibility. The exact ontology, rule placement and authority handoff remain open. No duplicated semantic writer: migrate a covered decision only after equivalent contract tests and explicit ownership transfer. AUD retains independent identity checks, privacy, expiry, enforcement, reconciliation and native recovery; define Director outage behavior before migration. No semantic result constitutes an actual graph acknowledgement.
+Future target: L8 contributes activity and attention rules; the audio domain contributes compatibility and resource semantics. Concrete observations are upcast through shared ontology ports and composed by L8's own linear-logic composition, which is not Nina's Director (owner, 24 December 2026; [IVX-EXP Foundation §6.2](../IVX-EXP/IVX_Experience_Foundation_v0.1.md#62-l8-is-a-composition-of-its-own-owners-decision-of-24-december-2026)). Admitted decisions are downcast into typed AUD requests, with confirmed outcomes returned as observations. Linear resources may represent exclusive conversational capture or bounded shared playback eligibility. The exact ontology, rule placement and authority handoff remain open. No duplicated semantic writer: migrate a covered decision only after equivalent contract tests and explicit ownership transfer. AUD retains independent identity checks, privacy, expiry, enforcement, reconciliation and native recovery; define Director outage behavior before migration. No semantic result constitutes an actual graph acknowledgement.
 
 ### 19.2 Initial event wiring contract
 
@@ -538,7 +538,7 @@ Open after this increment, in this order:
 
 **The Metis adapter seam (AUD-EXP-P08).** Semantics are chosen in three places of the policy core and nowhere else: admission (granted, delayed or denied), the action a rule maps to (duck, pause, replace, delay, deny) and the suspension pass. Everything around them stays native and is never delegated: identity, token, epoch and binding checks, expiry, the confirmation and pause bounds, enforcement through the backend, reconciliation and the second-writer rule. On the L8 side the seam is the `Experience` interface, which already receives the audio observation.
 
-Handing one decision to the Metis Director takes four steps, and the first candidate is the delay rule for a request into a paused role:
+Handing one decision to the experience composition (L8's own rules; "the Director" in the steps below means that composition, not Nina's Director) takes four steps, and the first candidate is the delay rule for a request into a paused role:
 
 1. **Shadow.** The Director computes the same decision from the observations. AUD logs any disagreement; the native rule stays the writer.
 2. **Equivalence.** The tests and mutations that cover the rule run against the Director-backed decision and still pass.

@@ -10,9 +10,9 @@ IVX Experience is Layer 8 of the IVX software stack. It represents the current u
 
 L8 is an explicit architectural component, not a collection of launcher callbacks. It receives observations and intentions, determines admissible experience transitions and exposes a current experience projection. It does not render pixels, manage plugin processes or own functional service state.
 
-The long-term direction is to express experience domain rules using Metis linear logic, composed through the Metis Director and shared ontology ports. Concrete domains upcast events and intentions into abstract semantic ports. The ontology supplies the common vocabulary and admissibility relationships; the Director executes composed logic. L8 remains the owner of the experience-domain definition even when its reasoning executes within the Director. Do not introduce a competing permanent imperative policy engine.
+The direction is to write the experience domain's rules in Metis linear logic, as **a composition of L8's own** (owner's decision of 24 December 2026, §6.2). It has its own ontology of the user experience, its own built image certified with the car, and it runs on the IVX side. It is not part of Nina's Director and no decision of L8 passes through it. Its inputs arrive as plain facts from its host: the car's state, requests to show a card, audio focus, a person's touch, a plugin attaching or leaving. Nina is one more requester among them, and she is told the result through her port. L8 remains the owner and the only writer of the experience-domain decision. Do not introduce a second permanent policy engine beside it.
 
-This is a proposed evolution of EXP v0.2, particularly EXP-P01/P05 and the existing L6 independence model. Nina is intended as a mandatory logical component. Track the presenter, Pi loop, Metis Director and Semantic World separately for supervision and health. Independent delivery remains subject to UCM compatibility and recovery policy. Production dependency, offline operation and failure policies require coordinated EXP/SW/AI review. The initial prototype uses a local deterministic implementation, not a claim that the target Metis integration is operational.
+This replaces the earlier direction of this section (rules "composed through the Metis Director" of Nina, and the owner's ruling of 22 December read that way), which the owner withdrew on 24 December: "Sorry for previous ruling, I didn't realize its role in the car." Nina stays a mandatory installed component (HMI-ADR-031); the experience logic no longer depends on her process at all, so losing her presenter, model, Pi loop, Director or the network leaves L8 deciding as before. The initial prototype uses a local deterministic implementation in C++ (the reference, §3), not a claim that the composition is operational.
 
 ## 2. Component boundaries
 
@@ -25,12 +25,13 @@ flowchart TD
   H -->|Prepare and present| C
   H -->|Applied or failed acknowledgement| X
   H --> A[AGL shell adapter and native compositor]
-  D[Domain observations and intentions] -. Future ontology ports .-> M[Metis Director within Nina]
-  N[Pi agentic loop and Semantic World] -. Semantic inputs .-> M
-  X <-. Future experience domain composition .-> M
+  D[Car state, card requests, audio focus, touch] -. Facts from the host .-> R[Experience composition: linear-logic rules of L8]
+  X <-. Decides by .-> R
+  N[Nina: her Director, model and port] -. A request like any plugin's .-> X
+  X -. The record, as a reading on her port .-> N
 ```
 
-Arrows are logical contracts, not process topology. The target Director executes L8 domain rules; the diagram does not imply two simultaneous policy writers.
+Arrows are logical contracts, not process topology. The experience composition is L8's own rule engine and the only writer of the screen and focus record; Nina's Director judges her own deeds and writes nothing of the screen. The two exchange messages only.
 
 | Component | Ownership |
 |---|---|
@@ -38,7 +39,8 @@ Arrows are logical contracts, not process topology. The target Director executes
 | L7 System UI | Gesture interpretation, registry-driven launcher, layout, rendering, actual presentation/input acknowledgement |
 | IVI Core | Discovery, trusted plugin loading, readiness, lifecycle, presentation descriptors and feature generations |
 | AGL | Native surface composition, positioning and actual window focus |
-| Nina / Metis | Agentic proposals, semantic reasoning and future composed execution of experience rules |
+| Nina | What she does and says: her own deeds, judged by her own Director as in Nina Live. Toward L8 she is a requester (a card she wants shown, an attention claim) and a reader of the record. She executes no experience rule |
+| Experience composition (Metis runtime, IVX side) | The execution of L8's rules: admission in the car's state, who is in front, what becomes of what was displaced, who holds the sound |
 | Domain services | Actual functional state, authorization and execution outcomes; audio/capture authority stays with IVX-AUD |
 
 ## 3. First implementation: minimal L8
@@ -101,7 +103,7 @@ These are architectural seams, not requests to implement empty subsystems or fre
 
 | Extension | Future direction |
 |---|---|
-| Decision implementation | Replace the local reference logic with an adapter to the Metis Director; preserve one authoritative decision writer and observable contract |
+| Decision implementation | Replace the local reference logic with L8's own linear-logic composition (§6.2), hosted on the IVX side; preserve one authoritative decision writer and observable contract |
 | Ontology ports | Map concrete typed events, intentions and results into shared abstract vocabulary; define provenance, scope, freshness and downcast bindings |
 | Activity model | Concurrent activity lifecycles, interruption, restoration and user intent |
 | Attention | Admissibility, bounded claims, visual/input resource arbitration and human-factors constraints |
@@ -109,9 +111,9 @@ These are architectural seams, not requests to implement empty subsystems or fre
 | Audio and capture | Semantic coordination with authoritative audio/capture owners; no direct L8 grants |
 | Semantic World | Freshness-qualified beliefs and context, distinct from confirmed service observations and authorization |
 | Plugin composition | Admitted domain rules and ontology bindings; verify compatibility and prevent competing resource owners |
-| Failure and recovery | Director/LLM/Core/service failure distinctions, bounded reconciliation, epoch handoff and approved degraded behavior |
+| Failure and recovery | Composition host/Core/service failure distinctions (Nina's Director, model and loop are no longer on L8's path), bounded reconciliation, epoch handoff and approved degraded behavior |
 
-The exact ontology, port signatures, linear resources, rule precedence, audio/activity focus policy and runtime integration are intentionally deferred. When introducing Metis, run the same selection contract tests against the new implementation; compare observable decisions and acknowledgements, then switch ownership explicitly. Never silently fall back to an imperative engine for actions requiring unavailable semantic authorization.
+The exact ontology, port signatures, linear resources, rule precedence, audio/activity focus policy and runtime integration are intentionally deferred. When introducing the composition, run the same selection contract tests against the new implementation; compare observable decisions and acknowledgements, then switch ownership explicitly. Never silently fall back to an imperative engine for actions requiring unavailable semantic authorization.
 
 ### 6.1 From selection order to claims (ruling of 22 December 2026)
 
@@ -138,6 +140,52 @@ The reference decides by explicit selection order (§3). The attention reducer o
 
 **Tests that come with it:** the existing reference and System UI scenarios unchanged; a requester deferred behind an explicit selection, then expiring unapplied; a call taking the presentation from an explicit selection, the person selecting something else, and the call not returning until a new call; a constraint denying an explicit selection; the winner's feature removed and the cut recomputed; the same cut in every delivery order giving the same winner.
 
+
+### 6.2 L8 is a composition of its own (owner's decision of 24 December 2026)
+
+The owner, to revisor, who works the car's ontology, and confirmed to the controller with the order to change this documentation: "On IVI Experience L8: this part is not innate to Nina. We use linear logic to simplify rather complicated interworking of parts. So first we do the simple implementation in linear logic, connect it to the Nina port just in case to inform Nina what's happening, but as for me it's completely separate composition which automates experience part. No need to go through director on Nina. Sorry for previous ruling, I didn't realize its role in the car. So basically we need kind of ontology on the user experience, and we do the ruling through linear logic, and we get the input from the car states, requests for visualizing the cards, audio focus, and whatever is entering there."
+
+**Why it is the simpler cut** (revisor's reading, accepted):
+
+| Point | What it settles |
+|---|---|
+| Its own image | Nina's Director is opened from her personality's image. Experience rules placed there would ship inside an installable character and go down with her dialogue. A composition of L8's own has its own image, certified with the car |
+| Loss of Nina | The experience logic must survive losing the model, the Pi loop or the network (22 December). A composition that never touches Nina's process has that without further work |
+| Ownership | L8 owns the experience-domain definition (§1). An ontology of its own is that ownership made concrete |
+| The language fits | What is in front and who holds the sound are each one resource: one holder at a time, handed over and given back. A rule consumes the focus from one thing and gives it to another, so two things cannot be in front at once |
+
+**The one risk and its discipline: each fact has one writer.** Two engines must be told the same car (what sounds, what is open, the car's state). So:
+
+- The experience composition is the only writer of the screen and focus record (HMI §20.1, §20.10).
+- Nina's requests enter it as inputs like any other plugin's, with no path of their own. She never decides the screen.
+- Nina is told the result through her port, as a reading. This is more than a courtesy: her rules already read what is in front of the person and what plays, which is how "pause it" or "close that" finds its target. The feed is built properly from the start.
+- L8 decides what is in front and what sounds. Nina decides what she does and says.
+
+**The ontology, small:**
+
+| Part | Holds |
+|---|---|
+| Things that ask for attention | a card, an audio source, Nina's panel, an alert |
+| Places | in front, docked, Home |
+| Audio states | playing, lowered, paused |
+| The car's states | parked, started, driving (and not known, taken as driving) |
+| Inputs, each a plain fact from the host | the car's state; a request to show a card; an audio focus request or change; a person's touch (open, dismiss, Home); a plugin attaching or leaving |
+| State | what is in front, what is docked, who holds audio focus, whether Nina's panel shows |
+| Conclusions | put up, dock, withdraw, grant or lower the sound, return to Home; one event to Nina's port |
+| Class tables | kinds of claim and their rank (a person's request over a plugin's own idea, urgent over plain); which kinds are withheld while driving |
+
+Priorities come from an explicit table and never from weights, so the same input always gives the same screen. The claim rules of §6.1 stand as written and become rules of this composition.
+
+**Order of work:**
+
+1. Port what exists. `Reference.cpp` decides three things today: which presentation is selected, Home, and whether Nina's panel shows. Exactly those are written as rules and held equal to the C++ on recorded cases, before ownership moves (§6, L8-P07).
+2. The cards: the claim and the record of HMI §20.10 are the composition's input and output.
+3. Audio focus, which the audio service reports today (IVX-AUD §19). The audio service keeps its own authority and enforcement.
+4. The reading on Nina's port.
+
+**Where it lives:** in ivx-hmi beside `experience/`, not in Nina's ontology repository. revisor writes the ontology, the rules and their traces; the IVX side hosts the engine.
+
+**Open:** how the rule engine (a C library) is embedded in the Experience class or beside it, as a node with its own address in the ledger (HMI §20.10) or linked in; this is an IVX decision, not yet taken. Whether any ranking would lean on the runtime's weighted choice: it must not (the table above). Nothing here is built yet.
 
 ## 7. Engineering acceptance
 
@@ -173,6 +221,10 @@ Entry 2026-12-21, the first executable L8.
   - Denial reasons use feature IDs, not display names.
   - The `external` kind is accepted by L8, but L7 acknowledges it as failed until the compositor work (UI-P07).
   - No Metis adapter yet; the contract tests are meant to run against it before ownership switches.
+
+### 24 December 2026 — L8 as its own composition
+
+The owner withdrew the direction "experience rules run in Nina's Director" and decided a separate linear-logic composition for L8 (§6.2; §1, §2 and §6 changed with it). No code changed: the reference stays the only decision writer. L8-P07's "replaceable through the boundary" now means replaceable by that composition. The same change is recorded in UX Architecture §5.2, Orchestration EXP-P01, IVX-AUD §19 and the Practice Review's decision 5.
 
 ### 22 December 2026 — Merged host reference
 
