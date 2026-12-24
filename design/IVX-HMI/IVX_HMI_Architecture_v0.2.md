@@ -693,6 +693,8 @@ The owner, after a day of native ports of Nina Live's cards: "We start porting N
 
 A first estimate, given to the owner before the decision and not measured in the car: the engine about 150 to 250 MiB once; a card 5 to 12 MiB in a shared renderer, 1 to 3 MiB as an element of one page, 30 to 50 MiB with a renderer of its own. Live's whole page was measured at about 55 MiB in a desktop browser. The numbers of the first image with the engine replace these when they are there (subject ivx-web-cards).
 
+**The address a page names to YouTube (owner, 24 December 2026).** YouTube's player refuses a page that names no address (its "Error 153"). The owner: "yes, localhost:8770 is fine for YouTube." So the System UI's unit sets `IVX_PAGES_ADDRESS=http://localhost:8770/`, the address Nina Live's own page has on a desktop. It names nobody and no place.
+
 ## 20. Cards: Home, the expanded card, the stack and settings (owner's direction of 23 December 2026)
 
 **Status: proposed by ivx-controller from the owner's direction; to be read by the owner.** Lines marked **[owner]** are the owner's words of 23 December; lines marked **[choice]** are mine where neither those words nor Nina Live gave an answer. The description of Nina Live that this was made from is nina-controller's (subject s-1b002603, `steps/step1-live-cards.md`); what a plugin's three panels are is the plugin specification (subject s-249cf2bd).
