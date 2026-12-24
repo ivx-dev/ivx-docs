@@ -223,6 +223,17 @@ Proposed confirmation categories for design review: informational read; reversib
 
 Separate vehicle identity, occupant/user profile, Nina account/persona, paired phone and service identity. Do not assume the driver is the only person speaking. Scope permissions and saved facts to a profile and, where relevant, vehicle. Profile switch revokes observations, ephemeral grants, cards, mic sessions and pending confirmations, then loads only authorized persistent context.
 
+**Who is speaking, by seat (owner's decision of 24 December 2026).** "The driver is owner, the right side passenger is visitor, the back rear side are guests. So we have rather directed mic in the head unit. We always know that it's driver or right side passenger, and if not, it's a guest. Even fallback if it's not fully defined, it's right passenger or rear passenger."
+
+| Where the turn is heard from | The role it carries to her Director |
+|---|---|
+| The driver's side | owner |
+| The front passenger's side | visitor: the middle role of her table as shipped (her core's word for it today is `member`) |
+| Neither of the two | guest |
+| Not determined | never the owner: the front passenger's role when the microphone places it at the front, a guest's otherwise |
+
+The direction comes from the head unit's directional microphone through the audio service (IVX-AUD), which states it with each captured turn; nothing else decides it and her model does not guess it. Her core takes it as the seat a turn came from and gives the seat's role to every deed and every yes of that turn. Her model is told which seat spoke, so that "warmer" with no zone named is the speaker's own zone. Nothing new of rules comes with this: the three roles and what each may ask are her Director's, as in Nina Live. Until this is wired, every turn is the owner's (the state on 24 December); in the emulator, which has no such microphone, a stand-in says the seat and says the driver's unless it is told otherwise. A touch on the screen is not covered by this and stays the owner's.
+
 Proposed policy inventory: microphone capture indicator and consent; local versus cloud ASR/LLM/TTS options; logging/transcription opt-in; memory categories and retention; deletion/export; connected phone contacts/messages scopes; location history; diagnostics without raw conversation; encryption at rest/in transit; account logout; offline behavior. Specific defaults, retention durations and actual Nina storage mechanics require a separate privacy decision and source inspection. Do not claim cloud-free operation or persistence without evidence.
 
 Offline capabilities are independently classified: on-device Nina features supported by actual compute/software, network-backed features unavailable, native radio/media and relevant local navigation remain independent. Pi 4 may use CPU or permitted remote inference; Q6A accelerator access is unverified. When Nina is down, L8 and native controls work; a visible persona may display unavailable but cannot pretend to listen.
