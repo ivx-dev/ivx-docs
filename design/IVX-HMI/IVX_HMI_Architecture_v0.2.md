@@ -789,6 +789,8 @@ As Nina Live's wide layout does it; the third column says where the car differs.
 
 **What "its thing" is.** A plugin's state says whether something of its goes on (one field, `active`, in the shared stamp beside `link`): the radio while it plays, starts, waits or is paused by the car (what goes on again by itself keeps its card); stopped by the person or by Nina it is not. A docked card lives while `active` is true and leaves at once when it becomes false; a card whose plugin was never `active` while it was open (an answer, a forecast) leaves ten minutes after it was last up. This is Live's rule, said once for every plugin where Live has it per kind of card.
 
+**Two expanded cards on the wide, low screen (owner, 24 December 2026, afternoon).** "Weather was designed for vertical screen. Now header takes quarter of screen. Remove Icon | Weather from header, only close cross on the right part. Squeeze weather calendar that it mostly on screen. 2. Radio - slight redesign in two columns - control on the left and station cards on the right." So an expanded card may be without a head of ours, keeping only the close cross at the right over its content; the weather is the first, and its days and graph are made to fit mostly within 400 high. The radio, open, has its controls in a left column and the stations' cards in a right one.
+
 ### 20.6 Attention and focus
 
 **In Nina Live her mind does not open cards.** She calls a tool; her core makes that tool's card and opens it; the last one wins and nothing is weighed. A failed or refused tool shows nothing. A plugin cannot ask to be shown. The car keeps exactly this and puts a wire where Live has one process:
