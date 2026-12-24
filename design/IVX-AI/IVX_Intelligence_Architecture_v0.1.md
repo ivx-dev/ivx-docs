@@ -228,9 +228,11 @@ Separate vehicle identity, occupant/user profile, Nina account/persona, paired p
 | Where the turn is heard from | The role it carries to her Director |
 |---|---|
 | The driver's side | owner |
-| The front passenger's side | visitor: the middle role of her table as shipped (her core's word for it today is `member`) |
+| The front passenger's side | guest ("visitor" is to be read as Nina Live's guest: the owner, the same day) |
 | Neither of the two | guest |
-| Not determined | never the owner: the front passenger's role when the microphone places it at the front, a guest's otherwise |
+| Not determined | guest: never the owner |
+
+So there are two roles in the car, the driver's and everybody else's; her table's middle role (`member`) is given to no seat.
 
 The direction comes from the head unit's directional microphone through the audio service (IVX-AUD), which states it with each captured turn; nothing else decides it and her model does not guess it. Her core takes it as the seat a turn came from and gives the seat's role to every deed and every yes of that turn. Her model is told which seat spoke, so that "warmer" with no zone named is the speaker's own zone. Nothing new of rules comes with this: the three roles and what each may ask are her Director's, as in Nina Live. Until this is wired, every turn is the owner's (the state on 24 December); in the emulator, which has no such microphone, a stand-in says the seat and says the driver's unless it is told otherwise. A touch on the screen is not covered by this and stays the owner's.
 
