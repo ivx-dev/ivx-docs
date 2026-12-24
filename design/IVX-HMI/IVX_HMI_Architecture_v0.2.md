@@ -845,6 +845,9 @@ Everything not listed here is Live's behaviour and Live's numbers.
 | 9 | Text in settings only when the car is known to be parked; a settings card for which cards show on Home | no such thing | driving; the owner |
 | 10 | Not there: the stage (videos, photos, the forecast large), the upright layout with a card over her picture | there | not for a driver; one layout |
 | 11 | Nina's own cards (timers, agenda, routines, "What I am doing and why") and her settings cards are plugins to IVI Core: a view of the catalog that IVI Core loads, and a node that her core serves. One mechanism for every card | her own page draws them | the owner, 24 December: "Nina owns presenter, but IVI Core gets the views … we don't really need multiple data paths" |
+| 12 | A card's warning line ("Stand-in: not a real forecast", "not this car's air") stands on the tiles' dark ground | Live's `.warn` is text straight on the scene | over a bright scene the line could not be read, and it is the line that says a value is not real |
+| 13 | The dial's mark on a card is Live's outline for a pointed card (`.pointed`, 2 px in her accent) | Live has no dials; the outline marks the card its Configure button jumped to | one rule for both uses |
+| 14 | The dials reach the System UI as messages on Theia from a source node, never through a window's keyboard | no dials | two windows of two processes share the screen; a dial works whichever was touched last |
 
 **Of the encoders, two choices are mine and the owner may turn them:** the left encoder pressed on a card that is up docks it (the opposite of expanding, on the same control), and turning the right encoder past the last open card reaches Home. And one consequence: while the right dial moves between cards it does not tune the radio (§6.1's matrix); that comes back as a sub-mode of the dial.
 
