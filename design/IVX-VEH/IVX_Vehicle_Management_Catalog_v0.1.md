@@ -41,13 +41,16 @@ look things up in answered questions about the car precisely; the Car Manual plu
 
 ## 2. What every plugin of the catalogue keeps to
 
-These are decisions that exist already; the catalogue adds none.
+These are decisions that exist already, but for the first three rows: on 25 December 2026 the owner decided that
+the Climate plugin talks to KUKSA directly. Carrying every signal of a domain over into our own transport is worth
+it only for what the experience layer and Nina's picture of the car need, and that is not a whole domain. §2.1 says
+what this asks of a plugin.
 
 | Rule | Where it comes from |
 |---|---|
-| A plugin never connects to the Databroker. The Vehicle Observer is the one reader; the capability gateway in the same process is the one writer of a target value | IVX-VEH-001 VEH-P16, §6 |
-| A plugin asks for a named, typed capability ("set this zone to 22 degrees"), never for a signal path. Which paths a capability touches is the gateway's knowledge | IVX-VEH-001 §6 |
-| What this vehicle can do is read from the gateway at run time, never listed in the plugin. No answer is "not known" and is refused as such | IVX-VEH-001 §6, first capability |
+| A vehicle management plugin that owns a domain of signals is connected to the Databroker itself, for that domain and nothing else: it reads its branch and writes its targets. Climate is the first (decided); the same for the other domain plugins is expected and to be confirmed (§8). The Vehicle Observer stays the one source of the car's state (speed, gear, readiness) and of what Nina's picture of the car holds | owner, 25 December 2026; changes IVX-VEH-001 VEH-P16 for these plugins |
+| A domain has one owner. Everybody else (Nina, a scene of Cabin Experience, another plugin, a card) asks the owning plugin for a named, typed capability ("set this zone to 22 degrees") over our own transport, and never writes the domain's signals beside it. No process tells another anything through a VSS value | IVX-VEH-001 VEH-P16 (this half is unchanged), §6 |
+| What this vehicle can do is found out at run time (which stations answer, which targets a provider takes), never listed in the plugin. No answer is "not known" and is refused as such | IVX-VEH-001 §6, first capability |
 | A request is settled by what the vehicle then reports (asked, confirmed, refused, not seen, overtaken by a hand), never by the echo of the target | IVX-VEH-001 VEH-P07 |
 | Missing, stale and unknown are kept apart from a value; nothing is shown as zero or as off because it was not heard | IVX-VEH-001 VEH-P03, P04 |
 | Profiles, memories, programmes and scenes are named sets in the car's one profile, the account's. A name may be a person's ("Anna's seat"); it is only a name. Nothing is kept per person or per seat, and a seat is never read for who sits in it | owner, 25 December 2026, keeping the ruling of 24 December |
@@ -55,6 +58,18 @@ These are decisions that exist already; the catalogue adds none.
 | The additional functionality is made of the standard capabilities. A profile, a programme or a scene is data the plugin keeps and a sequence of ordinary requests; it needs no signal of its own. Where it does need one, the signal is named as an extension and belongs to Vehicle Integration | this document |
 | One image for the emulator and the lab rig. In the emulator the vehicle's stand-in answers; on the rig the FlexRay gateway does | owner, 24 December 2026 |
 | Voice first. Every function of a plugin is reachable by Nina's tools; the card shows the state and offers the few things a hand wants | HMI 20.11a |
+
+### 2.1 What the direct connection asks of a plugin
+
+What the observer and the capability gateway did for Climate until now does not go away; it moves into the plugin.
+
+| Matter | What it takes |
+|---|---|
+| The same care in every plugin | Connection, subscription, the difference between a value and "not heard", a request settled by the vehicle's report, behaviour when the Databroker starts anew: one library that every domain plugin links, made from the gateway's code. Not written again in each plugin |
+| Two writers | The gateway's three climate paths go when the plugin writes them. A signal has one writer |
+| Access | A plugin's connection carries a token for its own branch. The image's tokens today are AGL's development tokens, of which one may set everything: on the emulator and the rig that is as before, and it is named here so that it is not forgotten when a plugin can be installed from a server: a plugin that arrives later gets no connection to the vehicle without a token cut for it |
+| Tests | A plugin's own test now needs a Databroker, or a stand-in for one, on the build machine |
+| The web view | A card drawn as a page talks to its plugin as every card does. A page never talks to the Databroker |
 
 ## 3. How it is layered
 
@@ -64,21 +79,20 @@ These are decisions that exist already; the catalogue adds none.
         gateway + mapper  ------------------------------
               |                 vehicle signals -> VSS 6.0 paths
         KUKSA Databroker
-          |          ^
-          | read     | target values
-   Vehicle Observer  Capability gateway        (one process, the only one connected)
-          |          ^
-          | typed ports (observations)  |  named capabilities
-          v          |
-   +--------- vehicle management plugins ---------+
-   | Climate  Seats  Doors & Windows  Mirrors     |   each: service node + view + Nina's tools
-   | Cabin Lighting  Exterior Lighting  Wipers    |   additional functionality lives here
-   | Occupancy   Onboard Debugger                 |
-   +----------------------------------------------+
-          |                         |
-   Cabin Experience           Vehicle Integration
-   (scenes across plugins)    (what this vehicle has; extensions beyond VSS)
+          |                         ^ |
+          | read                    | |  each domain plugin: its own branch, read and set
+   Vehicle Observer                 | v
+   (the car's state; Nina's   +--------- vehicle management plugins ---------+
+    picture of the car)       | Climate  Seats  Doors & Windows  Mirrors     |  each: service node + view +
+          |                   | Cabin Lighting  Exterior Lighting  Wipers    |  Nina's tools; the additional
+          | typed ports       | Occupancy                                    |  functionality lives here
+          v                   +----------------------------------------------+
+   State Management, L8, Nina          ^ named capabilities, over our own transport
+                                       |
+                 Nina's tools, Cabin Experience (scenes across plugins), the cards
 
+   Vehicle Integration: what this vehicle has; extensions beyond VSS; the mapping
+   Onboard Debugger: its input is the platform's diagnostic service (Theia), which talks to the vehicle
    Car Manual: no vehicle signal; the manual as a data package; asked by Nina and by the Onboard Debugger
 ```
 
@@ -109,7 +123,7 @@ catalogue does not mean a given vehicle lets it be set.
 ### 5.1 Climate
 
 **State today: built, for a simulated vehicle only** (`plugins/hvac`, plugin id 3): the driver's and the front
-passenger's temperature and the driver's fan can be set through the gateway; Nina's tools `hvac_now`, `hvac_set`,
+passenger's temperature and the driver's fan can be set, today through the capability gateway and from now on by the plugin's own connection (§2); Nina's tools `hvac_now`, `hvac_set`,
 warmer, cooler, fan. Tested with the vehicle's stand-in and the simulator; not run on a vehicle or the rig.
 A setting the car keeps for itself (fixed) or says nothing of (not known) is refused by the plugin and not handed on
 (ivx-hmi `1f6d695`, 25 December 2026).
@@ -233,10 +247,16 @@ its version. On the lab rig this is where the FlexRay matrix meets the catalogue
 
 The plugin that reads what the car says is wrong with it, explains it and looks into it.
 
+**Its input is the diagnostic service (owner, 25 December 2026).** The plugin does not connect to the vehicle. The
+platform's diagnostic service (Theia) does, and the plugin works with that service: the fault codes, what belongs to
+each, and the operations the service offers. The codes and their meaning are specific to a car, as the manual is;
+the owner supplies the codes. The VSS signals below are the second source: what the vehicle already publishes as
+signals.
+
 | | |
 |---|---|
-| Signals, all read only | `Vehicle.Diagnostics.DTCCount`, `DTCList`; `Vehicle.Service.IsServiceDue`, `DistanceToService`, `TimeToService`; `Vehicle.IsBrokenDown`; the `IsDefect` of every lamp; `IsError` and `IsWarning` of the assistance systems (ABS, ESC, TCS, EBA, EBD, cruise control, lane departure, obstacle detection, driver monitoring); wiper drive faults; `Chassis.*.Brake.PadWear`; `Powertrain.TractionBattery.ErrorCodes`, `StateOfHealth`; `Powertrain.Transmission.ClutchWear`; `Vehicle.ControlUnit.*.Health.*` (66 signals: network, power, temperature, load and software supervision of each control unit) |
-| Not in this catalogue | The OBD branch of earlier VSS versions is absent from 6.0 as installed: fault codes arrive as the list above; freeze frames and live OBD values would be an extension |
+| VSS signals, all read only | `Vehicle.Diagnostics.DTCCount`, `DTCList`; `Vehicle.Service.IsServiceDue`, `DistanceToService`, `TimeToService`; `Vehicle.IsBrokenDown`; the `IsDefect` of every lamp; `IsError` and `IsWarning` of the assistance systems (ABS, ESC, TCS, EBA, EBD, cruise control, lane departure, obstacle detection, driver monitoring); wiper drive faults; `Chassis.*.Brake.PadWear`; `Powertrain.TractionBattery.ErrorCodes`, `StateOfHealth`; `Powertrain.Transmission.ClutchWear`; `Vehicle.ControlUnit.*.Health.*` (66 signals: network, power, temperature, load and software supervision of each control unit) |
+| Not in the VSS catalogue | The OBD branch of earlier VSS versions is absent from 6.0 as installed. Freeze frames and the detail of a fault come from the diagnostic service, not from a signal |
 | Beside the vehicle | The unit's own faults: what the platform's supervisor and diagnostics hold about our own software. The same plugin can show both, kept apart |
 | Additional | **Explains**: a fault code in plain words, how serious, whether to drive on. **Researches**: looks the fault up, first in the Car Manual (§5.12), then, if the owner allows it, outside; keeps a history of faults with the car's state when each appeared, so that "it happens when cold" can be seen |
 | To settle | What leaves the car when a fault is researched outside (the code, the model of the car; never the vehicle's number). It reads and tells; it clears no fault and resets nothing |
@@ -328,6 +348,7 @@ said.
 
 | # | Question |
 |---|---|
+| 0 | The direct connection to the Databroker is decided for Climate. Is it the rule for every plugin that owns a domain of signals (Seats, Doors & Windows, Mirrors, the lights, Wipers, Occupancy)? This document assumes yes |
 | 1 | Doors: do locking, unlocking and opening belong to this unit at all, or only showing what is open and the windows? |
 | 2 | Exterior lights and wipers: set from the unit, or shown only (with faults said)? |
 | 3 | Occupancy: which personal signals may be read: identity, gaze and head position, attention and fatigue, heart rate? |

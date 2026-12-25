@@ -37,7 +37,7 @@ This is a proposed contract architecture. It does not assert that a real vehicle
 | VEH-P13 | Q6A and Pi 4 SHALL conform to common contracts while reporting target-specific availability. |
 | VEH-P14 | Reconnect and recovery SHALL invalidate sessions and reject replay, duplicate commands and stale observations. |
 | VEH-P15 | No hard-real-time performance, homologation or formal AUTOSAR conformance is claimed for IVX. |
-| VEH-P16 | One IVX component, the Vehicle Observer, is connected to KUKSA; every other IVX process receives vehicle state from it on typed ports. No IVX process uses the Databroker to tell another IVX process anything. A direct reader beside the observer is a named exception (owner's decision of 23 December 2026). |
+| VEH-P16 | One IVX component, the Vehicle Observer, is connected to KUKSA; every other IVX process receives vehicle state from it on typed ports. No IVX process uses the Databroker to tell another IVX process anything. A direct reader beside the observer is a named exception (owner's decision of 23 December 2026). **Changed for vehicle management plugins on 25 December 2026 (owner):** a plugin that owns a domain of signals, Climate first, is connected itself for that domain, reading and setting; the observer stays the one source of the car's state and of Nina's picture of the car; the second sentence of this rule stands unchanged. See [IVX-VEH-002](IVX_Vehicle_Management_Catalog_v0.1.md) §2. |
 
 ## 3. Layer ownership and system context
 
@@ -86,7 +86,7 @@ SITL shall exercise a synthetic gateway feed through the same mapper, pinned VSS
 | A component needs a vehicle value | It declares a `receiver` port on the observer's interface for that value and gets the typed observation with its evidence; it does not get a Databroker credential |
 | A component needs to tell another one something | A port between the two in the model. Never a write to the Databroker that the other one subscribes to |
 | A consumer that needs a signal at the source's own rate and volume, for which the observer would only be a relay (position for navigation is the example) | A direct read-only client, as a named exception: listed here with its VSS paths, with a read grant for exactly those paths, and with no write |
-| A request toward the vehicle (a comfort setting) | Through the capability gateway (§6), which is the only writer of a target value; read-only on a live vehicle until its gate |
+| A request toward the vehicle (a comfort setting) | Through the capability gateway (§6), which is the only writer of a target value; read-only on a live vehicle until its gate. From 25 December 2026: by the plugin that owns the domain, over its own connection (IVX-VEH-002 §2); the gateway keeps no path that a plugin writes |
 | The simulated gateway in a test | A provider of the Databroker on the build machine or in the emulator's rig; outside this rule, as the real gateway is |
 
 Exceptions granted: none yet. Navigation's position is the expected first one and is granted when a navigation component exists.
