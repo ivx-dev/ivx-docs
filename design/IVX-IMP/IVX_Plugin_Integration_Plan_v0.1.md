@@ -210,3 +210,5 @@ Ruled by ivx-controller on nina-controller's reading of this plan; they change t
 - **Lamps and wipers:** shown only; nothing of IVX switches them.
 - **Updates:** an update of nina-car comes as one bundle with every registered plugin (a row of the ledger whose package the image's list installs); a plugin the bundle does not have is switched off with a sentence; no layer keeps old plugins alive. The update module's plan is theia's.
 - **Nina's microphone** is routed through the audio service; the switch goes into an image when the way is built and counted.
+- **Navigation:** `IVX_NAVIGATION` is on unconditionally and navigation goes into the ordinary image ("unconditionally on. We adding it to the image"). The maps bundle is a thing of its own beside the image file. Unchanged: the position is read for navigation only and written to no log; destinations, history and tracks are not kept.
+- **M1** is closed ([baselines/M1.md](../../baselines/M1.md)).
