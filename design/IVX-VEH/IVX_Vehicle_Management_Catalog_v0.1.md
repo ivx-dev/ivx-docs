@@ -48,7 +48,7 @@ what this asks of a plugin.
 
 | Rule | Where it comes from |
 |---|---|
-| A vehicle management plugin that owns a domain of signals is connected to the Databroker itself, for that domain and nothing else: it reads its branch and writes its targets. Climate is the first (decided); the same for the other domain plugins is expected and to be confirmed (§8). The Vehicle Observer stays the one source of the car's state (speed, gear, readiness) and of what Nina's picture of the car holds | owner, 25 December 2026; changes IVX-VEH-001 VEH-P16 for these plugins |
+| A vehicle management plugin that owns a domain of signals is connected to the Databroker itself, for that domain and nothing else: it reads its branch and writes its targets. Each signal domain has exactly one owner (owner, 25 December 2026); Climate is the first to be built so. The Vehicle Observer stays the one source of the car's state (speed, gear, readiness) and of what Nina's picture of the car holds | owner, 25 December 2026; changes IVX-VEH-001 VEH-P16 for these plugins |
 | A domain has one owner. Everybody else (Nina, a scene of Cabin Experience, another plugin, a card) asks the owning plugin for a named, typed capability ("set this zone to 22 degrees") over our own transport, and never writes the domain's signals beside it. No process tells another anything through a VSS value | IVX-VEH-001 VEH-P16 (this half is unchanged), §6 |
 | What this vehicle can do is found out at run time (which stations answer, which targets a provider takes), never listed in the plugin. No answer is "not known" and is refused as such | IVX-VEH-001 §6, first capability |
 | A request is settled by what the vehicle then reports (asked, confirmed, refused, not seen, overtaken by a hand), never by the echo of the target | IVX-VEH-001 VEH-P07 |
@@ -65,7 +65,7 @@ What the observer and the capability gateway did for Climate until now does not 
 
 | Matter | What it takes |
 |---|---|
-| The same care in every plugin | Connection, subscription, the difference between a value and "not heard", a request settled by the vehicle's report, behaviour when the Databroker starts anew: one library that every domain plugin links, made from the gateway's code. Not written again in each plugin |
+| The same care in every plugin, written once | The care moves into the plugin, and code is not duplicated (owner, 25 December 2026). Connection, subscription, the difference between a value and "not heard", a request settled by the vehicle's report, behaviour when the Databroker starts anew: one library that every domain plugin links, made from the gateway's code. Not written again in each plugin |
 | Two writers | The gateway's three climate paths go when the plugin writes them. A signal has one writer |
 | What a vehicle takes | Beforehand the Databroker says that a path exists, that it can be set, its bounds and allowed words. It cannot be asked whether anybody in this vehicle carries a setting out; the first request shows it. So "this car can" has three answers: not in this car, possible, refused when asked |
 | One writer, checked | It is no longer so by construction. Each plugin declares the paths it sets in one list, and the build's check refuses a path that two may set |
@@ -350,7 +350,6 @@ said.
 
 | # | Question |
 |---|---|
-| 0 | The direct connection to the Databroker is decided for Climate. Is it the rule for every plugin that owns a domain of signals (Seats, Doors & Windows, Mirrors, the lights, Wipers, Occupancy)? This document assumes yes |
 | 1 | Doors: do locking, unlocking and opening belong to this unit at all, or only showing what is open and the windows? |
 | 2 | Exterior lights and wipers: set from the unit, or shown only (with faults said)? |
 | 3 | Occupancy: which personal signals may be read: identity, gaze and head position, attention and fatigue, heart rate? |
