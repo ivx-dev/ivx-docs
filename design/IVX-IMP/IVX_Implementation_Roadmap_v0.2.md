@@ -8,7 +8,7 @@
 | Priority | **Medium** as a document; **P0** for its initial repository and verification bootstrap |
 | Governing authority | [System Concept v0.6](../../system/IVX-SYS-001/), [Software Stack v0.4](../IVX-SW/IVX_Software_Stack_v0.4.md) |
 | Engineering inputs | [Platform v0.1](../IVX-PLT/IVX_Platform_and_Deployment_v0.1.md), [Experience v0.2](../IVX-EXP/IVX_Experience_Orchestration_v0.2.md), [HMI v0.2](../IVX-HMI/IVX_HMI_Architecture_v0.2.md), [Audio v0.1](../IVX-AUD/IVX_Audio_Architecture_v0.1.md), [Intelligence v0.1](../IVX-AI/IVX_Intelligence_Architecture_v0.1.md), [Connectivity v0.1](../IVX-CON/IVX_Connectivity_v0.1.md), [Vehicle v0.1](../IVX-VEH/IVX_Vehicle_Integration_v0.1.md) |
-| Proposed coordination | `ivx` pins integrations; `ivx-docs` holds approved contracts; code and image owners remain in their respective repositories |
+| Proposed coordination | `ivx` integrates the mains and records the commits of each run (until 23 December 2026 it pinned them; third-party sources stay pinned); `ivx-docs` holds approved contracts; code and image owners remain in their respective repositories |
 | Targets | Raspberry Pi 4 development/reference; Radxa Dragon Q6A (QCS6490, 8 GB) product prototype; desktop/host deterministic simulation |
 | Revision character | Proposed sequencing, ownership, repository layout, CI gates, exit criteria and risk register |
 
@@ -25,7 +25,7 @@ Only then expand the common service backbone to real FM radio, media, Bluetooth 
 
 ## 2. Verified GitHub snapshot versus intended system
 
-**Evidence checked 22 December 2026** (this replaces the 20 December snapshot, which described the repositories before the M0 work landed): the `ivx-dev` organization's default-branch trees and workflow runs. Nine repositories exist. Every one of them has a `host.yml` workflow: `ivx-dev/.github` holds the shared reusable workflow and the others call it at a pinned commit, on push to `main`. The exact source set is the lock in ivx [`manifests/sources.lock.json`](https://github.com/ivx-dev/ivx/blob/main/manifests/sources.lock.json). Nina's persona presenter is built outside the organization, in [nina-ai-dev/nina-car](https://github.com/nina-ai-dev/nina-car). No IVX image build or board boot of an IVX image is part of this inventory.
+**Evidence checked 22 December 2026** (this replaces the 20 December snapshot, which described the repositories before the M0 work landed): the `ivx-dev` organization's default-branch trees and workflow runs. Nine repositories exist. Every one of them has a `host.yml` workflow: `ivx-dev/.github` holds the shared reusable workflow and the others call it by commit, which GitHub requires, on push to `main`. The exact source set is the lock in ivx [`manifests/sources.lock.json`](https://github.com/ivx-dev/ivx/blob/main/manifests/sources.lock.json). Nina's persona presenter is built outside the organization, in [nina-ai-dev/nina-car](https://github.com/nina-ai-dev/nina-car). No IVX image build or board boot of an IVX image is part of this inventory.
 
 | Repo | Existence observed | Current source state | Proposed responsibility and first substantive commit |
 |---|---|---|---|
@@ -56,7 +56,7 @@ Nina/Metis/Pi and Perotheia/Theia upstream repositories are **external dependenc
 
 ## 3. Proposed workspace and per-repository layouts
 
-Maintain **multi-repo source ownership** with `ivx` as a small pinned integration manifest and orchestration entry point; do not make `ivx` a monolithic shadow copy of the others. A workspace checkout may look like:
+Maintain **multi-repo source ownership** with `ivx` as a small integration record and orchestration entry point (third-party entries are pins; entries of our own repositories follow their `main`, moved by `scripts/lock-mains`, the owner's decision in force since 23 December 2026); do not make `ivx` a monolithic shadow copy of the others. A workspace checkout may look like:
 
 ```text
 ivx-workspace/                           # developer checkout, not a new repo
@@ -100,11 +100,11 @@ ivx-workspace/                           # developer checkout, not a new repo
 └── ivx-firmware/                         # proposed: ESP32 control/display firmware
 ```
 
-All example directory names are **suggested**, not existing paths. Avoid nested Git repositories as implicit dependencies: `ivx` locks remote URLs and immutable commit SHAs, bootstrap materializes separate checkouts, and CI verifies the manifest against an explicit schema. Each implementation repo is independently testable, licensable and releasable. The image layer consumes tagged immutable source artifacts, not arbitrary developer worktrees.
+All example directory names are **suggested**, not existing paths. Avoid nested Git repositories as implicit dependencies: `ivx` records remote URLs and full commit SHAs (pins for third-party sources, the commits of the mains for our own repositories), bootstrap materializes separate checkouts, and CI verifies the manifest against an explicit schema. Each implementation repo is independently testable, licensable and releasable. The image layer consumes tagged immutable source artifacts, not arbitrary developer worktrees.
 
 ### 3.1 Manifest contract (proposed)
 
-Each manifest entry has `name`, `remote`, `sha`, `role`, optional `license_evidence`, `compatibility`, `target` and `source_kind`. A `sha` is an immutable full hash. Upstream AGL release, BSP layer, Qt, Theia and Nina revisions require their **own** explicit lock entries and legal/technical reviews. PR CI may test a changed head SHA in a **temporary candidate lock** without mutating main/release manifests.
+Each manifest entry has `name`, `remote`, `sha`, `role`, optional `license_evidence`, `compatibility`, `target` and `source_kind`. A `sha` is an immutable full hash. Upstream AGL release, BSP layer, Qt, Theia and Nina revisions require their **own** explicit lock entries and legal/technical reviews. (The proposal of a temporary candidate lock in PR CI is withdrawn: there are no pull requests, 25 December 2026.)
 
 ```yaml
 # ILLUSTRATIVE only. No SHA values fabricated; unresolved entries fail release validation.
@@ -170,7 +170,7 @@ The graph is a **proposed** dependency map, not calendar scheduling. Receiver li
 
 | Milestone | Workstream and tangible deliverable | Dependencies | Exit gate (no “done” without evidence) |
 |---|---|---|---|
-| **M0 — Engineering foundation** | Pin source inventory and docs; create minimal toolchain/format rules, manifest validator, shared contracts scaffold, host simulator runner, CI; record hardware inventory | Candidate source lock, API v0.1 and SEC v0.1 | CI on every push to `main` of each initial code owner runs lint/build/unit; pinned checkout produces identical dependency SHAs; simulated golden trace reproducible; all M0-AC01–07 below PASS |
+| **M0 — Engineering foundation** | Pin source inventory and docs; create minimal toolchain/format rules, manifest validator, shared contracts scaffold, host simulator runner, CI; record hardware inventory | Candidate source lock, API v0.1 and SEC v0.1 | CI on every push to `main` of each initial code owner runs the build and the quick tests in about five minutes, the long suites run periodically; two clean checkouts of one commit of `ivx` build from the same commits and give the same traces (third-party sources are pinned, our own repositories are taken at `main`, and `manifests/sources.lock.json` records which commits a run used); simulated golden trace reproducible; all M0-AC01–07 below PASS. (Wording of 25 December 2026; it replaces "runs lint/build/unit; pinned checkout produces identical dependency SHAs", under which the candidate of 23 December was shown.) |
 | **M1 — Usable desktop cockpit** | Qt/QML shell, L8 reducer/activity manager, fake radio/volume/settings, fake dial + face ack, persona placeholder independent of Nina; one scripted card. Added 22 December 2026: `webradio`, the first complete feature (service, mpd backend, Qt view plugin, focus from the audio service), ported from nina-live's internet radio as the first plugin of the plugin model (IVX-HMI v0.2: WASM module, Qt view, system part, one `plugin.yaml`); system tests on the emulator image | M0 | HMI-T02–04 and EXP-T01–07, T15–18, T32–33 pass in host test tiers; native still usable with agent absent |
 | **P1 — Pi platform reference** | Boot and measure the Pi 4 AGL Vimba reference candidate, panel/touch/USB/audio/unit inventory; select compositing/launcher policy; collect existing HAL source | Physical Pi4 and image | Pi portion of SW T1 and PLT-T01–03 documented; no unsupported blanket Q6A claim |
 | **P2 — Q6A metadata/bring-up** | Independently verify Radxa/Qualcomm layer ownership, firmware/license and graphics kernel+DTB; minimal image, then Qt panel/USB | BSP and vendor evidence | `bitbake -p` and controlled build; boot log and 1280×400 panel/touch test and Q6A portion of SW T1 and PLT-T01–03 before passing G2 |
@@ -180,13 +180,15 @@ The graph is a **proposed** dependency map, not calendar scheduling. Receiver li
 | **M5 — Projection and packages** | Separate approved CarPlay and Android Auto receiver evaluation; Theia process/OTA experimental service, journaled signed package recovery | CON vendor access, PLT/Theia target constraints | SW T4/T6. Each receiver independently passed; test both reversible and irreversible migrations with power cuts; one restart owner |
 | **M6 — Product prototype decision** | Integrate Q6A image and native+Nina+phone+vehicle ecosystem; platform latency, audio acoustics, security/privacy, licensing, hardware evidence | M0–M5, P1/P2 and G0–G5 evidence, product dependencies resolved | Full SW T1–T7 and subsystem acceptance matrix, per-board reports, zero P0 architectural defects, signed reproducible release candidate |
 
+**EXP-T33 in M1's gate (25 December 2026, the reviewer's ruling).** L7 and L8 are one process in ivx-hmi by the design's decision, so "L7 crashes" has no separate case to run. L8's half passes (ivx-hmi `//experience:screen_lost_test`). The row of the G1 ledger reads "not applicable as written", with this sentence; it does not hold G1 open.
+
 ### 5.0 M0 mandatory acceptance criteria — SITL-first
 
 These criteria are mandatory for G0 in addition to the existing VAL-G0 requirements. They supersede any conflicting implementation-tooling suggestions in this roadmap. M0 establishes an executable engineering foundation, not a finished cockpit. M1 remains the usable desktop cockpit milestone.
 
 | ID | Mandatory criterion | Required acceptance evidence |
 |---|---|---|
-| M0-AC01 | Production application and cockpit implementation uses C++ and native Qt Quick/QML. No PyQt, PySide or Python cockpit prototype as a substitute. Python is permitted for Artheia, tooling, fixtures and test orchestration. | Build and launch a minimal native C++/QML host smoke application; review dependency graph and source ownership. |
+| M0-AC01 | Production application and cockpit implementation uses C++ and native Qt Quick/QML. No PyQt, PySide or Python cockpit prototype as a substitute. Python is permitted for Artheia, tooling, fixtures and test orchestration, on the build machine only: nothing Python is in an image or runs in a guest or on a board. | Build and launch a minimal native C++/QML host smoke application; review dependency graph and source ownership. |
 | M0-AC02 | Bazel/Bzlmod is the primary application build and test entry point. Pin Bazel, toolchains, dependencies and generator inputs. Qt-specific CMake integration is permitted only behind a documented Bazel entry point; no independently maintained second application build. BitBake remains responsible for AGL images. | Clean locked checkout builds and tests via Bazel in CI; record exact commands, versions and artifact hashes. |
 | M0-AC03 | Artheia .art models from the reviewed IVX-API baseline are the interface source of truth. Generate and compile typed interfaces through the build; do not hand-create competing schemas or silently alter the contract. | Validate models, generate types, compile producer and consumer, run compatibility and negative contract tests; record model and generated descriptor hashes. |
 | M0-AC04 | Integrate the pinned Theia runtime as a Bazel module and demonstrate a real host runtime path between typed components. Verify the actual upstream rig/generator API at the pinned revision rather than assuming documentation examples work. | Build and execute a minimal typed request/result path using Theia; record runtime revision and configuration. An in-process fake alone does not satisfy this criterion. Preserve local typed runtime evidence; additionally one Theia supervisor with two independently restartable children SHALL exchange generated RemoteCodec/Protobuf over actual AF_TIPC per PLT-COM-T01. Report remote NOT_RUN/BLOCKED separately; no local fallback. |
@@ -210,13 +212,15 @@ M0 additionally requires [PLT-COM-T01–T07](../IVX-PLT/IVX_Communication_and_Pr
 
 **Do not postpone provider access, firmware rights, physical wiring or legal review until the “projection milestone.”** Their evidence, not just code, controls project feasibility.
 
-## 6. CI design — establish real gates before the first implementation PR
+## 6. CI design — merge consistency on every push
 
-**Inventory rechecked 22 December 2026.** ivx-docs has three workflows (radio model, service profile, validation register). Each implementation repository calls the shared `host.yml` from `ivx-dev/.github` at a pinned commit and runs it on push to `main`; ivx also has an image preflight workflow and ivx-experience a nightly stress run. Open: required-check settings, and any CI on a target image or board. A host run cannot qualify board boot or audio.
+**Inventory rechecked 22 December 2026.** ivx-docs has three workflows (radio model, service profile, validation register). Each implementation repository calls the shared `host.yml` from `ivx-dev/.github` at a pinned commit and runs it on push to `main`; ivx also has an image preflight workflow and ivx-experience a nightly stress run. Open: any CI on a target image or board (required-check settings are no longer sought: without pull requests there are none, 25 December 2026). A host run cannot qualify board boot or audio.
 
-The following implementation workflows are proposals. Pin reusable workflows and local callers to reviewed revisions with minimum permissions. Keep credentials and signing keys out of untrusted PRs.
+The following implementation workflows are proposals. Pin reusable workflows and local callers to reviewed revisions with minimum permissions. Keep credentials and signing keys out of untrusted runs.
 
-### 6.1 PR checks and merge gate
+**Amended 25 December 2026 (the owner's decisions of 22 to 24 December):** work is committed straight to `main`, without pull requests, and closing M0 does not change that. Nothing blocks a push. The run on a push is a merge-consistency check of about five minutes; the long suites run periodically or by hand; a red `main` is mended at once by whoever broke or first saw it. Where the tables below say "PR", read "push to `main`"; where they say "merge gate" or "merge-blocking", read "mended at once when red". The classes of evidence stay as they are.
+
+### 6.1 Checks on a push to `main` (written as PR checks and a merge gate; see the amendment above)
 
 | CI class | Trigger / scope | Required evidence |
 |---|---|---|
@@ -231,11 +235,11 @@ The following implementation workflows are proposals. Pin reusable workflows and
 | **Security** | Auth/profile/IPC/network/deployment changes | Negative permission tests, fuzz/sanitizer runs where feasible, secret scan, SAST/SBOM, restricted bridge tests |
 | **Release integration** | Pinned manifest PR and promotion | Exact-source checkout, targeted builds, contract suite, artifact hashes, package license/binary manifests, signed release candidate after approval |
 
-**Gate distinction:** host policy simulator and parse checks can be merge-blocking from M0. Hardware, OTA and approved receiver tests initially appear as **required milestone evidence with an explicit BLOCKED state** rather than a misleading successful CI tick. Before M6 product release, all declared mandatory hardware/phone/receiver tests must pass in their proper tier, not be waived because runners are unavailable.
+**Gate distinction:** host policy simulator and parse checks run on every push from M0 (not merge-blocking: see the amendment above). Hardware, OTA and approved receiver tests initially appear as **required milestone evidence with an explicit BLOCKED state** rather than a misleading successful CI tick. Before M6 product release, all declared mandatory hardware/phone/receiver tests must pass in their proper tier, not be waived because runners are unavailable.
 
 ### 6.2 Workflow and runner architecture
 
-Proposed local callers: `.github/workflows/pr.yml` (format, unit and contracts), `integration.yml` (manifest-triggered compatibility), `nightly.yml` (extended simulation, sanitizers, fuzz corpus and SBOM) and `release.yml` (tagged protected environment; manual approval for signing and promotion). Version reuse contracts from `ivx-dev/.github/.github/workflows/` **after implementation**, pinning referenced revision rather than tracking mutable main. Restrict default `GITHUB_TOKEN` to `contents: read`, `pull-requests: read` and minimal write permissions for the exact publication step.
+Proposed local callers (the committed ones are each repository's `host.yml`, on push to `main` and on a schedule; no `pr.yml` exists): `.github/workflows/pr.yml` (format, unit and contracts), `integration.yml` (manifest-triggered compatibility), `nightly.yml` (extended simulation, sanitizers, fuzz corpus and SBOM) and `release.yml` (tagged protected environment; manual approval for signing and promotion). Version reuse contracts from `ivx-dev/.github/.github/workflows/` **after implementation**, pinning referenced revision rather than tracking mutable main. Restrict default `GITHUB_TOKEN` to `contents: read`, `pull-requests: read` and minimal write permissions for the exact publication step.
 
 Runner tiers:
 
@@ -274,18 +278,18 @@ Tests are specified by **contract and evidence tier**, not just by test runner. 
 
 | Tier | What it proves | Examples and original acceptance families |
 |---|---|---|
-| **Unit (always PR)** | State transitions and bounded components | EXP event reducer, attention ordering, epoch/revision, CBM gesture latch; AUD focus leases; VEH freshness mapper; CON session state |
-| **Component contract (always PR)** | Producer/consumer agreement and denial | No stale `InteractionResult`, service `ActionOutcome` confirmed vs unconfirmed, audio capture denied, vehicle zero-dispatch |
-| **Deterministic integration (PR/continuous)** | Event ordering and process interactions with fakes | EXP-T02–07, T10–18, T21–23, T32–35; HMI-T03–09, HMI-T15–17; AI-Txx of related scenarios |
-| **Property/fuzz/negative (nightly + sensitive PRs)** | Fail-closed under malformed and adversarial inputs | Duplicate/out-of-order USB event, session collision, expired auth, web bridge injection, unknown schema, lost ack, race after manual correction |
-| **Desktop HMI (PR/continuous)** | Render and layout behavior under controlled environment | 1280×400 QML, card expand/dismiss, persona crash, web isolation; **not** receiver/board approval |
+| **Unit (every push)** | State transitions and bounded components | EXP event reducer, attention ordering, epoch/revision, CBM gesture latch; AUD focus leases; VEH freshness mapper; CON session state |
+| **Component contract (every push)** | Producer/consumer agreement and denial | No stale `InteractionResult`, service `ActionOutcome` confirmed vs unconfirmed, audio capture denied, vehicle zero-dispatch |
+| **Deterministic integration (every push or periodic)** | Event ordering and process interactions with fakes | EXP-T02–07, T10–18, T21–23, T32–35; HMI-T03–09, HMI-T15–17; AI-Txx of related scenarios |
+| **Property/fuzz/negative (periodic)** | Fail-closed under malformed and adversarial inputs | Duplicate/out-of-order USB event, session collision, expired auth, web bridge injection, unknown schema, lost ack, race after manual correction |
+| **Desktop HMI (every push or periodic)** | Render and layout behavior under controlled environment | 1280×400 QML, card expand/dismiss, persona crash, web isolation; **not** receiver/board approval |
 | **Platform qualification (nightly/lab)** | Actual board and image integration | PLT-T01–09, SW T1–T2, panel/touch transform, SDR FM, AEC measurement, PipeWire/WirePlumber, reconnect and suspend |
 | **Phone and receiver (licensed lab)** | Real profile and vendor-permitted projection | CON-T01–10, distinct tests for each receiver that is built (Android Auto first), authorized viewport and call handoff |
 | **Vehicle read-only (simulator + bench)** | Trust and freshness behavior | VEH-Txx, SW T7, live gateway mapping; no write, independent cluster |
 | **OTA recovery (isolated lab)** | Authenticated update and data survivability | SW T6, PLT-T06–07, invalid signed set, power cuts during activation and migration |
 | **End-to-end release** | Integrated product candidate readiness | SW T1–T7, EXP-T01–46 relevant tiers, traceable blockers and per-target evidence |
 
-Automate **contract outcome**, not merely invocation. For example, “radio tune request sent” is not a pass unless backend confirmed frequency; “audio focus requested” is not a pass unless measured route/attenuation agrees; “webview opened” is not a pass unless untrusted bridge access is denied. A simulated companion image cannot close an actual CarPlay certification blocker.
+Automate **contract outcome**, not merely invocation. For example, “radio tune request sent” is not a pass unless backend confirmed frequency; “audio focus requested” is not a pass unless measured route/attenuation agrees; “webview opened” is not a pass unless untrusted bridge access is denied. A simulated companion image cannot close an actual CarPlay certification blocker (a matter of M5; no certification statement is made now).
 
 ### 7.1 Golden scenario traces (first executable artifacts)
 
@@ -306,9 +310,9 @@ For a trace, compare **semantic normalized events** (and correlation IDs) rather
 
 ### 7.2 Release acceptance gates (proposed)
 
-- **Gate G0:** All repos pinned, tests labeled by evidence tier, compile and unit/contract checks reproducible.
+- **Gate G0:** third-party sources pinned, our own repositories recorded by commit for each run; tests labeled by evidence tier; compile and unit/contract checks reproducible. (Until 25 December 2026 this read "All repos pinned".)
 - **Gate G1:** Native HMI, fake services and L8 operate without Nina, with no wrong-capability input.
-- **Gate G2:** Actual board capabilities documented; Pi4 and Q6A use common API and each independently passed PLT-T01–03 and SW T1, as VAL-G2 defines (audio, PLT-T05, is not part of G2). Product-image promotion separately requires PLT-OTA-T01–02 per board (§9.1).
+- **Gate G2:** Actual board capabilities documented; Pi4 and Q6A use common API and each independently passed PLT-T01–03 and SW T1, as VAL-G2 defines (audio, PLT-T05, is not part of G2). The emulator's image is the unit's image (the owner, 24 December 2026): PLT-OTA-T01–02 are run on it per board when the boards are on the rig (§9.1).
 - **Gate G3 · M2** requires FM and media provider effects, measured audio policy and native coverage below.
 - **Gate G4 · M3 and M4** requires independent Nina isolation and recovery evidence plus verified phone, physical controls, read-only KUKSA and cluster isolation. Apply the split in [VAL §9](../IVX-VAL/).
 - **Gate G5:** Both projection receivers have licensing/technical evidence; Theia signed package update and recovery proven with power cuts. Require PLT-OTA-T03–07 before field OTA (§9.1).
@@ -324,11 +328,11 @@ Use [VAL §9](../IVX-VAL/) as the gate authority. G0 maps to M0, G1 to M1, G2 to
 
 A gate can be **blocked** by inaccessible vendor assets or a missing HAL revision. Never downgrade a mandatory product capability to optional solely for passing a test.
 
-## 8. Coding-agent work packages and pull-request discipline
+## 8. Coding-agent work packages and commit discipline
 
 Each implementation task must include **one accountable repository and smallest independently reviewable seam**, a linked design/ADR section, interface revision, prerequisite fakes, concrete commands to run, positive and negative tests, expected evidence and declared non-goals. Do not assign multiple coding agents overlapping ownership of the same API or let each invent a different message envelope.
 
-| Package | Owner repo | First PR outcome | Required dependency / test |
+| Package | Owner repo | First outcome | Required dependency / test |
 |---|---|---|---|
 | IMP-WP01 | `ivx` | Manifest schema, lock validation, `doctor`/bootstrap stub with test | Independent repo SHA checks and clean checkout |
 | IMP-WP02 | `ivx-dev/.github` | Reusable docs/host verification and PR template | Sample caller passes; pin action sources |
@@ -349,7 +353,7 @@ Each implementation task must include **one accountable repository and smallest 
 | IMP-WP17 | `ivx` | Integration harness, pinned cross-repo build and evidence index | S01–S08, release gate dossier |
 | IMP-WP18 | `ivx` with subsystem owners | Q6A integrated candidate and licensing/validation report | SW T1–T7, CON projection independently, G6 |
 
-**PR contract template:** `Design reference`, `Owner/repo`, `One bounded change`, `API/schema impact`, `Positive tests`, `Negative/failure tests`, `Evidence tier (host/bench/board/receiver)`, `Hardware or external blocker`, `Backward compatibility`, `Revert strategy`. Avoid a single PR that simultaneously introduces a new IPC, Qt renderer, audio policy and firmware.
+**Task record (written as a PR contract template; there are no pull requests):** `Design reference`, `Owner/repo`, `One bounded change`, `API/schema impact`, `Positive tests`, `Negative/failure tests`, `Evidence tier (host/bench/board/receiver)`, `Hardware or external blocker`, `Backward compatibility`, `Revert strategy`. Avoid a single change that simultaneously introduces a new IPC, Qt renderer, audio policy and firmware.
 
 ### 8.1 Initial backlog in implementable order
 
@@ -357,7 +361,7 @@ Each implementation task must include **one accountable repository and smallest 
 |---|---|---|
 | 01 | `[ivx] Validate and pin repository integration manifest` | One CLI verifies exact SHAs and rejects missing/mutable placeholders |
 | 02 | `[docs] Pin API profile and SEC constraints for host tests` | Two independent fixture producers/consumers agree on schema and denial |
-| 03 | `[CI] Add host lint/unit/contract required checks` | GitHub Actions workflow actually runs on a push to `main`; archived logs |
+| 03 | `[CI] Add host lint/unit/contract checks` | GitHub Actions workflow actually runs on a push to `main`; archived logs |
 | 04 | `[experience] Reducer + activity state machine` | Pure deterministic seeded scenario tests, startup without Nina |
 | 05 | `[hmi] Qt shell + fake service surfaces` | Native radio/volume/control surface on host |
 | 06 | `[experience/hmi] Binding barrier and gesture race` | No old/new binding mix during acknowledgment loss |
@@ -392,7 +396,7 @@ Use [PLT-003 §5](../IVX-PLT/IVX_Image_Composition_and_OTA_v0.1.md#5-acceptance-
 | PLT-OTA-T03–07 | M5 / G5 before field OTA | `ivx-platform` | V7 |
 | PLT-OTA-T08 | Board repair before field deployment | `meta-ivx-bsp` | V3 or V4 |
 
-- **IMP-WP08** produces the resolved recovery manifest (V0) and proves offline startup and recovery on the actual product image for each board. V3 applies to Pi 4 and V4 to Q6A. A reference image can support bring-up without qualifying the product image.
+- **IMP-WP08** produces the resolved recovery manifest (V0) and proves offline startup and recovery on the actual product image for each board. V3 applies to Pi 4 and V4 to Q6A. Since 24 December 2026 the emulator's image is the unit's image (the owner's decision): there is one image, and no separate product-image qualification is claimed or gated now.
 - **IMP-WP16** records signed, isolated fault trials on each supported deployment profile. Include separate third-party and cockpit failures, interrupted publication, security floor changes and a complete recovery trace through the first normal write. Retain the existing PLT, SEC, SW and VAL cases.
 - **IMP-WP09** owns the independent service entry and repair rehearsal per board, including replacement of an unbootable base and handling of identity and data. A successful package rollback cannot substitute for board repair.
 
@@ -412,13 +416,13 @@ Use [PLT-003 §5](../IVX-PLT/IVX_Image_Composition_and_OTA_v0.1.md#5-acceptance-
 | IMP-R08 P1 | AGL Pi4 image not yet booted for IVX | Record clean image boot and unit/process inventory | Reproducible native shell on Pi reference |
 | IMP-R09 P1 | Theia TIPC, ABI and recovery unqualified | Compile, heartbeat, lifecycle and isolated package tests | Signed update and interrupted migration recovery proven |
 | IMP-R10 P1 | Navigation provider/GNSS/map redistribution undecided | Evaluate licenses, offline/online behavior and guidance API | Functional tested navigation provider |
-| IMP-R11 P1 | Closed 22 December for host CI: every repository runs the shared workflow on push. Still open: required checks and target CI | Add required-check settings; add a target tier | Real green run for checked commit |
+| IMP-R11 P1 | Closed 22 December for host CI: every repository runs the shared workflow on push. Still open: target CI (required checks dropped on 25 December 2026: no pull requests) | Add a target tier | Real green run for checked commit |
 | IMP-R12 P1 | Security, privacy consent and driver distraction policy open | IVX-SEC and HMI review, policy/test record | Product threat model, rights and human-factors gate |
 | IMP-R13 P1 | Stale dial events cross an unproven physical boundary | Apply SW v0.4 and API §7, qualify the host and firmware on both boards | VAL-IT01/16/31 with zero wrong-target effects |
 | IMP-R14 P2 | Actual vehicle gateway/VSS mapping and freshness unverified | Inspect deployed KUKSA read grants, catalog and source evidence | Actual read-only observed feed, provenance and denial |
 | IMP-R15 P2 | Hardware BOM/power/EMC and lab coverage incomplete | Version the device register and bench fixtures | Signed hardware qualification evidence |
 
-**Stop rules:** Missing evidence yields BLOCKED/NOT_RUN rather than PASS. Do not ship with default credentials or unauthorized receiver assets. Do not bypass read-only vehicle capability restriction. Do not allow Nina dependency to block native controls. Do not convert an unreviewed safety or distraction decision into a hardcoded hidden policy. Do not promote a release if its manifest contains a floating source or inconsistent package/data version.
+**Stop rules:** Missing evidence yields BLOCKED/NOT_RUN rather than PASS. Do not ship with default credentials or unauthorized receiver assets. Do not bypass read-only vehicle capability restriction. Do not allow Nina dependency to block native controls. Do not convert an unreviewed safety or distraction decision into a hardcoded hidden policy. Do not promote a release if its manifest contains a floating source or inconsistent package/data version (a release: day-to-day work is on the mains, and a milestone's candidate is named by one commit per repository).
 
 ## 11. Architecture-to-delivery traceability
 
@@ -444,6 +448,8 @@ Use [PLT-003 §5](../IVX-PLT/IVX_Image_Composition_and_OTA_v0.1.md#5-acceptance-
 **Revision 0.2** aligns gates and evidence with VAL, maps native work to INF, and distinguishes documentation checks from proposed CI.
 
 **0.2 review amendment · 21 December 2026** assigns PLT-003 product-image, OTA and service-repair evidence separately in §9.1.
+
+**Amendment · 25 December 2026** brings the text into line with the owner's decisions made since the roadmap was written, found by a reading of M0's readiness: work goes straight to `main` without pull requests, also after M0 closes (§6, §7, §8, IMP-R11); no pins between the project's own repositories, third-party sources stay pinned and a milestone's candidate is still named by one commit per repository (§1, §3, §5 M0's exit gate, §7.2 G0); the run on a push is merge consistency in about five minutes and the long suites are periodic (§5, §6); one image for the emulator and the unit, no separate product-image gate or certification statement now (§7.1, §7.2 G2, §9.1); nothing Python on the device (M0-AC01); EXP-T33 not applicable as written (§5). No gate was removed and no status changed by this amendment; what was shown under the earlier wording is kept in the ledgers.
 
 **First actionable engineering sprint, without calendar assumptions:**
 

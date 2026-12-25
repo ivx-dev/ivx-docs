@@ -22,6 +22,6 @@
 
 ## Next step
 
-L8 lives in ivx-hmi `experience/`; the preference reducer moves there from ivx-experience. M0 closes on M0-AC01–07 with S01, S02, S05 and S06 through the integrated host path; S03, S04, S07 and S08 are due at M4, M2, M4 and M5. Until M0 closes, work is committed to `main` without pull requests, with evidence recorded per commit. Work remains scoped to verified availability; do not imply licensed receivers, target boot or HAL compatibility are complete.
+L8 lives in ivx-hmi `experience/`; the preference reducer moves there from ivx-experience. M0 closes on M0-AC01–07 with S01, S02, S05 and S06 through the integrated host path; S03, S04, S07 and S08 are due at M4, M2, M4 and M5. Work is committed to `main` without pull requests (the owner, 22 December 2026), with evidence recorded per commit; closing M0 does not change that. Work remains scoped to verified availability; do not imply licensed receivers, target boot or HAL compatibility are complete.
 
 Previous revision · [v0.1](IVX_Implementation_Roadmap_v0.1.md)
