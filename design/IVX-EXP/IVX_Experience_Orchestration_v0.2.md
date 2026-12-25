@@ -347,7 +347,7 @@ What a person does with a call, and what Nina does while there is one. Each line
 and 8 carry the owner's own sentences. The other lines were given to this section's writer as decided, by the
 architecture's ruling of the same day; the owner's words for them are not in this section, and where a line is the
 ruling's own addition it says so. Line 8 changes IVX-AUD's contract; the change is written out below the table.
-Nothing here is built, and nothing of it is built before M4; the cases EXP-T47 to EXP-T50 are planned and not run.
+Nothing here is built; the cases EXP-T47 to EXP-T50 are planned and not run.
 
 **Decided.**
 
@@ -360,26 +360,38 @@ Nothing here is built, and nothing of it is built before M4; the cases EXP-T47 t
 | 5 | **After the call she has the microphone back and is asleep until her name.** Nothing said during the call reaches her afterwards; she needs a fresh activation, as section 10 says for both assistants. | decided, 25 December 2026 |
 | 6 | **A question of hers that was open when it rang stays open and is shown again** after the call, unanswered: nothing said or pressed during the call answers it. | decided, 25 December 2026 |
 | 7 | **Refusing a call is no gesture of a dial:** there is no long press for it. A call is refused by a word to her (line 8) or on the screen. | the architecture's ruling, 25 December 2026 |
-| 8 | **While it rings, a call's commands beyond the accepting press are spoken to Nina:** her name and a word of the call: answer, reject (decline). Her voice stays silent (line 1): the call's answer or its end is the acknowledgement. | the owner, 25 December 2026: "Voice commands to Nina while the phone rings - OK. Something like reject the car is valid command for Nino to handle." (dictated: "car" and "Nino" are read as "call" and "Nina", and that reading has been said back to him) |
+| 8 | **While it rings, a call's commands beyond the accepting press are spoken to Nina:** her name and a word of the call: answer, reject (decline). Her voice has no turn while it rings (line 1): the call's answer or its end is the acknowledgement. | the owner, 25 December 2026: "Voice commands to Nina while the phone rings - OK. Something like reject the car is valid command for Nino to handle." (dictated: "car" and "Nino" are read as "call" and "Nina", and that reading has been said back to him) |
 
-**What line 8 changes in IVX-AUD's contract (decided with it).** At the first credible ring the conversational
-capture of both assistants is revoked, as before. Two things are new, and they are Nina's only (the projected
-assistant gets neither):
+**What line 8 changes in IVX-AUD's contract (the architecture's ruling of 25 December 2026, on a fact from her
+core's keeper).** In this car nobody but Nina hears her name: she has one capture route with one purpose at a time,
+and it is she who finds her name in it. So the audio service cannot give a grant "after her name"; a first form of
+this paragraph said that, and it is taken back. What holds:
 
-1. **The wake word's own listening stays on during the ring.** The ring's own sound and the caller's name read out
-   by the car are never her name.
-2. **After her name, one narrow grant:** for a word of the call and nothing else. No conversation, no other deed,
-   no reply of hers. Anything that is not a word of the call is dropped unheard and unlogged.
+1. **A second purpose, `CallWord`, beside `Wake`.** A grant is always the answer to an asking.
+2. **At the first credible ring** the service ends her `Wake` route with the reason `Ringing`. With that reason she
+   may ask for `CallWord` and for nothing else, and she asks at once.
+3. **The `CallWord` grant covers the whole ring.** On it she is asleep, as on `Wake`: she listens for her name, and
+   her voice has no turn while it rings.
+4. **After her name** her core gives her model the call's two deeds, answer and reject, and no other. Her rules
+   refuse anything else without a sentence.
+5. **When the call is answered or the ring ends** the service ends the `CallWord` route. She waits for the one event
+   that the call is over, then asks for `Wake` again. In between line 3 holds: while a call is on she does not
+   listen.
+6. The ledger of who hears says `CallWord` in its own column. The projected assistant has no such purpose.
 
-When the call is answered or the ring ends, the grant and the wake listening for it end too; from then line 3 holds:
-while a call is on she does not listen. The same is written in [IVX-AUD §9](../IVX-AUD/IVX_Audio_Architecture_v0.1.md#9-capture-policy-and-privacy),
-and VAL-IT07 and VAL-IT09 are changed to it.
+The names `CallWord` and `Ringing` are the proposal of her core's keeper; they stand until the audio service's maker
+says otherwise.
 
-**The condition, and what is not yet said.** While she listens for her name the ring's sound is in the room: without
-an echo canceller the wake word hears the ring. That is the canceller work of M4, and it is the condition for this
-contract. Whoever holds the audio service has not yet said that the contract as written can be built; until that
-line and M4's canceller, the car behaves as before: from the ring on she is deaf, a call is accepted by the press,
-and refused or ended on the screen.
+**What is promised of other speech while it rings.** Without her name: no turn, no row, no answer, as at any other
+time she is asleep. After her name, words that are no word of the call leave one row that says so and not the
+words, and nothing is done. And plainly: during the ring the cabin's sound goes where it goes whenever she is
+asleep and listening for her name: no more and no less. A first form of this section promised that such speech is
+"dropped unheard and unlogged"; she cannot keep that promise, and it is taken back.
+
+**The condition.** While it rings the ring's own sound is in the room. Without the echo canceller (M4's work) a
+word to her can only be said in the ring's pauses. The same contract is written in
+[IVX-AUD §9](../IVX-AUD/IVX_Audio_Architecture_v0.1.md#9-capture-policy-and-privacy), and VAL-IT07 and VAL-IT09
+are changed to it. Not built.
 
 ## 11. Vehicle, privacy and secondary-display boundaries
 
@@ -548,7 +560,7 @@ These are **unexecuted proposed tests**. Each run must identify revision, config
 | EXP-T47 | A ring while Nina speaks; then a press of either dial, the dial held by a card, by a plugin's view and by Nina's temporary binding in turn | Her voice stops at the ring and is not resumed over it. The press accepts the call. The dial's former holder gets it back when the ring is over, with no input replayed (10.1, lines 1 and 2) |
 | EXP-T48 | Her name spoken during a call, alone and followed by a command | Nothing: no capture, no wake, no reply, no card; the call's audio reaches no assistant. The call is ended on the screen and by a press (10.1, lines 3 and 4) |
 | EXP-T49 | A call ends while a question of Nina's was open when it rang; words that would answer it were spoken during the call | She has the microphone back and is asleep until her name. The question is shown again, still open and unanswered (10.1, lines 5 and 6) |
-| EXP-T50 | While it rings: her name alone; her name and a word of the call (answer, reject); her name and anything else; the ring's own sound and the caller's name read out, with no one speaking; a long press of a dial | The word of the call is carried out and she says nothing: the call's answer or its end is the acknowledgement. Anything else after her name is dropped: no reply, no card, no record of what was said. The ring and the caller's name never wake her. The long press refuses nothing. The projected assistant hears nothing. When the call is answered or the ring ends, the grant and the wake listening end with it (10.1, lines 7 and 8). Not before M4's echo canceller |
+| EXP-T50 | A ring while Nina holds `Wake`. Then, while it rings: her name alone; her name and a word of the call (answer, reject); her name and anything else; speech without her name; the ring's own sound and the caller's name read out, with no one speaking; a long press of a dial. Then the call answered, and in another run the ring ending unanswered | The service ends `Wake` with the reason `Ringing`; she asks for `CallWord` and for nothing else, and the one grant covers the whole ring. The word of the call is carried out and she says nothing. Her name and anything else: nothing is done, no sentence, and one row that says so and not the words. Without her name: no turn, no row, no answer. The long press refuses nothing. The projected assistant has no route. When the call is answered or the ring ends the service ends the route; she asks for `Wake` only after the one event that the call is over (10.1, lines 3, 7 and 8). Without the echo canceller a word is said in the ring's pauses |
 
 ### 16.1 Required evidence tiers
 
@@ -585,7 +597,7 @@ These are **unexecuted proposed tests**. Each run must identify revision, config
 | EXP-ADR-020 | No assumption of exact process topology or IPC until inventory | Proposed implementation strategy |
 | EXP-ADR-021 | Privacy-minimized volatile experience state | Proposed detail |
 | EXP-ADR-022 | While a call is on Nina does not listen, not for her name either; a ring mutes her voice; a press of a dial accepts; ending on the screen and by a press (10.1) | Decided, 25 December 2026; not listening during a call is the owner's own sentence |
-| EXP-ADR-023 | While it rings, a call's commands beyond the accepting press are spoken to Nina: the wake word's listening stays and one narrow grant is given for a word of the call (10.1, line 8; IVX-AUD §9) | Decided by the owner, 25 December 2026; nothing built before M4 |
+| EXP-ADR-023 | While it rings, a call's commands beyond the accepting press are spoken to Nina: a second capture purpose `CallWord` beside `Wake`, asked for by her when the service ends `Wake` with the reason `Ringing`, for the whole ring; after her name the call's two deeds and no other (10.1, line 8; IVX-AUD §9) | Decided by the owner, 25 December 2026 (that the commands are spoken to her); the contract by the architecture's ruling of the same day; not built |
 
 ## 18. Open decisions and qualification gates
 
@@ -601,7 +613,7 @@ These are **unexecuted proposed tests**. Each run must identify revision, config
 | Approved media/nav/phone capabilities | IVX-INF / API | Actual provider APIs, exact result semantics and revisions |
 | Driving context thresholds and trusted signals | IVX-VEH / EXP | Live KUKSA mapping, unit/quality/freshness and failure tests |
 | Audio focus and capture timing | IVX-AUD / EXP | Measured graph enforcement and interruption traces |
-| The ring's narrow grant (10.1, line 8): the wake word's listening during the ring and one grant for a word of the call | IVX-AUD / EXP / VAL | The audio service's holder says that the contract as written can be built; M4's echo canceller on the target; the wake word does not fire on the ring or on the caller's name read out |
+| The call's word while it rings (10.1, line 8): the purpose `CallWord`, the reason `Ringing` | IVX-AUD / AI / EXP / VAL | The audio service's maker takes the two names or gives others; her wake word on the target does not take the ring or the caller's name read out for her name; with M4's echo canceller, a word said over the ring |
 | CarPlay and Android Auto permissible layouts | IVX-CON / HMI | Receiver agreements, certifications and target tests |
 | Persona view GPU/memory budget; content WebView availability and isolation | IVX-HMI / PLT / SEC | Persona shader on target GPU and software fallback; WebView module/license, GPU/memory tests and sandbox constraints |
 | Perotheia package recovery | IVX-PLT / EXP | Signed package and schema migration power-loss evidence |
