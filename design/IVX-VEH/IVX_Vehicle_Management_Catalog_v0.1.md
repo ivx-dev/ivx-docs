@@ -50,6 +50,7 @@ These are decisions that exist already; the catalogue adds none.
 | What this vehicle can do is read from the gateway at run time, never listed in the plugin. No answer is "not known" and is refused as such | IVX-VEH-001 §6, first capability |
 | A request is settled by what the vehicle then reports (asked, confirmed, refused, not seen, overtaken by a hand), never by the echo of the target | IVX-VEH-001 VEH-P07 |
 | Missing, stale and unknown are kept apart from a value; nothing is shown as zero or as off because it was not heard | IVX-VEH-001 VEH-P03, P04 |
+| Profiles, memories, programmes and scenes are named sets in the car's one profile, the account's. A name may be a person's ("Anna's seat"); it is only a name. Nothing is kept per person or per seat, and a seat is never read for who sits in it | owner, 25 December 2026, keeping the ruling of 24 December |
 | A plugin is a native node on Theia with a view in the shell, its messages in the model, its operations offered to Nina as tools. Category `management/devices`, as Climate has today | the plugin specification; `plugins/hvac/plugin.yaml` |
 | The additional functionality is made of the standard capabilities. A profile, a programme or a scene is data the plugin keeps and a sequence of ordinary requests; it needs no signal of its own. Where it does need one, the signal is named as an extension and belongs to Vehicle Integration | this document |
 | One image for the emulator and the lab rig. In the emulator the vehicle's stand-in answers; on the rig the FlexRay gateway does | owner, 24 December 2026 |
@@ -126,7 +127,7 @@ implementation; the five gaps of §6.1 are what that implementation must settle 
 | For a station | `Temperature` (Celsius), `FanSpeed` (percent), `AirDistribution` (UP, MIDDLE, DOWN) |
 | Not in VSS | Automatic mode, zone synchronisation, maximum cooling, automatic recirculation, maximum defrost (§6.1); the climate as a whole on and off; whether a station exists in this vehicle (COVESA's page marks it so too); a temperature measured at a station |
 | Next capabilities | air conditioning, recirculation, the two defrosters, air distribution, the rear stations |
-| Additional | **Climate profiles**: a named set of station settings (for whom they are kept: §8, question 12). **Automatic comfort**: a target the plugin holds by ordinary requests (for example from the outside temperature and who sits where), since VSS has no automatic mode to switch on |
+| Additional | **Climate profiles**: a named set of station settings, kept in the car's one profile. **Automatic comfort**: a target the plugin holds by ordinary requests (for example from the outside temperature and who sits where), since VSS has no automatic mode to switch on |
 | For Nina | Her climate rules were kept thin on purpose until the full implementation. Every new capability (air conditioning, recirculation, the defrosters, distribution, the rear stations, profiles, the modes of §6.1) needs a deed of its own in her ontology, which is a change of its own with its own tests: scheduled beside the port of the view, not a side effect of it |
 | Borders | Seat heating is a Seats signal; windscreen heating is under Wipers' branch (`Vehicle.Body.Windshield.<Front or Rear>.IsHeatingOn`); mirror heating under Mirrors. A person thinks of all of them as "warm": shown together by Cabin Experience, owned where the signal is |
 
@@ -209,7 +210,7 @@ implementation; the five gaps of §6.1 are what that implementation must settle 
 A service of our own; no VSS branch. **Comfort scenes**: one name for settings across plugins ("rest": seat back,
 light low and warm, climate a degree up, radio quiet). **Preferences**: what is liked, kept in the car's one
 profile, the account's (the profile plugin, id 22, exists and is switched off; it holds one profile and nothing per
-person or seat: §8, question 12). A scene is carried out as the ordinary requests of
+person or seat). A scene is carried out as the ordinary requests of
 the plugins it names, each settled on its own, so a scene can be half done and says which half.
 
 To settle: IVX already has an experience layer (L8), a composition of its own with linear logic. As it stands on
@@ -338,7 +339,6 @@ said.
 | 9 | Climate's two questions of §6.1: what a hand on the fan ends, and which stations follow in synchronisation |
 | 10 | The climate application: where its copy lies and what it is made with (that decides whether its screen is carried over as it is or redrawn) |
 | 11 | From §6.2, the two thin places: the car's power policies, and one table of what is restricted while driving. Are they wanted now, beside the catalogue? |
-| 12 | Profiles: the ruling of 24 December is one profile, the account's, and the seat is never read for who sits there. Seat memory, climate profiles and preferences "for a person" would reopen it. Do they stay named sets in the one profile ("Anna's seat" is only a name), or is the ruling reopened? |
 
 ## 9. Sources
 
