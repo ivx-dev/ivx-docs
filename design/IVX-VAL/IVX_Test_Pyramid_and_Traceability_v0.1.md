@@ -150,7 +150,7 @@ that covers a case without naming its id is not counted, and that is the point o
 | M0-ACnn | IVX-IMP §5.0 | 7 | 4 | 7 | 7 | 0 |
 | **All** | | **302** | **79** | **85** | **61** | **209** |
 
-So: **302 defined, 79 named in code, 61 with a recorded PASS, 209 with neither a test nor a record.** Every recorded
+So: **302 defined, 79 named in code, 61 with a recorded PASS, 209 with neither a test nor a record.** Of the 79, 77 are named in a test source or a BUILD file and two only in product source (one PLT-COM and one M0-AC id). The 61 include EXP-T33, whose row reads "not applicable as written; L8's half PASS at the unit": 60 without it. Every recorded
 PASS is at the host tiers (V1) or on the image in the emulator (V2i); the ledgers say so row by row ("at the service
 alone", "on the rig"). Seven families have no recorded PASS at all: AI, API, CON, PLT, PLT-OTA, SEC, VEH, and the
 seven software stack acceptance tests SW T1 to T7 that M6's gate names first.
@@ -308,3 +308,5 @@ ledgers cite; anything on a board.
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 25 December 2026 | First statement, from the records named in §1 |
+
+The register check passed on the commit that added this document (hosted run 51796658108).
