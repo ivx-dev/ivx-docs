@@ -341,6 +341,40 @@ If ringing arrives via both CarPlay/Android Auto and HFP, L5 Phone correlates on
 
 The common Projection Service owns receiver negotiations, video, input and acceptable viewport; L8 selects only **offered approved modes**, L7 applies geometry/transforms. A receiver unsupported or absent is reported unavailable, not substituted with a general browser mirror. Both CarPlay and Android Auto remain mandatory product requirements but unqualified until licensed/approved receiver evidence exists.
 
+### 10.1 A call: the ring, the press, and Nina (25 December 2026)
+
+What a person does with a call, and what Nina does while there is one. Each line says where it comes from. Line 3
+carries the owner's own sentence. The other lines were given to this section's writer as decided, by the
+architecture's ruling of the same day; the owner's words for them are not in this section, and where a line is the
+ruling's own addition it says so. Below the table stands a reading that the owner has not confirmed, marked as a
+reading. Nothing here is built; the cases EXP-T47 to EXP-T50 are planned and not run.
+
+**Decided.**
+
+| # | What holds | From |
+|---|---|---|
+| 1 | **A ring mutes her voice.** If she is speaking, she stops; she does not finish the sentence and does not speak over the ring. | decided, 25 December 2026 |
+| 2 | **A press of a dial accepts the call.** Either dial. The ring takes the dial from whoever holds it (a card, a plugin's view, Nina's temporary binding of 7.4) and gives it back when the ring is over; no input is replayed to the former holder. | decided, 25 December 2026; either dial, and taken and given back: the ruling's addition |
+| 3 | **While a call is on, Nina does not listen: not for her name either.** There is no "Nina, hang up". The microphone is the call's, and nobody's call is heard by her. The passive wake of IVX-AUD is off for as long as the call is. | the owner, 25 December 2026: "Nina does not listen during a call" |
+| 4 | **A call is ended on the screen and by a press.** | decided, 25 December 2026 |
+| 5 | **After the call she has the microphone back and is asleep until her name.** Nothing said during the call reaches her afterwards; she needs a fresh activation, as section 10 says for both assistants. | decided, 25 December 2026 |
+| 6 | **A question of hers that was open when it rang stays open and is shown again** after the call, unanswered: nothing said or pressed during the call answers it. | decided, 25 December 2026 |
+| 7 | **Refusing a call is no gesture of a dial:** there is no long press for it. | the architecture's ruling, 25 December 2026 |
+
+**A reading, not confirmed by the owner.** To the question how a call is refused and which commands a call has
+beyond the accepting press, the owner answered: "The call gestures - from nina voice." The architecture's ruling
+reads it so, and the reading has been said back to him: *while it rings*, a call's commands beyond the press are **spoken to
+Nina**: her name followed by a word of the call ("Nina, answer", "Nina, decline"). Her voice stays silent (line 1);
+she takes nothing else as talk to her; the ring's own sound and the caller's name read out are not speech to her.
+
+**Open, and it is IVX-AUD's contract that decides it.** Hearing "Nina, answer" while it rings needs two things that
+this section and IVX-AUD do not give today: the wake word's own listening has to stay on during the ring, and after
+her name there has to be one narrow grant: a word of the call and nothing more, not a conversation. Today, at the
+first credible ring, IVX-AUD revokes active and pending conversational capture for both assistants, and VAL-IT07 and
+VAL-IT09 hold exactly that. So the reading is a change of IVX-AUD's contract and of those two cases, to be decided
+together with the reading itself. **Until the owner has answered, the contract stands as it is: from the ring on she
+is deaf**, a call is accepted by the press, and refused or ended on the screen.
+
 ## 11. Vehicle, privacy and secondary-display boundaries
 
 Vehicle speed, cabin temperature and other eligible readings arrive as scoped, time-bounded IVX-VEH observations. Read-only integration stays read-only even when a QML climate card or Nina task appears. A request to change HVAC is refused with zero dispatch until a future specifically approved capability exists. Simulation is explicitly identified and separated from live endpoints. An expired vehicle reading invalidates driving-context dependent policy and agent-visible state.
@@ -505,6 +539,10 @@ These are **unexecuted proposed tests**. Each run must identify revision, config
 | EXP-T44 | Service state changes externally while card is open | Current revision invalidates stale confirmation |
 | EXP-T45 | Explicit user changes activity during queued agent card | Obsolete card canceled/deferred; no forced foreground takeover |
 | EXP-T46 | RGB disabled or indistinguishable color | Icon, units, labels and native state remain comprehensible |
+| EXP-T47 | A ring while Nina speaks; then a press of either dial, the dial held by a card, by a plugin's view and by Nina's temporary binding in turn | Her voice stops at the ring and is not resumed over it. The press accepts the call. The dial's former holder gets it back when the ring is over, with no input replayed (10.1, lines 1 and 2) |
+| EXP-T48 | Her name spoken during a call, alone and followed by a command | Nothing: no capture, no wake, no reply, no card; the call's audio reaches no assistant. The call is ended on the screen and by a press (10.1, lines 3 and 4) |
+| EXP-T49 | A call ends while a question of Nina's was open when it rang; words that would answer it were spoken during the call | She has the microphone back and is asleep until her name. The question is shown again, still open and unanswered (10.1, lines 5 and 6) |
+| EXP-T50 | Her name spoken while it rings, alone and followed by a word of the call; a long press of a dial while it rings | As the contract stands: nothing is heard, the long press refuses nothing. This case changes with the owner's answer to the reading of 10.1 and with IVX-AUD's contract (10.1, line 7 and the open point) |
 
 ### 16.1 Required evidence tiers
 
@@ -540,6 +578,7 @@ These are **unexecuted proposed tests**. Each run must identify revision, config
 | EXP-ADR-019 | Simulated/live vehicle contexts remain isolated | Established VEH boundary |
 | EXP-ADR-020 | No assumption of exact process topology or IPC until inventory | Proposed implementation strategy |
 | EXP-ADR-021 | Privacy-minimized volatile experience state | Proposed detail |
+| EXP-ADR-022 | While a call is on Nina does not listen, not for her name either; a ring mutes her voice; a press of a dial accepts; ending on the screen and by a press (10.1) | Decided, 25 December 2026; not listening during a call is the owner's own sentence |
 
 ## 18. Open decisions and qualification gates
 
@@ -555,6 +594,7 @@ These are **unexecuted proposed tests**. Each run must identify revision, config
 | Approved media/nav/phone capabilities | IVX-INF / API | Actual provider APIs, exact result semantics and revisions |
 | Driving context thresholds and trusted signals | IVX-VEH / EXP | Live KUKSA mapping, unit/quality/freshness and failure tests |
 | Audio focus and capture timing | IVX-AUD / EXP | Measured graph enforcement and interruption traces |
+| A call's commands spoken to Nina while it rings (10.1): the wake word's listening kept on during the ring and one narrow grant after her name | the owner (the reading); IVX-AUD / EXP / VAL (the contract, VAL-IT07/09) | The owner's answer to the reading; then IVX-AUD's changed contract and its cases. Until then she is deaf from the ring on |
 | CarPlay and Android Auto permissible layouts | IVX-CON / HMI | Receiver agreements, certifications and target tests |
 | Persona view GPU/memory budget; content WebView availability and isolation | IVX-HMI / PLT / SEC | Persona shader on target GPU and software fallback; WebView module/license, GPU/memory tests and sandbox constraints |
 | Perotheia package recovery | IVX-PLT / EXP | Signed package and schema migration power-loss evidence |
@@ -575,7 +615,7 @@ No parameter value or empirical performance target is silently selected by this 
 | [IVX-VEH-001 v0.1](../IVX-VEH/IVX_Vehicle_Integration_v0.1.md) | §§4–9 | Quality-bearing vehicle context, read-only operation and cluster independence |
 | [Interface register](../../architecture/interfaces/) | Rotary; Nina; domain; lifecycle | EXP specializations of the IVX-API common contract |
 | [Architecture decisions](../../architecture/decisions/) | HMI/AI/AUD/VEH registers | Distinguish inherited decisions from proposed EXP details |
-| [Validation register](../../validation/) | SW T1–T7 and detailed subsystem cases | EXP-T01–46 are planned additive tests |
+| [Validation register](../../validation/) | SW T1–T7 and detailed subsystem cases | EXP-T01–50 are planned additive tests |
 
 **Revision 0.2** reconciles binding and service ownership, causal arbitration, optional capability loss and capture with SW v0.4 and API v0.1. The fixed-role research example remains historical.
 

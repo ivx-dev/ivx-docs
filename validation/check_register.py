@@ -4,7 +4,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 COUNTS = {
-    "AI": 28, "API": 10, "AUD": 36, "CON": 10, "EXP": 46, "HMI": 31,
+    "AI": 28, "API": 10, "AUD": 36, "CON": 10, "EXP": 50, "HMI": 31,
     "INF": 15, "PLT": 9, "SEC": 28, "VEH": 25,
 }
 

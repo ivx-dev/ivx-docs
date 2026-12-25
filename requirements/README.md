@@ -10,7 +10,7 @@
 |---|---|---|
 | Service contracts | [v0.1 · API-01–08](../design/IVX-API/IVX_Service_and_Interface_Contracts_v0.1.md#1-contract-authority) | [API-T01–10](../design/IVX-API/IVX_Service_and_Interface_Contracts_v0.1.md#10-acceptance-and-implementation-handoff) |
 | Software Stack | [v0.4 §§1–9](../design/IVX-SW/IVX_Software_Stack_v0.4.md) | [T1–T7](../design/IVX-SW/IVX_Software_Stack_v0.4.md#10-acceptance-plan-and-revision-record) |
-| Experience | [EXP-P01–16](../design/IVX-EXP/) | [EXP-T01–46](../design/IVX-EXP/IVX_Experience_Orchestration_v0.2.md#16-planned-acceptance-scenarios) |
+| Experience | [EXP-P01–16](../design/IVX-EXP/) | [EXP-T01–50](../design/IVX-EXP/IVX_Experience_Orchestration_v0.2.md#16-planned-acceptance-scenarios) |
 | Platform | [PLT §§2–6](../design/IVX-PLT/) | [PLT-T01–09](../design/IVX-PLT/IVX_Platform_and_Deployment_v0.1.md#7-acceptance-and-implementation-order) |
 | Connectivity | [CON §§2–6](../design/IVX-CON/) | [CON-T01–10](../design/IVX-CON/IVX_Connectivity_v0.1.md#7-packaging-privacy-and-acceptance) |
 | HMI | [v0.2 · HMI-P01–P12](../design/IVX-HMI/IVX_HMI_Architecture_v0.2.md#2-foundational-interaction-principles) | [HMI-T01–T31](../design/IVX-HMI/IVX_HMI_Architecture_v0.2.md#15-validation-and-acceptance-scenarios) |
