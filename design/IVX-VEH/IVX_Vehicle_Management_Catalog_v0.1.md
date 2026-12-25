@@ -360,6 +360,8 @@ its version. On the lab rig this is where the FlexRay matrix meets the catalogue
 
 The plugin that reads what the car says is wrong with it, explains it and looks into it.
 
+**State today: begun (25 December 2026), in a private repository; the platform has no service yet that asks the vehicle's control units for their faults (its diagnostic service answers a workshop's tester about our own unit), so the plugin defines the small port it needs and runs on a stand-in until that service exists.**
+
 **Its input is the diagnostic service (owner, 25 December 2026).** The plugin does not connect to the vehicle. The
 platform's diagnostic service (Theia) does, and the plugin works with that service: the fault codes, what belongs to
 each, and the operations the service offers. The codes and their meaning are specific to a car, as the manual is;
@@ -368,7 +370,7 @@ signals.
 
 | | |
 |---|---|
-| VSS signals, all read only | `Vehicle.Diagnostics.DTCCount`, `DTCList`; `Vehicle.Service.IsServiceDue`, `DistanceToService`, `TimeToService`; `Vehicle.IsBrokenDown`; the `IsDefect` of every lamp; `IsError` and `IsWarning` of the assistance systems (ABS, ESC, TCS, EBA, EBD, cruise control, lane departure, obstacle detection, driver monitoring); wiper drive faults; `Chassis.*.Brake.PadWear`; `Powertrain.TractionBattery.ErrorCodes`, `StateOfHealth`; `Powertrain.Transmission.ClutchWear`; `Vehicle.ControlUnit.*.Health.*` (66 signals: network, power, temperature, load and software supervision of each control unit) |
+| VSS signals, all read only | `Vehicle.Diagnostics.DTCCount`, `DTCList`; `Vehicle.Service.IsServiceDue`, `DistanceToService`, `TimeToService`; `Vehicle.IsBrokenDown`; the `IsDefect` of every lamp; `IsError` of the assistance systems (ABS, ESC, TCS, EBA, EBD, cruise control, lane departure, obstacle detection, driver monitoring); never their `IsWarning`, which says that the system is warning now (a lane is being left), not that it is faulty; wiper drive faults; `Chassis.*.Brake.PadWear`; `Powertrain.TractionBattery.ErrorCodes`, `StateOfHealth`; `Powertrain.Transmission.ClutchWear`; `Vehicle.ControlUnit.*.Health.*` (66 signals: network, power, temperature, load and software supervision of each control unit) |
 | Not in the VSS catalogue | The OBD branch of earlier VSS versions is absent from 6.0 as installed. Freeze frames and the detail of a fault come from the diagnostic service, not from a signal |
 | Beside the vehicle | The unit's own faults: what the platform's supervisor and diagnostics hold about our own software. The same plugin can show both, kept apart |
 | Additional | **Explains**: a fault code in plain words, how serious, whether to drive on. **Researches**: looks the fault up, first in the Car Manual (§5.12), then, if the owner allows it, outside; keeps a history of faults with the car's state when each appeared, so that "it happens when cold" can be seen. A code is not a thing of the car: the owner's table of codes says which thing a code belongs to, and where it does, the debugger joins it to that thing's own state (a lamp that reports defect, §4.1) |
