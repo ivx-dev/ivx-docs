@@ -404,13 +404,15 @@ one is decided per vehicle and written down by Vehicle Integration (§5.10):
 | Maximum cooling | Extension | Air conditioning on, lowest temperature, fan 100 %, recirculation on; what was set before is kept and put back when it ends | |
 | Automatic recirculation | Extension (it needs the vehicle's air sensor) | Not made by the plugin: there is nothing in VSS to decide it from. Shown as "not in this car" | |
 | Maximum defrost | Extension | Front defroster on, fan 100 %, air conditioning on, distribution UP; what was set before is put back when it ends | Android's own alignment (COVESA's climate page) sets this property beside `IsFrontDefrosterActive` alone |
+| Climate on and off | Extension (Android has it as a property of its own, HVAC_POWER_ON; VSS has no such signal) | Off: every station's fan to 0 and air conditioning off, what was set before kept; on: put back. A hand on a fan while it is off switches it on | Do the defrosters stay as they are when the climate is switched off? Proposed: yes, they are for seeing |
+| Air to more than one place at once | Extension: VSS's `AirDistribution` takes ONE of UP, MIDDLE, DOWN, while a car commonly lets them be combined (Android's HVAC_FAN_DIRECTION is a set of bits) | Not made: without the extension the three directions are one of three, and choosing one ends the other | The extension's form (a list of directions for a station) is Vehicle Integration's (§5.10) |
 
 "What was set before is put back" needs a keeper: if the plugin is started anew while maximum defrost or maximum
 cooling runs, what was set before is gone unless it was written down. It is kept in the profile's store; where it
 was not, the mode ends as "not put back" and says so.
 
 For the port of the owner's application this gives the rule of work: every control on its screen is one of three: a
-standard capability, one of the five modes above, or something neither has, which is then listed here before it is
+standard capability, one of the modes above, or something neither has, which is then listed here before it is
 built.
 
 ### 6.2 Android Automotive's domains beside the vehicle's signals
