@@ -176,3 +176,13 @@ ring fences like Nina (CON-T07).
 | Echo with the microphone array: the far side hears itself | The first two-way call on the Pi; measured, not listened to |
 | Phones differ: contacts' permission, call waiting, what they report | Two phones' records side by side before anything is called done |
 | The D-Bus system bus's permissions for our service user, and the base system changing under us | Step 1 lists the policy files; a rig case fails when a name is gone |
+
+## Amendments after the agents' reading (25 December 2026)
+
+Ruled by ivx-controller on nina-controller's reading; they correct section 3 where it described Nina otherwise than she is in the image today. None asks for work before M4 begins.
+
+| # | Where | Amendment |
+|---|---|---|
+| A1 | Section 3, "A ring"; section 6, step 3; section 7 | Nothing fences Nina's hearing at a ring today: in every image she reads the microphone herself, the audio service's capture operations are not built, and the switch that would route her microphone through the service is off until the owner's word. The ring's fence therefore needs two things first: the audio service's capture built, and the owner's yes to that switch. It is added to the owner's questions |
+| A2 | Section 3, rule 2 and "The call ends" | The car keeps the cloud's wake word, heard through the same microphone (the owner's decision of 22 December 2026). After a call the service gives Nina the route back and she is asleep until her name; she does not stay deaf until a finger. That needs one reason word between the audio service and her that means "ask again when it ends"; today a grant taken from her is held until a person turns her hearing on |
+| A3 | Section 3, rule 3 | A question of hers does not lapse at a ring today, and when her core ends a deed that waits for a yes is lost and nobody is told (a known gap, ruled no build). What a ring does to an open question is therefore to be decided with M4, not assumed: the plan's sentence is a proposal |
