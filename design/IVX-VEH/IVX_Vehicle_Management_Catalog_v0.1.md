@@ -172,17 +172,24 @@ not beside it.
 
 ## 5. The entries
 
-### 5.0 The umbrella: one plugin on the screen for the small domains (proposal)
+### 5.0 The umbrella: Cabin, one plugin for every adjustment in the car that is not climate
 
 **What the owner asked (25 December 2026):** one umbrella plugin that holds the visual part of the small vehicle
 plugins (lights, windows, wipers, mirrors), which stay inside it.
 
-**The proposal.**
+**Decided by the owner (25 December 2026).** Every adjustment inside the car is in two plugins, **Climate** and
+**Cabin**. Those are the words on the button and on the card; no plugin is renamed for it. Cabin is the umbrella: it
+combines the parts of cabin management in one plugin, has a view of its own, and is meant to be public. The seats
+are in it, in a simplified version; the seat team can supply assets and logic later, so the seat section is made to
+be replaced. That Climate and Cabin meet through what the vehicle reports (below, "One picture of the cabin") is
+accepted for this case.
+
+**The proposal, as far as it is not yet decided.**
 
 | | |
 |---|---|
-| What it is | One plugin, here called **Vehicle** (not "Car": beside nina-car, the car's state and "This car" that word would be confused in every conversation): one button in the row, one card on Home, one expanded view. Inside it, a section for each small domain |
-| Its sections | Doors & Windows (with trunk, sunroof, shades), Mirrors, Cabin Lighting, Exterior Lighting, Wipers; and **"This car"**: what the vehicle has (§5.10) and the readings that are no plugin's thing and that people ask most: range (`Vehicle.Powertrain.Range`), fuel level and charge, charging and its time to complete, the tyres (`Vehicle.Chassis.Axle.*.Wheel.*.Tire.Pressure`, `IsPressureLow`), the air outside (`Vehicle.Exterior.AirTemperature`), service due (`Vehicle.Service`), the trip. All reading only. Seats: a section at first, a plugin of its own if memory and massage make it large (question, §8) |
+| What it is | One plugin, on the screen **Cabin**: one button in the row, one card on Home, one expanded view. Inside it, a section for each small domain |
+| Its sections | Doors & Windows (with trunk, sunroof, shades), Mirrors, Cabin Lighting, Exterior Lighting, Wipers; and **"This car"**: what the vehicle has (§5.10) and the readings that are no plugin's thing and that people ask most: range (`Vehicle.Powertrain.Range`), fuel level and charge, charging and its time to complete, the tyres (`Vehicle.Chassis.Axle.*.Wheel.*.Tire.Pressure`, `IsPressureLow`), the air outside (`Vehicle.Exterior.AirTemperature`), service due (`Vehicle.Service`), the trip. All reading only. Seats: a section, simplified (the owner). Whether "This car" belongs under a button called Cabin is open: range and tyres are not adjustments of the cabin; they can be answered by Nina from the ontology's readings first and get a screen later (question, §8) |
 | Not in it | Climate (a plugin of its own, with its own application's screen). The Onboard Debugger and the Car Manual (of another nature: they explain; and the debugger is private). Occupancy has no screen at all: it is part of what the Vehicle Observer tells about the car, and no plugin. Cabin Experience: its scenes could be a section here; its logic is the experience layer's (§5.9) |
 | The card on Home | The car at a glance, exceptions first: what is not as usual ("rear left window open; low beam on; washer fluid low; a tyre low"), and one calm line when nothing is. Never a row of switches. What counts as an exception is a rule, the same one Nina tells by (§4.1, "what is usual"), not a list in the view; a small table is enough to begin |
 | The expanded view | A picture of the car from above with its doors, windows, mirrors, lamps and wipers in their present state, each touchable; beside it the chosen section's few controls. The sections are a strip inside the view, not buttons of the shell |
@@ -191,7 +198,7 @@ plugins (lights, windows, wipers, mirrors), which stay inside it.
 | For Nina | Her tools are named by thing and deed, never by plugin, and each is answered by the plugin that owns the thing. Whether one tool serves a deed over several kinds (open: a window, the sunroof, a shade, the trunk) or each kind has its own is the ontology's plan to propose |
 | First step | Read and show for every section: the picture of the car and the card of exceptions. It needs no decision about what may be set, but one about what counts as an exception; it is useful at once. Capabilities follow section by section after the questions of §8 (doors' locks; the exterior lights; the wipers) |
 
-**One picture of the cabin, shared with Climate (owner, 25 December 2026; the form is a proposal).** Climate's
+**One picture of the cabin, shared with Climate (owner, 25 December 2026: accepted).** Climate's
 full view shows the whole cabin as well, and for the full experience the windows, the sunroof and the wipers are
 shown there too, beside the air. Proposed so that nothing is drawn twice and no plugin needs another to run:
 
@@ -201,11 +208,11 @@ shown there too, beside the air. Proposed so that nothing is drawn twice and no 
 | What crosses between the two plugins | State and requests, never drawing. A view shows a thing it does not own from what the vehicle reports of it (read across, §2): Climate's presenter reads a window's position as it reads the air outside. A finger on such a thing is a request to the plugin that owns it, the one request every plugin answers (§5.9), and it is settled and refused there, by the one table of what protects a person |
 | Each stands alone | Without the umbrella installed, Climate shows the cabin with the air and what it can read; a touch on a window then says that nothing in this car answers for it. Without Climate, the umbrella shows no air |
 | For Nina | Nothing changes: a window is the same thing wherever it is drawn |
-| To settle | Where the scene lives. Climate's repository is private until its assets have been looked at; a scene that the public umbrella uses must then either be drawn new with nothing of the earlier application in it and be public, or the umbrella is private too for the time being (question, §8) |
+| Where the scene lives | Cabin is public, so the scene is drawn new with nothing of the earlier application in it. A private plugin may use a public scene; the other way round it may not. Until the owner has looked at what is drawn, it stays in the private workspace where it is made |
 
 **What changes in the catalogue by it.** §5.3 to §5.7 stay as the definition of each domain, its signals and what
 is to settle; they describe sections of one plugin and no longer five plugins. On the screen the catalogue is then:
-Climate, Vehicle, and the two that explain (Onboard Debugger, Car Manual); Seats inside Vehicle or beside it.
+Climate, Cabin, and the two that explain (Onboard Debugger, Car Manual).
 
 Signal paths below are copied from the installed catalogue; `Row*`, `<side>`, `<zone>` stand for the zones named
 with each branch. "Actuator" is VSS's word for a signal that has a target value; that a path is an actuator in the
@@ -452,9 +459,9 @@ said.
 | 2 | Vehicle Integration, part (1): this vehicle's description (what exists, bounds, which end is closed) | Every other plugin needs it to know its zones and limits |
 | 3 | The car's ontology (§4.1), beside step 1: kinds, places, properties and deeds grounded in VSS 6.0 | Every plugin's part for Nina and Metis is made in it; doing it per plugin first would have to be undone |
 | 3a | Seats: heating first, then position and memory | The largest branch; memory profiles are the first real "additional functionality" |
-| 4 | Cabin Lighting, as the first section of Vehicle that sets something | Visible at once, low consequence |
+| 4 | Cabin Lighting, as the first section of Cabin that sets something | Visible at once, low consequence |
 | 5 | Onboard Debugger, reading only; Car Manual with one manual | Both read only; both are Nina's strength |
-| 6 | The umbrella plugin Vehicle (§5.0): the picture of the car and the card of exceptions for all its sections, reading only; capabilities section by section after the questions of §8 | One plugin instead of five; reading first needs no decision |
+| 6 | The umbrella plugin Cabin (§5.0): the picture of the car and the card of exceptions for all its sections, reading only; capabilities section by section after the questions of §8 | One plugin instead of five; reading first needs no decision |
 | 7 | Cabin Experience, when two domains can be set | A scene needs something to compose |
 
 ## 8. Open, for the owner
@@ -471,8 +478,8 @@ said.
 | 8 | Climate and the Onboard Debugger come from the private marketplace (§2). The other plugins of the catalogue: part of every image, or installed for a vehicle in the same way? |
 | 9 | Climate's two questions of §6.1: what a hand on the fan ends, and which stations follow in synchronisation |
 | 11 | From §6.2: the car's power policies (what is switched off, in what order, when the car sleeps). Wanted now, beside the catalogue? (The other thin place, one table of what is restricted while driving, is answered by §2: the one table of what protects a person) |
-| 12 | The umbrella (§5.0): its name ("Vehicle" is proposed, with "This car" as its section); are Seats a section of it or a plugin of their own; do the scenes of Cabin Experience show there? |
-| 13 | The shared picture of the cabin (§5.0): one scene component used by Climate and the umbrella. Does it live in Climate's private repository, or is it drawn new and public? |
+| 12 | The umbrella (§5.0): named Cabin on the screen, seats inside it simplified (decided 25 December 2026). Open: do the readings of "This car" (range, tyres, service) show under Cabin, or are they Nina's to tell until they get a screen of their own; do the scenes of Cabin Experience show there? |
+| 13 | The shared picture of the cabin (§5.0): decided, public and drawn new; the owner looks at it before it leaves the private workspace |
 
 ## 9. Sources
 
