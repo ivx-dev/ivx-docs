@@ -107,8 +107,11 @@ catalogue does not mean a given vehicle lets it be set.
 
 ### 5.1 Climate
 
-**State today: built** (`plugins/hvac`, plugin id 3): the driver's and the front passenger's temperature and the
-driver's fan can be set through the gateway; Nina's tools `hvac_now`, `hvac_set`, warmer, cooler, fan.
+**State today: built, for a simulated vehicle only** (`plugins/hvac`, plugin id 3): the driver's and the front
+passenger's temperature and the driver's fan can be set through the gateway; Nina's tools `hvac_now`, `hvac_set`,
+warmer, cooler, fan. Tested with the vehicle's stand-in and the simulator; not run on a vehicle or the rig.
+Known fault, to be settled when Climate is made whole: the plugin still sends a request for a zone that the gateway
+reports as fixed, where the design says the control is disabled.
 
 **Next (owner, 25 December 2026): the first plugin of the catalogue to be made whole.** The owner has a climate
 management application from an earlier project. Its visual part is ported into this plugin; behind it stand the VSS
@@ -123,7 +126,7 @@ implementation; the five gaps of §6.1 are what that implementation must settle 
 | For a station | `Temperature` (Celsius), `FanSpeed` (percent), `AirDistribution` (UP, MIDDLE, DOWN) |
 | Not in VSS | Automatic mode, zone synchronisation, maximum cooling, automatic recirculation, maximum defrost (§6.1); the climate as a whole on and off; whether a station exists in this vehicle (COVESA's page marks it so too); a temperature measured at a station |
 | Next capabilities | air conditioning, recirculation, the two defrosters, air distribution, the rear stations |
-| Additional | **Climate profiles**: a named set of station settings, kept for a person or a seat. **Automatic comfort**: a target the plugin holds by ordinary requests (for example from the outside temperature and who sits where), since VSS has no automatic mode to switch on |
+| Additional | **Climate profiles**: a named set of station settings (for whom they are kept: §8, question 12). **Automatic comfort**: a target the plugin holds by ordinary requests (for example from the outside temperature and who sits where), since VSS has no automatic mode to switch on |
 | For Nina | Her climate rules were kept thin on purpose until the full implementation. Every new capability (air conditioning, recirculation, the defrosters, distribution, the rear stations, profiles, the modes of §6.1) needs a deed of its own in her ontology, which is a change of its own with its own tests: scheduled beside the port of the view, not a side effect of it |
 | Borders | Seat heating is a Seats signal; windscreen heating is under Wipers' branch (`Vehicle.Body.Windshield.<Front or Rear>.IsHeatingOn`); mirror heating under Mirrors. A person thinks of all of them as "warm": shown together by Cabin Experience, owned where the signal is |
 
@@ -159,7 +162,7 @@ implementation; the five gaps of §6.1 are what that implementation must settle 
 |---|---|
 | Branch | `Vehicle.Body.Mirrors`, 12 signals: 6 for each side; and `Vehicle.Cabin.RearviewMirror.DimmingLevel` |
 | A mirror | `Pan`, `Tilt`, `Yaw` (percent), `IsFolded`, `IsHeatingOn`, `IsLocked` |
-| Additional | **Position profiles**: stored with a person's seat memory and recalled with it; fold when parked; a lowered mirror in reverse (the gear comes from the observer) |
+| Additional | **Position profiles**: stored with the seat memory of the same name and recalled with it; fold when parked; a lowered mirror in reverse (the gear comes from the observer) |
 
 ### 5.5 Cabin Lighting
 
@@ -198,14 +201,15 @@ implementation; the five gaps of §6.1 are what that implementation must settle 
 |---|---|
 | Branches | `Vehicle.Occupant` (60 signals: 10 for each of 6 seats), `Vehicle.Cabin.Seat.*.OccupancyStatus` and `IsBelted`, `Vehicle.Driver` (6) |
 | Signals, all read only | `Occupant.*.Identifier.Subject`, `.Issuer`; `HeadPosition` (6 values); `MidEyeGaze.Azimuth`, `.Elevation`; `Driver.IsEyesOnRoad`, `IsHandsOnWheel`, `AttentiveProbability`, `DistractionLevel`, `FatigueLevel`, `HeartRate` |
-| Additional | **Passenger detection and cabin context**: who sits where as a fact for every other plugin (a profile follows its person to a seat; the rear stations of the climate are not driven for an empty row; a scene knows there is a child seat) |
+| Additional | **Passenger detection and cabin context**: which seats are taken as a fact for every other plugin (the rear stations of the climate are not driven for an empty row; a scene knows the rear is occupied). Presence only: the seat is never read for who sits there (IVX-SEC) |
 | To settle | It has no card of its own and sets nothing. Gaze, head position, heart rate and an identity are a person's data: which of them are read at all is the owner's decision, and none is read until then |
 
 ### 5.9 Cabin Experience
 
 A service of our own; no VSS branch. **Comfort scenes**: one name for settings across plugins ("rest": seat back,
-light low and warm, climate a degree up, radio quiet). **Preferences**: what a person likes, kept with the person's
-profile (the profile plugin, id 22, exists and is switched off). A scene is carried out as the ordinary requests of
+light low and warm, climate a degree up, radio quiet). **Preferences**: what is liked, kept in the car's one
+profile, the account's (the profile plugin, id 22, exists and is switched off; it holds one profile and nothing per
+person or seat: §8, question 12). A scene is carried out as the ordinary requests of
 the plugins it names, each settled on its own, so a scene can be half done and says which half.
 
 To settle: IVX already has an experience layer (L8), a composition of its own with linear logic. As it stands on
@@ -303,7 +307,7 @@ said.
 | Display | Display units, display configuration | Related information, no complete display management | `Vehicle.Cabin.Infotainment.HMI`: `Brightness`, `DayNightMode`, `DisplayOffDuration`, `IsScreenAlwaysOn`, `FontSize`, the units and formats (17 signals) | The compositor and IVI Core for the surfaces; the Settings and Screen plugins for what a person sets. Units and day/night are not taken from VSS today |
 | Audio | Audio hardware configuration and its vehicle properties | Infotainment signals, not Android's audio management | `Infotainment.Media.Volume`, `Media.Audio.Balance`, `Bass`, `Fade`, `Treble`; `Navigation.Volume`, `Mute` | The audio service (IVX-AUD): turns, zones and levels are its own state. IVX-VEH-001 keeps volume out of VSS on purpose, so that no loop arises between the mixer and a signal |
 | Power management | The vehicle's power state and power policies | Some related state signals | `Vehicle.LowVoltageSystemState`, `Vehicle.LowVoltageBattery.*`, `PowerOptimizeLevel` and `IsAutoPowerOptimize` (vehicle, cabin, body, infotainment) | The observer sets the car's state in the platform's State Management from speed, gear and readiness (IVX-EXP §9). Power policies (what is switched off, in what order, when the car sleeps) are not written yet |
-| User management | The first user, switching users | Not a domain of vehicle signals | `Vehicle.Occupant.*.Identifier` only | Roles by seat (driver, right seat, rear), from the unit's directional microphone; the profile plugin exists and is switched off. Nobody signs in to the car |
+| User management | The first user, switching users | Not a domain of vehicle signals | `Vehicle.Occupant.*.Identifier` only | Decided, not running: roles by seat (driver, right seat, rear) from the unit's directional microphone. Today every turn counts as the owner's and no image reads a directional microphone. The profile plugin exists, holds the account's one profile and is switched off. Nobody signs in to the car |
 | Diagnostics | Fault codes and diagnostic operations | Related information, no complete interface | `Vehicle.Diagnostics.DTCCount`, `DTCList`, and the fault and health signals listed in §5.11; no operations (clear, read a freeze frame, run a test) | The Onboard Debugger (§5.11) for reading and explaining. Operations are not planned: it clears nothing |
 | UX restrictions | Restrictions that depend on the driving state | Related state signals, not Android's restriction model | `Vehicle.Speed`, `Vehicle.IsMoving`, the gear, the parking brake | One driving state for the whole unit, set by the observer, and each plugin's own rule over it (the film stops and is refused while driving). There is no table of restrictions in one place; if the catalogue's plugins each bring rules for "while driving", such a table becomes worth having |
 
@@ -334,6 +338,7 @@ said.
 | 9 | Climate's two questions of §6.1: what a hand on the fan ends, and which stations follow in synchronisation |
 | 10 | The climate application: where its copy lies and what it is made with (that decides whether its screen is carried over as it is or redrawn) |
 | 11 | From §6.2, the two thin places: the car's power policies, and one table of what is restricted while driving. Are they wanted now, beside the catalogue? |
+| 12 | Profiles: the ruling of 24 December is one profile, the account's, and the seat is never read for who sits there. Seat memory, climate profiles and preferences "for a person" would reopen it. Do they stay named sets in the one profile ("Anna's seat" is only a name), or is the ruling reopened? |
 
 ## 9. Sources
 
