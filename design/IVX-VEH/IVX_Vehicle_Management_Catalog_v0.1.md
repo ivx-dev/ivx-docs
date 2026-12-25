@@ -1,0 +1,338 @@
+# IVX — Vehicle Management Plugin Catalogue
+
+| Document control | Value |
+|---|---|
+| Identifier | IVX-VEH-002 |
+| Version | 0.1 |
+| Status | Started 25 December 2026. A first definition for the owner's decisions; nothing in it is built unless a line says so |
+| Parent | [IVX-VEH-001 v0.1](IVX_Vehicle_Integration_v0.1.md) §§2, 4, 6 |
+| Related | IVX-HMI (the shell and its cards), IVX-EXP (the experience layer), IVX-AI (Nina), IVX-PLT (packages and updates) |
+| Signal basis | VSS 6.0 as installed in the image (`/usr/share/vss/vss_6.0-agl.json`, 1291 signals), KUKSA Databroker 0.7.1 |
+
+## 1. Where this starts
+
+The vehicle is described today by standard signals: the vehicle's own bus is turned into COVESA VSS signals by the
+mapper, and KUKSA's Databroker holds them. That is the ground. The next step is what stands on it: a catalogue of
+plugins for managing the vehicle, each one a plugin in the common shell like the radio or the weather, each one built
+on one domain of the standard signals and adding what a signal list cannot have: profiles, programmes, sequences,
+scenes.
+
+The catalogue as the owner gave it (25 December 2026), with the two he added the same day:
+
+| Plugin | Standard vehicle signals | Additional functionality |
+|---|---|---|
+| Climate | VSS HVAC | Climate profiles, automatic comfort |
+| Seats | VSS Seat | Memory profiles, massage programmes |
+| Doors & Windows | VSS Door | Convenience actions |
+| Mirrors | VSS Mirror | Position profiles |
+| Cabin Lighting | VSS interior lights | Dynamic colour effects |
+| Exterior Lighting | VSS body lights | Welcome and goodbye sequences |
+| Wipers | VSS wiper | Automatic rain response |
+| Occupancy | VSS occupant | Passenger detection and cabin context |
+| Cabin Experience | Custom service | Comfort scenes, preferences |
+| Vehicle Integration | VSS and vehicle-specific extensions | Manufacturer-specific functions |
+| Onboard Debugger | VSS diagnostics, faults and control-unit health | Explains the car's errors and researches them |
+| Car Manual | None (the vehicle's manual as data) | Answers questions from the manual, with the place it read |
+
+Two findings of the owner stand behind it. First, set beside Android Automotive's vehicle properties, the COVESA
+signals lack little, and COVESA's definition of the cabin is the more developed of the two (his comparison; not
+his table for climate, seats, mirrors and doors is in §6). Second, in an earlier project a language model that was given the vehicle's manual to
+look things up in answered questions about the car precisely; the Car Manual plugin is that.
+
+## 2. What every plugin of the catalogue keeps to
+
+These are decisions that exist already; the catalogue adds none.
+
+| Rule | Where it comes from |
+|---|---|
+| A plugin never connects to the Databroker. The Vehicle Observer is the one reader; the capability gateway in the same process is the one writer of a target value | IVX-VEH-001 VEH-P16, §6 |
+| A plugin asks for a named, typed capability ("set this zone to 22 degrees"), never for a signal path. Which paths a capability touches is the gateway's knowledge | IVX-VEH-001 §6 |
+| What this vehicle can do is read from the gateway at run time, never listed in the plugin. No answer is "not known" and is refused as such | IVX-VEH-001 §6, first capability |
+| A request is settled by what the vehicle then reports (asked, confirmed, refused, not seen, overtaken by a hand), never by the echo of the target | IVX-VEH-001 VEH-P07 |
+| Missing, stale and unknown are kept apart from a value; nothing is shown as zero or as off because it was not heard | IVX-VEH-001 VEH-P03, P04 |
+| A plugin is a native node on Theia with a view in the shell, its messages in the model, its operations offered to Nina as tools. Category `management/devices`, as Climate has today | the plugin specification; `plugins/hvac/plugin.yaml` |
+| The additional functionality is made of the standard capabilities. A profile, a programme or a scene is data the plugin keeps and a sequence of ordinary requests; it needs no signal of its own. Where it does need one, the signal is named as an extension and belongs to Vehicle Integration | this document |
+| One image for the emulator and the lab rig. In the emulator the vehicle's stand-in answers; on the rig the FlexRay gateway does | owner, 24 December 2026 |
+| Voice first. Every function of a plugin is reachable by Nina's tools; the card shows the state and offers the few things a hand wants | HMI 20.11a |
+
+## 3. How it is layered
+
+```
+ vehicle bus (FlexRay on the rig)          the vehicle's stand-in (emulator)
+              |                                        |
+        gateway + mapper  ------------------------------
+              |                 vehicle signals -> VSS 6.0 paths
+        KUKSA Databroker
+          |          ^
+          | read     | target values
+   Vehicle Observer  Capability gateway        (one process, the only one connected)
+          |          ^
+          | typed ports (observations)  |  named capabilities
+          v          |
+   +--------- vehicle management plugins ---------+
+   | Climate  Seats  Doors & Windows  Mirrors     |   each: service node + view + Nina's tools
+   | Cabin Lighting  Exterior Lighting  Wipers    |   additional functionality lives here
+   | Occupancy   Onboard Debugger                 |
+   +----------------------------------------------+
+          |                         |
+   Cabin Experience           Vehicle Integration
+   (scenes across plugins)    (what this vehicle has; extensions beyond VSS)
+
+   Car Manual: no vehicle signal; the manual as a data package; asked by Nina and by the Onboard Debugger
+```
+
+## 4. What an entry of the catalogue defines
+
+The COVESA Capabilities project (Data Expert Group; its climate and seat pages of March 2024 set capabilities beside
+VSS signals and Android's vehicle properties) describes a domain as pairs of capabilities, one that provides a value
+and one that controls it, each with typed parameters and a zone key, and marks what is "not in VSS". The entries here
+take that shape and add what a plugin needs.
+
+| Part | What it says |
+|---|---|
+| Zones | The places the domain has (a seat, a door, a row) and how a vehicle says which of them it has |
+| Observations | VSS path, type, unit, how old a value may be, what "not known" looks like on the card |
+| Capabilities | Name, parameters with unit and range, the paths it writes, what must hold before (the car's state above all), the signal that settles it |
+| Additional functionality | What it is made of, what data it keeps and for whom, what starts it |
+| For Nina | Her tools and what her rules read before a deed (as `plugins/hvac/nina/` today) |
+| View | The card and the full view |
+| Stand-in and rig | What answers in the emulator; which of it the rig's bus really carries |
+| Tests | The cases of the plugin's own test, and the rig case |
+
+## 5. The entries
+
+Signal paths below are copied from the installed catalogue; `Row*`, `<side>`, `<zone>` stand for the zones named
+with each branch. "Actuator" is VSS's word for a signal that has a target value; that a path is an actuator in the
+catalogue does not mean a given vehicle lets it be set.
+
+### 5.1 Climate
+
+**State today: built** (`plugins/hvac`, plugin id 3): the driver's and the front passenger's temperature and the
+driver's fan can be set through the gateway; Nina's tools `hvac_now`, `hvac_set`, warmer, cooler, fan.
+
+**Next (owner, 25 December 2026): the first plugin of the catalogue to be made whole.** The owner has a climate
+management application from an earlier project. Its visual part is ported into this plugin; behind it stand the VSS
+signals through the gateway, as today. So Climate keeps its plugin and gains the application's screen and a full
+implementation; the five gaps of §6.1 are what that implementation must settle first.
+
+| | |
+|---|---|
+| Branch | `Vehicle.Cabin.HVAC`, 31 signals: 7 for the cabin, 3 for each of 8 stations |
+| Zones | `Station.Row1..Row4.Driver` and `.Passenger` |
+| For the cabin | `AmbientAirTemperature` (measured, read only); `IsAirConditioningActive`, `IsRecirculationActive`, `IsFrontDefrosterActive`, `IsRearDefrosterActive`; `IsAutoPowerOptimize`, `PowerOptimizeLevel` |
+| For a station | `Temperature` (Celsius), `FanSpeed` (percent), `AirDistribution` (UP, MIDDLE, DOWN) |
+| Not in VSS | Automatic mode, zone synchronisation, maximum cooling, automatic recirculation, maximum defrost (§6.1); the climate as a whole on and off; whether a station exists in this vehicle (COVESA's page marks it so too); a temperature measured at a station |
+| Next capabilities | air conditioning, recirculation, the two defrosters, air distribution, the rear stations |
+| Additional | **Climate profiles**: a named set of station settings, kept for a person or a seat. **Automatic comfort**: a target the plugin holds by ordinary requests (for example from the outside temperature and who sits where), since VSS has no automatic mode to switch on |
+| Borders | Seat heating is a Seats signal; windscreen heating is under Wipers' branch (`Vehicle.Body.Windshield.<Front or Rear>.IsHeatingOn`); mirror heating under Mirrors. A person thinks of all of them as "warm": shown together by Cabin Experience, owned where the signal is |
+
+### 5.2 Seats
+
+| | |
+|---|---|
+| Branch | `Vehicle.Cabin.Seat`, 342 signals: 57 for each of 6 seats |
+| Zones | `Row1` and `Row2`, each `DriverSide`, `Middle`, `PassengerSide`; `Vehicle.Cabin.SeatRowCount`, `SeatPosCount`, `DriverPosition` say what the vehicle has |
+| Position | `Position`, `Height`, `Tilt`, `Seating.Length`, `Backrest.Recline`, `Headrest.Height`, `Headrest.Angle`, `SeatBeltHeight` |
+| Support | `Backrest.LumbarSupport` (and top, mid, bottom), `Backrest.LumbarHeight`, `Backrest.SideBolsterSupport` (and left, right), `Backrest.UpperShoulderSupport`, `Seating.SideBolsterSupportLeft`, `…Right` |
+| Warm and cool | `HeatingCooling` (percent, negative cools), also for `Backrest`, `Seating`, `NeckScarf` (with `NeckScarf.FanSpeed`) |
+| Massage | `Massage.IsAvailable`, `Massage.SupportedTypes`, `Massage.TypeActive`, `Massage.Level`, `Massage.Status` |
+| Sensed, read only | `OccupancyStatus` (UNKNOWN, OCCUPIED, EMPTY), `IsBelted`, `Airbag.IsEnabled`, `Airbag.IsDeployed` |
+| The seat's own switches | about twenty `Is…SwitchEngaged` signals: the buttons on the seat. Read, to know that a hand is moving it; never pressed by us |
+| Additional | **Memory profiles**: the position and support signals of one seat stored under a name, recalled as a sequence of requests. **Massage programmes**: a course of type and level over time |
+| To settle | A seat moves a person. What must hold before the driver's seat moves (the car's state), and before any seat moves backwards (somebody behind it) |
+
+### 5.3 Doors & Windows
+
+| | |
+|---|---|
+| Branch | `Vehicle.Cabin.Door`, 44 signals: 11 for each of 4 doors. Beside it: `Vehicle.Body.Trunk.<Front or Rear>` (10), `Vehicle.Cabin.Sunroof` (5), `Vehicle.Cabin.RearShade` (3), `Vehicle.Body.Hood` (3), `Vehicle.Cabin.Convertible.Status`, `Vehicle.Cabin.IsWindowChildLockEngaged`, `Vehicle.Cabin.DoorCount` |
+| Zones | `Row1` and `Row2`, each `DriverSide` and `PassengerSide` |
+| A door | `IsOpen`, `IsLocked`, `Position`, `Switch`, `IsChildLockActive` (read only) |
+| Its window and shade | `Window.Position`, `Window.IsOpen`, `Window.Switch`; `Shade.Position`, `Shade.IsOpen`, `Shade.Switch`. A switch takes INACTIVE, CLOSE, OPEN, ONE_SHOT_CLOSE, ONE_SHOT_OPEN |
+| Additional | **Convenience actions**: air the car (every window a hand's width), close everything (windows, sunroof, shades), shade the sunny side, tell what is open before leaving |
+| To settle | Locks and the opening of doors are access to the car, a different matter from comfort. A window that closes can catch a hand: the request is the vehicle's own one-shot switch, so that its pinch protection stays in charge, never a position we drive |
+
+### 5.4 Mirrors
+
+| | |
+|---|---|
+| Branch | `Vehicle.Body.Mirrors`, 12 signals: 6 for each side; and `Vehicle.Cabin.RearviewMirror.DimmingLevel` |
+| A mirror | `Pan`, `Tilt`, `Yaw` (percent), `IsFolded`, `IsHeatingOn`, `IsLocked` |
+| Additional | **Position profiles**: stored with a person's seat memory and recalled with it; fold when parked; a lowered mirror in reverse (the gear comes from the observer) |
+
+### 5.5 Cabin Lighting
+
+| | |
+|---|---|
+| Branch | `Vehicle.Cabin.Light`, 43 signals |
+| Zones | ambient light for `Row1` and `Row2`, each side; spotlights for `Row1..Row4`, each side |
+| Signals | `AmbientLight.*.Color`, `.Intensity`, `.IsLightOn`; `Spotlight.*.Color`, `.Intensity`, `.IsLightOn`; `InteractiveLightBar.Color`, `.Effect`, `.Intensity`, `.IsLightOn`; `IsDomeOn`, `IsGloveBoxOn`; `PerceivedAmbientLight` (measured) |
+| Additional | **Dynamic colour effects**: colour and brightness by scene, by the time of day, by what plays |
+| To settle | An effect that changes many times a second cannot be made of requests through the Databroker and the bus. Either the vehicle has effects of its own that we choose (`InteractiveLightBar.Effect` is such a signal), or ours are slow changes. Which, depends on the vehicle |
+
+### 5.6 Exterior Lighting
+
+| | |
+|---|---|
+| Branch | `Vehicle.Body.Lights`, 26 signals |
+| Signals | `LightSwitch` (OFF, POSITION, DAYTIME_RUNNING_LIGHTS, AUTO, BEAM), `IsHighBeamSwitchOn`; `Beam.Low.IsOn`, `Beam.High.IsOn`, `Running.IsOn`, `Parking.IsOn`, `Fog.Front.IsOn`, `Fog.Rear.IsOn`, `Backup.IsOn`, `LicensePlate.IsOn`, `Brake.IsActive`, `Hazard.IsSignaling`, `DirectionIndicator.Left.IsSignaling`, `…Right…`; an `IsDefect` beside each lamp (10, read only) |
+| First function, read only | Which lights are on; a lamp that is defect, said by Nina and listed by the Onboard Debugger |
+| Additional | **Welcome and goodbye sequences**: a course of lamps when the car is unlocked or left |
+| To settle | The lights a car shows on the road are regulated and belong to the vehicle. A sequence can run only while the car stands and is parked, and the unit may be asleep at the very moment of a goodbye: it may have to be a programme the vehicle runs and we only choose |
+
+### 5.7 Wipers
+
+| | |
+|---|---|
+| Branch | `Vehicle.Body.Windshield`, 36 signals: 18 for `Front` and for `Rear`; and `Vehicle.Body.Raindetection.Intensity` |
+| Signals | `Wiping.Mode` (OFF, SLOW, MEDIUM, FAST, INTERVAL, RAIN_SENSOR), `Wiping.Intensity`; `Wiping.WiperWear`, `Wiping.IsWipersWorn`; `WasherFluid.Level`, `WasherFluid.IsLevelLow`; `IsHeatingOn`; `Wiping.System.*` (the wiper drive: mode, positions, blocked, overheated, error) |
+| Additional | **Automatic rain response**: the vehicle wipes by itself in `RAIN_SENSOR`; what the plugin adds is around it: rain begins and a window or the sunroof is open (offer to close, through Doors & Windows), worn blades and low washer fluid said in time |
+| To settle | Wiping while driving is the driver's sight. We choose a mode; we are never the loop between rain and wiper |
+
+### 5.8 Occupancy
+
+**State today: partly built**: the observer reports seat occupancy for Nina's rules of the cabin (presence only).
+
+| | |
+|---|---|
+| Branches | `Vehicle.Occupant` (60 signals: 10 for each of 6 seats), `Vehicle.Cabin.Seat.*.OccupancyStatus` and `IsBelted`, `Vehicle.Driver` (6) |
+| Signals, all read only | `Occupant.*.Identifier.Subject`, `.Issuer`; `HeadPosition` (6 values); `MidEyeGaze.Azimuth`, `.Elevation`; `Driver.IsEyesOnRoad`, `IsHandsOnWheel`, `AttentiveProbability`, `DistractionLevel`, `FatigueLevel`, `HeartRate` |
+| Additional | **Passenger detection and cabin context**: who sits where as a fact for every other plugin (a profile follows its person to a seat; the rear stations of the climate are not driven for an empty row; a scene knows there is a child seat) |
+| To settle | It has no card of its own and sets nothing. Gaze, head position, heart rate and an identity are a person's data: which of them are read at all is the owner's decision, and none is read until then |
+
+### 5.9 Cabin Experience
+
+A service of our own; no VSS branch. **Comfort scenes**: one name for settings across plugins ("rest": seat back,
+light low and warm, climate a degree up, radio quiet). **Preferences**: what a person likes, kept with the person's
+profile (the profile plugin, id 22, exists and is switched off). A scene is carried out as the ordinary requests of
+the plugins it names, each settled on its own, so a scene can be half done and says which half.
+
+To settle: IVX already has an experience layer (L8), a composition of its own with linear logic. Whether Cabin
+Experience is a plugin beside it or the name of what L8 does for the cabin is an architecture decision of this
+document's next version.
+
+### 5.10 Vehicle Integration
+
+What differs from vehicle to vehicle, in one place: (1) **what this vehicle has**: which stations, seats, doors and
+functions exist, as the gateway reports it, shown to a person as "this car can"; (2) **extensions**: signals a
+manufacturer has beyond VSS, declared as an overlay on the catalogue with the same rules as a standard signal (type,
+unit, zone, read grant), and the functions built on them; (3) the mapping from the vehicle's bus to the paths, with
+its version. On the lab rig this is where the FlexRay matrix meets the catalogue.
+
+### 5.11 Onboard Debugger
+
+The plugin that reads what the car says is wrong with it, explains it and looks into it.
+
+| | |
+|---|---|
+| Signals, all read only | `Vehicle.Diagnostics.DTCCount`, `DTCList`; `Vehicle.Service.IsServiceDue`, `DistanceToService`, `TimeToService`; `Vehicle.IsBrokenDown`; the `IsDefect` of every lamp; `IsError` and `IsWarning` of the assistance systems (ABS, ESC, TCS, EBA, EBD, cruise control, lane departure, obstacle detection, driver monitoring); wiper drive faults; `Chassis.*.Brake.PadWear`; `Powertrain.TractionBattery.ErrorCodes`, `StateOfHealth`; `Powertrain.Transmission.ClutchWear`; `Vehicle.ControlUnit.*.Health.*` (66 signals: network, power, temperature, load and software supervision of each control unit) |
+| Not in this catalogue | The OBD branch of earlier VSS versions is absent from 6.0 as installed: fault codes arrive as the list above; freeze frames and live OBD values would be an extension |
+| Beside the vehicle | The unit's own faults: what the platform's supervisor and diagnostics hold about our own software. The same plugin can show both, kept apart |
+| Additional | **Explains**: a fault code in plain words, how serious, whether to drive on. **Researches**: looks the fault up, first in the Car Manual (§5.12), then, if the owner allows it, outside; keeps a history of faults with the car's state when each appeared, so that "it happens when cold" can be seen |
+| To settle | What leaves the car when a fault is researched outside (the code, the model of the car; never the vehicle's number). It reads and tells; it clears no fault and resets nothing |
+
+### 5.12 Car Manual
+
+The vehicle's manual as something Nina can look things up in: a question is answered from the passages found, with
+the chapter and page it read, and "the manual does not say" when it does not.
+
+| | |
+|---|---|
+| Signals | None. The model and year of the car (`Vehicle.VehicleIdentification`) choose the right manual |
+| Parts | The manual as a data package for one vehicle model, prepared outside the car (text, pictures' captions, tables; cut into passages with their place); a search over it in the car; one tool for Nina: find the passages for a question |
+| Additional | Asked by the Onboard Debugger for a warning light or a fault; asked by any plugin's "how do I" |
+| To settle | Whose manual and by what right: a manufacturer's manual is its own work and cannot lie in a public repository; the package is the client's. Whether the search runs in the car without the network (then the index and a small search are on the unit) or needs it. The manual's language and the language of the answer |
+
+## 6. The gaps against Android Automotive
+
+The owner set Android Automotive's vehicle properties beside VSS (25 December 2026). Little is missing, and what is
+missing is of one kind: VSS has the things (a temperature, a seat position, a mirror), Android also has the modes
+and behaviours over them. The right column is this document's check of each row against the catalogue installed in
+the image.
+
+| Android Automotive capability | Its property | VSS has | The gap | In the installed VSS 6.0 |
+|---|---|---|---|---|
+| Automatic climate mode | `HVAC_AUTO_ON` | HVAC signals | What "automatic" means | No signal for it |
+| Dual-zone synchronisation | `HVAC_DUAL_ON` | Temperature per zone | Zones held together | No signal for it |
+| Maximum cooling | `HVAC_MAX_AC_ON` | Air conditioning | A mode of its own | No signal; `IsAirConditioningActive` only |
+| Automatic recirculation | `HVAC_AUTO_RECIRC_ON` | Recirculation | An automatic mode | No signal; `IsRecirculationActive` only |
+| Maximum defrost | `HVAC_MAX_DEFROST_ON` | Defrost signals | A mode of its own | No signal; `IsFrontDefrosterActive`, `IsRearDefrosterActive` only |
+| Seat easy access | `SEAT_EASY_ACCESS_ENABLED` | Seat position | A convenience behaviour | No signal for it |
+| Seat memory | `SEAT_MEMORY_SELECT`, `SEAT_MEMORY_SET` | Seat signals | Storing and recalling a profile | No signal for it |
+| Automatic mirror folding | `MIRROR_AUTO_FOLD_ENABLED` | `IsFolded` | The setting "fold by itself" | `IsFolded` can be set; no setting for automatic |
+| Automatic mirror tilt | `MIRROR_AUTO_TILT_ENABLED` | Mirror position | The setting "tilt by itself" | No signal for it |
+| Child lock | `DOOR_CHILD_LOCK_ENABLED` | Door signals | Setting it | `IsChildLockActive` is read only; `Vehicle.Cabin.IsWindowChildLockEngaged` can be set |
+
+Every row is "additional functionality" in the catalogue's sense, and each can be closed in one of two ways. Which
+one is decided per vehicle and written down by Vehicle Integration (§5.10):
+
+- **The vehicle has the mode itself** (its climate controller has an AUTO button; the seat has memory keys). Then it
+  is a state of the vehicle that a hand can change beside us, and we must see it: an **extension signal** over VSS,
+  read by the observer, set through the gateway, like any standard signal.
+- **The vehicle does not have it.** Then the plugin makes it of standard capabilities and keeps the mode itself.
+
+### 6.1 Climate, which is first
+
+| Gap | If the vehicle has it | If not: how the plugin makes it | To settle |
+|---|---|---|---|
+| Automatic mode | Extension: automatic on/off for the cabin or a station; while it is on, fan and distribution are the vehicle's and are shown as such | The plugin holds a target temperature and moves fan and distribution by requests (the "automatic comfort" of §5.1) | A hand on the fan ends automatic: for the zone or for the cabin? |
+| Zone synchronisation | Extension: synchronisation on/off | Each change of the driver's station is repeated for the stations held to it; a hand on another station ends it for that one | Which stations follow: the front passenger only, or the rows too? |
+| Maximum cooling | Extension | Air conditioning on, lowest temperature, fan 100 %, recirculation on; what was set before is kept and put back when it ends | |
+| Automatic recirculation | Extension (it needs the vehicle's air sensor) | Not made by the plugin: there is nothing in VSS to decide it from. Shown as "not in this car" | |
+| Maximum defrost | Extension | Front defroster on, fan 100 %, air conditioning on, distribution UP; what was set before is put back when it ends | Android's own alignment (COVESA's climate page) sets this property beside `IsFrontDefrosterActive` alone |
+
+For the port of the owner's application this gives the rule of work: every control on its screen is one of three: a
+standard capability, one of the five modes above, or something neither has, which is then listed here before it is
+built.
+
+### 6.2 Android Automotive's domains beside the vehicle's signals
+
+The owner's second table (25 December 2026): domains Android Automotive has as part of its vehicle interface that
+are not, or not wholly, a matter of VSS. They are worth examining because each is something a head unit must have
+from somewhere. The right columns are this document's: what the installed catalogue holds, and where IVX has the
+matter today. None of them becomes a vehicle management plugin by this table; where IVX's answer is thin, that is
+said.
+
+| Domain | Android Automotive has | COVESA's relation (owner's table) | In the installed VSS 6.0 | Where IVX has it |
+|---|---|---|---|---|
+| Display | Display units, display configuration | Related information, no complete display management | `Vehicle.Cabin.Infotainment.HMI`: `Brightness`, `DayNightMode`, `DisplayOffDuration`, `IsScreenAlwaysOn`, `FontSize`, the units and formats (17 signals) | The compositor and IVI Core for the surfaces; the Settings and Screen plugins for what a person sets. Units and day/night are not taken from VSS today |
+| Audio | Audio hardware configuration and its vehicle properties | Infotainment signals, not Android's audio management | `Infotainment.Media.Volume`, `Media.Audio.Balance`, `Bass`, `Fade`, `Treble`; `Navigation.Volume`, `Mute` | The audio service (IVX-AUD): turns, zones and levels are its own state. IVX-VEH-001 keeps volume out of VSS on purpose, so that no loop arises between the mixer and a signal |
+| Power management | The vehicle's power state and power policies | Some related state signals | `Vehicle.LowVoltageSystemState`, `Vehicle.LowVoltageBattery.*`, `PowerOptimizeLevel` and `IsAutoPowerOptimize` (vehicle, cabin, body, infotainment) | The observer sets the car's state in the platform's State Management from speed, gear and readiness (IVX-EXP §9). Power policies (what is switched off, in what order, when the car sleeps) are not written yet |
+| User management | The first user, switching users | Not a domain of vehicle signals | `Vehicle.Occupant.*.Identifier` only | Roles by seat (driver, right seat, rear), from the unit's directional microphone; the profile plugin exists and is switched off. Nobody signs in to the car |
+| Diagnostics | Fault codes and diagnostic operations | Related information, no complete interface | `Vehicle.Diagnostics.DTCCount`, `DTCList`, and the fault and health signals listed in §5.11; no operations (clear, read a freeze frame, run a test) | The Onboard Debugger (§5.11) for reading and explaining. Operations are not planned: it clears nothing |
+| UX restrictions | Restrictions that depend on the driving state | Related state signals, not Android's restriction model | `Vehicle.Speed`, `Vehicle.IsMoving`, the gear, the parking brake | One driving state for the whole unit, set by the observer, and each plugin's own rule over it (the film stops and is refused while driving). There is no table of restrictions in one place; if the catalogue's plugins each bring rules for "while driving", such a table becomes worth having |
+
+## 7. Order of work, as proposed
+
+| Step | What | Why here |
+|---|---|---|
+| 1 | Climate made whole: the owner's climate application ported as the plugin's view, the whole HVAC branch behind it, the five modes of §6.1; the capability and zone model written down from it as the pattern | The owner's priority; it exists and has been through every layer once |
+| 2 | Vehicle Integration, part (1): what this vehicle has, from the gateway | Every other plugin needs it to know its zones |
+| 3 | Seats: heating and occupancy first, then position and memory | The largest branch; memory profiles are the first real "additional functionality" |
+| 4 | Cabin Lighting | Visible at once, low consequence |
+| 5 | Onboard Debugger, reading only; Car Manual with one manual | Both read only; both are Nina's strength |
+| 6 | Doors & Windows, Mirrors, Wipers, Exterior Lighting: read and show first, capabilities after the questions of §8 | Higher consequence |
+| 7 | Cabin Experience, when two domains can be set | A scene needs something to compose |
+
+## 8. Open, for the owner
+
+| # | Question |
+|---|---|
+| 1 | Doors: do locking, unlocking and opening belong to this unit at all, or only showing what is open and the windows? |
+| 2 | Exterior lights and wipers: set from the unit, or shown only (with faults said)? |
+| 3 | Occupancy: which personal signals may be read: identity, gaze and head position, attention and fatigue, heart rate? |
+| 4 | The cards: Climate's screen comes from the owner's application. The other plugins have no card in Nina Live to port: who draws them, and where: in Live first, as with every card so far? |
+| 5 | The rig: which of these domains does its FlexRay really carry? The catalogue's first vehicle matrix is made from that list |
+| 6 | Car Manual: which vehicle's manual, and may we use it? |
+| 7 | Onboard Debugger: may a fault be researched outside the car, and with what sent? |
+| 8 | Are these plugins part of every image, or installed for a vehicle from the server (which decides whether a manual or a manufacturer's extension can arrive after the car is built)? |
+| 9 | Climate's two questions of §6.1: what a hand on the fan ends, and which stations follow in synchronisation |
+| 10 | The climate application: where its copy lies and what it is made with (that decides whether its screen is carried over as it is or redrawn) |
+| 11 | From §6.2, the two thin places: the car's power policies, and one table of what is restricted while driving. Are they wanted now, beside the catalogue? |
+
+## 9. Sources
+
+- The installed catalogue: `vss_6.0-agl.json` of image `agl-ivi-demo-qt-ivx-emu-20261224210027`; the counts and paths above were taken from it on 25 December 2026.
+- COVESA, Capabilities project: [Climate Capability Details - VSS Alignment](https://covesa.atlassian.net/wiki/spaces/WIK4/pages/39066019/Climate+Capability+Details+-+VSS+Alignment), [Seat Capability Details - VSS Alignment](https://covesa.atlassian.net/wiki/spaces/WIK4/pages/39066673/Seat+Capability+Details+-+VSS+Alignment), [Common Vehicle Interfaces - Capabilities](https://covesa.atlassian.net/wiki/spaces/WIK4/pages/39074521/Common+Vehicle+Interfaces+-+Capabilities). The climate page was read on 25 December 2026 (last changed March 2024); the other two are named from it and not yet read.
+- The comparisons with Android Automotive in §6 and §6.2: the owner's two tables of 25 December 2026; the property names are his and were not checked against Android's own list here.
+- IVX-VEH-001 v0.1 for the observer, the capability gateway and the first capability.
