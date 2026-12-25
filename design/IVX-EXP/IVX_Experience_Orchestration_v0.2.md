@@ -491,7 +491,7 @@ These are **unexecuted proposed tests**. Each run must identify revision, config
 | EXP-T30 | Gateway disconnect | Dependent context expires; native media and calling remain |
 | EXP-T31 | Optional cluster guidance lost | Independent cluster continues; receiver clears stale guidance |
 | EXP-T32 | L8 restart mid-card or gesture | New epoch, snapshot reconciliation, no stale card/input |
-| EXP-T33 | L7 crash/restart | Applied claims invalid; no blind input before new ack |
+| EXP-T33 | L7 crash/restart | Applied claims invalid; no blind input before new ack. Since 25 December 2026 (the reviewer's ruling): L7 and L8 are one process in ivx-hmi by the design's decision, so the case is shown for L8's half (`//experience:screen_lost_test`) and is not applicable as written while that holds |
 | EXP-T34 | Background notice flood | Bounded, coalesced or expired queue; cancellation/call path responsive |
 | EXP-T35 | Policy with unknown priority/class | Config rejected; reviewed fallback remains |
 | EXP-T36 | Profile switch with personal card and Nina task | No cross-profile action, display or memory leakage |
