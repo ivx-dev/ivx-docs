@@ -124,6 +124,7 @@ implementation; the five gaps of §6.1 are what that implementation must settle 
 | Not in VSS | Automatic mode, zone synchronisation, maximum cooling, automatic recirculation, maximum defrost (§6.1); the climate as a whole on and off; whether a station exists in this vehicle (COVESA's page marks it so too); a temperature measured at a station |
 | Next capabilities | air conditioning, recirculation, the two defrosters, air distribution, the rear stations |
 | Additional | **Climate profiles**: a named set of station settings, kept for a person or a seat. **Automatic comfort**: a target the plugin holds by ordinary requests (for example from the outside temperature and who sits where), since VSS has no automatic mode to switch on |
+| For Nina | Her climate rules were kept thin on purpose until the full implementation. Every new capability (air conditioning, recirculation, the defrosters, distribution, the rear stations, profiles, the modes of §6.1) needs a deed of its own in her ontology, which is a change of its own with its own tests: scheduled beside the port of the view, not a side effect of it |
 | Borders | Seat heating is a Seats signal; windscreen heating is under Wipers' branch (`Vehicle.Body.Windshield.<Front or Rear>.IsHeatingOn`); mirror heating under Mirrors. A person thinks of all of them as "warm": shown together by Cabin Experience, owned where the signal is |
 
 ### 5.2 Seats
@@ -207,9 +208,13 @@ light low and warm, climate a degree up, radio quiet). **Preferences**: what a p
 profile (the profile plugin, id 22, exists and is switched off). A scene is carried out as the ordinary requests of
 the plugins it names, each settled on its own, so a scene can be half done and says which half.
 
-To settle: IVX already has an experience layer (L8), a composition of its own with linear logic. Whether Cabin
-Experience is a plugin beside it or the name of what L8 does for the cabin is an architecture decision of this
-document's next version.
+To settle: IVX already has an experience layer (L8), a composition of its own with linear logic. As it stands on
+main it rules the screen only: what is in the left pane and how large, from the car's state and what is asked to be
+shown. It sends no request to a plugin's capability and keeps nothing for a person, so a scene is a new kind of
+effect for it, not something it does today under another name. The proposal for the next version, not decided: not
+two engines side by side. The logic of a scene (what it asks of whom, in which state of the car, what a hand on a
+control ends, which half is done) is rules in L8's composition whose effects are the plugins' ordinary requests; the
+plugin Cabin Experience is then the scenes and preferences as data, its card, and Nina's tools.
 
 ### 5.10 Vehicle Integration
 
