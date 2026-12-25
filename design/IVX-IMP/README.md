@@ -2,6 +2,8 @@
 
 **Current:** [IVX-IMP-001 v0.2 — Implementation Roadmap](IVX_Implementation_Roadmap_v0.2.md)
 
+**Also:** [IVX-IMP-002 v0.1 — Plugin Integration Plan](IVX_Plugin_Integration_Plan_v0.1.md): how M2, as the owner adapted it on 25 December 2026, is reached: the checklist for one plugin, the shared prerequisites, the steps per plugin and the order.
+
 **Status:** Practical proposed delivery roadmap for design review. Host CI runs in every implementation repository; target and board tests are not claimed.
 
 **Priority:** Medium for the document; P0 for first repository, CI and host-test bootstrap.
