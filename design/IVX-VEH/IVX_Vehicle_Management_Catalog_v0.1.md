@@ -67,7 +67,9 @@ What the observer and the capability gateway did for Climate until now does not 
 |---|---|
 | The same care in every plugin | Connection, subscription, the difference between a value and "not heard", a request settled by the vehicle's report, behaviour when the Databroker starts anew: one library that every domain plugin links, made from the gateway's code. Not written again in each plugin |
 | Two writers | The gateway's three climate paths go when the plugin writes them. A signal has one writer |
-| Access | A plugin's connection carries a token for its own branch. The image's tokens today are AGL's development tokens, of which one may set everything: on the emulator and the rig that is as before, and it is named here so that it is not forgotten when a plugin can be installed from a server: a plugin that arrives later gets no connection to the vehicle without a token cut for it |
+| What a vehicle takes | Beforehand the Databroker says that a path exists, that it can be set, its bounds and allowed words. It cannot be asked whether anybody in this vehicle carries a setting out; the first request shows it. So "this car can" has three answers: not in this car, possible, refused when asked |
+| One writer, checked | It is no longer so by construction. Each plugin declares the paths it sets in one list, and the build's check refuses a path that two may set |
+| Access | A plugin's connection carries a token for its own branch. While all our plugins run as one user under one supervisor, a token for each branch separates nothing between them; it is a promise of our code, enough for plugins of our own. The image's tokens today are AGL's development tokens, of which one may set everything: on the emulator and the rig that is as before, and it is named here so that it is not forgotten when a plugin can be installed from a server: a plugin that arrives later gets no connection to the vehicle without a token cut for it |
 | Tests | A plugin's own test now needs a Databroker, or a stand-in for one, on the build machine |
 | The web view | A card drawn as a page talks to its plugin as every card does. A page never talks to the Databroker |
 
@@ -358,7 +360,7 @@ said.
 | 7 | Onboard Debugger: may a fault be researched outside the car, and with what sent? |
 | 8 | Are these plugins part of every image, or installed for a vehicle from the server (which decides whether a manual or a manufacturer's extension can arrive after the car is built)? |
 | 9 | Climate's two questions of §6.1: what a hand on the fan ends, and which stations follow in synchronisation |
-| 10 | The climate application: where its copy lies and what it is made with (that decides whether its screen is carried over as it is or redrawn) |
+| 10 | The climate application is an Android application: its screen cannot be carried over, it is drawn anew for our shell in any case. What of it may be used (code, pictures, texts, or only what a climate screen has and does) is the owner's to say; until then nothing of it is in any repository of ours |
 | 11 | From §6.2, the two thin places: the car's power policies, and one table of what is restricted while driving. Are they wanted now, beside the catalogue? |
 
 ## 9. Sources
