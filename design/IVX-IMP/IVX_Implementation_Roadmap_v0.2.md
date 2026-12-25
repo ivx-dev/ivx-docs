@@ -182,6 +182,15 @@ The graph is a **proposed** dependency map, not calendar scheduling. Receiver li
 
 **One image (the owner, 24 December 2026; noted 25 December 2026).** What runs in the emulator is what the unit carries to the lab rig. A milestone is shown on that image; board and receiver qualification belong to P1, P2 and later and are not conditions of M1 to M3.
 
+**The owner's adaptation of the milestones (25 December 2026, decided).** His words: "Practically, when we integrate all plugins which we have defined, we are on M2 already. And Nina integration is already done, and it's confirmed by plugin installation, so we are M3 — Nina integration." Read so (ivx-controller; his to correct):
+
+| Milestone | What it is now | Where it stands on 25 December 2026 |
+|---|---|---|
+| **M2** | The plugins that are defined, integrated: each installed in the one image as a plugin of the common shell (a collapsed card, an expanded view that is simple at a third and full from two thirds, Nina's tools where it has them), and shown there by a recorded run. The set: what the image carries today (web radio, weather, news, videos, agenda, timers, Settings as Nina Live's page) and the five in work, each in a repository of its own: Climate (in place of the built-in `hvac`), Cabin, Navigation, the Onboard Debugger, the Car Manual. The rest of the vehicle catalogue (IVX-VEH-002) follows and does not hold M2 | Not reached: the Car Manual and the Onboard Debugger are in a trial image on the lab's machine; Climate, Cabin and Navigation are in no image yet |
+| **M3** | Nina integration. Shown by the plugins' installation: her persona window beside the shell, her plugins installed and served in the image, the cockpit usable with her stopped | Reached, by the owner's word. The evidence is gathered against this table's M3 gate in the ledger (ivx `integration/g3.md`); what of that gate has no recorded run is listed there and not claimed |
+
+What the M2 row above demanded before (the audio service, the native FM service, notices, capture, settings' store) keeps its recorded results in ivx `integration/g2.md` and is no longer what M2 waits for; a receiver and the boards belong to P1, P2 and the lab's rig. The paragraph below is the proposal that preceded his word and is kept as the record of it.
+
 **Proposed re-cut of M2 (25 December 2026, not decided).** The owner has re-cut several of M2's deliverables into plugins since this table was written. What M2 then demands is his decision; until he makes it the M2 row above and its gate stand as written. The proposal, from a reading of M2's readiness on 25 December 2026, is to replace the M2 row by the first row below and to add the second:
 
 | Milestone | Workstream and tangible deliverable | Dependencies | Exit gate |
@@ -472,6 +481,8 @@ Use [PLT-003 §5](../IVX-PLT/IVX_Image_Composition_and_OTA_v0.1.md#5-acceptance-
 **Revision 0.2** aligns gates and evidence with VAL, maps native work to INF, and distinguishes documentation checks from proposed CI.
 
 **0.2 review amendment · 21 December 2026** assigns PLT-003 product-image, OTA and service-repair evidence separately in §9.1.
+
+**Amendment · 25 December 2026, the milestones** The owner adapted M2 and M3 (section 5, under the milestone table): M2 is the defined plugins integrated in the one image; M3, Nina integration, is reached and shown by the plugins' installation.
 
 **Amendment · 25 December 2026** brings the text into line with the owner's decisions made since the roadmap was written, found by a reading of M0's readiness: work goes straight to `main` without pull requests, also after M0 closes (§6, §7, §8, IMP-R11); no pins between the project's own repositories, third-party sources stay pinned and a milestone's candidate is still named by one commit per repository (§1, §3, §5 M0's exit gate, §7.2 G0); the run on a push is merge consistency in about five minutes and the long suites are periodic (§5, §6); one image for the emulator and the unit, no separate product-image gate or certification statement now (§5, §7.1, §7.2 G2, §9.1); facts of M1's and M2's rows that the owner's decisions overtook are noted in the rows (the plugin model, volume, the climate, navigation, settings), the repositories `ivx-infotainment`, `ivx-audio` and `ivx-vehicle` of §2 and §8 were never created (the work is in ivx-hmi and in the plugins' own repositories), and a re-cut of M2 is written under the milestone table as a proposal that is not decided; nothing Python on the device (M0-AC01); EXP-T33 not applicable as written (§5). No gate was removed and no status changed by this amendment; what was shown under the earlier wording is kept in the ledgers.
 
