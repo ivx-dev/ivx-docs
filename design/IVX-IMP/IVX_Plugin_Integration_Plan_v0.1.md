@@ -203,3 +203,10 @@ Ruled by ivx-controller on nina-controller's reading of this plan; they change t
 | A1 | Section 3, the seven already in the image; checklist C7, C8, C11 | **Timers** and **Agenda** stand under the owner's own words and M2 does not wait on them. Timers: nobody counts, reads or mends timers until he asks, so C11 (the count of its tools) and C7/C8 (its two faces) are "not applicable until the owner's word". Agenda: its reading tool is off in every image until his yes, and an event's words go to no log or picture, so C11 is "not applicable until the owner's word" and its pictures from a guest show made-up events only |
 | A2 | Section 3, Climate; checklist C2 | A package that takes the place of a built-in plugin carries the plugin's Nina folder whole, and **Nina's plugin check passes on the replacing package in its own repository**, not only on the built-in one |
 | A3 | Scope | Nina's question card in the shell (EXP-T15, EXP-T16) is not a plugin of the set: it belongs to M1's and M3's ledgers. Its row in the ledger of ids is still owed |
+
+## Decided by the owner after this plan (25 December 2026)
+
+- **Doors, trunk, hood and locks:** opening and unlocking are refused while driving and while the car's state is not known. A car that stands but is not parked is treated as moving: for IVX these things are then read only. The rows are in nina-narratives `ontology/fields/car-conditions.yaml`.
+- **Lamps and wipers:** shown only; nothing of IVX switches them.
+- **Updates:** an update of nina-car comes as one bundle with every registered plugin (a row of the ledger whose package the image's list installs); a plugin the bundle does not have is switched off with a sentence; no layer keeps old plugins alive. The update module's plan is theia's.
+- **Nina's microphone** is routed through the audio service; the switch goes into an image when the way is built and counted.
