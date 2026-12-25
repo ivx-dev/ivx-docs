@@ -191,6 +191,18 @@ plugins (lights, windows, wipers, mirrors), which stay inside it.
 | For Nina | Her tools are named by thing and deed, never by plugin, and each is answered by the plugin that owns the thing. Whether one tool serves a deed over several kinds (open: a window, the sunroof, a shade, the trunk) or each kind has its own is the ontology's plan to propose |
 | First step | Read and show for every section: the picture of the car and the card of exceptions. It needs no decision about what may be set, but one about what counts as an exception; it is useful at once. Capabilities follow section by section after the questions of §8 (doors' locks; the exterior lights; the wipers) |
 
+**One picture of the cabin, shared with Climate (owner, 25 December 2026; the form is a proposal).** Climate's
+full view shows the whole cabin as well, and for the full experience the windows, the sunroof and the wipers are
+shown there too, beside the air. Proposed so that nothing is drawn twice and no plugin needs another to run:
+
+| | |
+|---|---|
+| One scene | The picture of the cabin is ONE Qt component, drawn once, with a layer for each kind of thing (air, windows and sunroof, shades, wipers, doors, lamps, seats). Its places are the ontology's places (§4.1). Climate's view and the umbrella's view both use it and switch on the layers they show |
+| What crosses between the two plugins | State and requests, never drawing. A view shows a thing it does not own from what the vehicle reports of it (read across, §2): Climate's presenter reads a window's position as it reads the air outside. A finger on such a thing is a request to the plugin that owns it, the one request every plugin answers (§5.9), and it is settled and refused there, by the one table of what protects a person |
+| Each stands alone | Without the umbrella installed, Climate shows the cabin with the air and what it can read; a touch on a window then says that nothing in this car answers for it. Without Climate, the umbrella shows no air |
+| For Nina | Nothing changes: a window is the same thing wherever it is drawn |
+| To settle | Where the scene lives. Climate's repository is private until its assets have been looked at; a scene that the public umbrella uses must then either be drawn new with nothing of the earlier application in it and be public, or the umbrella is private too for the time being (question, §8) |
+
 **What changes in the catalogue by it.** §5.3 to §5.7 stay as the definition of each domain, its signals and what
 is to settle; they describe sections of one plugin and no longer five plugins. On the screen the catalogue is then:
 Climate, Vehicle, and the two that explain (Onboard Debugger, Car Manual); Seats inside Vehicle or beside it.
@@ -460,6 +472,7 @@ said.
 | 9 | Climate's two questions of §6.1: what a hand on the fan ends, and which stations follow in synchronisation |
 | 11 | From §6.2: the car's power policies (what is switched off, in what order, when the car sleeps). Wanted now, beside the catalogue? (The other thin place, one table of what is restricted while driving, is answered by §2: the one table of what protects a person) |
 | 12 | The umbrella (§5.0): its name ("Vehicle" is proposed, with "This car" as its section); are Seats a section of it or a plugin of their own; do the scenes of Cabin Experience show there? |
+| 13 | The shared picture of the cabin (§5.0): one scene component used by Climate and the umbrella. Does it live in Climate's private repository, or is it drawn new and public? |
 
 ## 9. Sources
 
