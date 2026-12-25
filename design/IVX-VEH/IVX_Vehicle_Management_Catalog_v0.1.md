@@ -34,6 +34,11 @@ The catalogue as the owner gave it (25 December 2026), with the two he added the
 | Onboard Debugger | VSS diagnostics, faults and control-unit health | Explains the car's errors and researches them |
 | Car Manual | None (the vehicle's manual as data) | Answers questions from the manual, with the place it read |
 
+**How they reach the screen (owner, 25 December 2026).** Twelve plugins on the ordinary path would be twelve
+buttons in the row and twelve small cards on Home, most with nothing worth a card. So the small domains share one
+plugin on the screen, an umbrella (§5.0, a proposal), and what Nina and Metis know about the car is one ontology
+grounded in the VSS signals, not a vocabulary per plugin (§4.1).
+
 Two findings of the owner stand behind it. First, set beside Android Automotive's vehicle properties, the COVESA
 signals lack little, and COVESA's definition of the cabin is the more developed of the two (his comparison; not
 his table for climate, seats, mirrors and doors is in §6). Second, in an earlier project a language model that was given the vehicle's manual to
@@ -121,7 +126,52 @@ take that shape and add what a plugin needs.
 | Stand-in and rig | What answers in the emulator; which of it the rig's bus really carries |
 | Tests | The cases of the plugin's own test, and the rig case |
 
+### 4.1 One ontology of the car, not one per plugin
+
+The owner, 25 December 2026: there is a great deal of domain meaning in managing these plugins from Metis and from
+Nina, and it has to be coherent across them, not made anew in each plugin. It is work on the car's ontology, and it
+differs from what exists because it is now grounded in the real signal set.
+
+What that asks, as this document sees it; the form is the ontology's author's to decide:
+
+| Matter | Today | Asked |
+|---|---|---|
+| Things | Climate has "zone" as a kind of its own, defined in its plugin | One set of kinds for the whole car: station, seat, door, window, shade, trunk, sunroof, mirror, lamp, wiper, each tied to its VSS branch |
+| Places | Each VSS branch names places its own way: `Station.Row1.Driver`, `Seat.Row1.DriverSide`, `Mirrors.DriverSide`, `DirectionIndicator.Left`, `Windshield.Front` | One vocabulary of places (row; driver's or passenger's side, which is left or right by `Vehicle.Cabin.DriverPosition`; front, rear), mapped to each branch's own words, so that "the rear left window" and "the left mirror" are found the same way |
+| Properties | Per plugin | From the signal: its type, unit, bounds and allowed words; and whether it can be set at all (VSS's sensor or actuator) |
+| Deeds | `hvac_set`, warmer, cooler, fan | A small set that holds across things (open, close, set to, switch on and off, lock, fold, more, less, stop), each applicable to the kinds that have the property |
+| What a deed needs | Climate's reach: free, fixed, not known, at its end | The same for every thing; and the car's state (parked, driving) where a deed depends on it |
+| How a deed ends | Climate: asked, confirmed, refused, not seen, overtaken | The same for every thing; it comes from the one library (§2.1) |
+| Modes and named sets | none | Automatic, synchronised, maximum; a profile, a memory, a scene as a named set of settings of things |
+| Faults | none | A thing can be defect, worn, low, blocked (§5.11): the same things, so that "the left low beam" is one thing whether it is switched on or reported broken |
+
+Climate's deeds belong to this ontology too: the new deeds its full implementation needs (§5.1) are made in it,
+not beside it.
+
 ## 5. The entries
+
+### 5.0 The umbrella: one plugin on the screen for the small domains (proposal)
+
+**What the owner asked (25 December 2026):** one umbrella plugin that holds the visual part of the small vehicle
+plugins (lights, windows, wipers, mirrors), which stay inside it.
+
+**The proposal.**
+
+| | |
+|---|---|
+| What it is | One plugin, here called **Car**: one button in the row, one card on Home, one expanded view. Inside it, a section for each small domain |
+| Its sections | Doors & Windows (with trunk, sunroof, shades), Mirrors, Cabin Lighting, Exterior Lighting, Wipers; and "This car" (what the vehicle has, §5.10). Seats: a section at first, a plugin of its own if memory and massage make it large (question, §8) |
+| Not in it | Climate (a plugin of its own, with its own application's screen). The Onboard Debugger and the Car Manual (of another nature: they explain; and the debugger is private). Occupancy has no screen at all: it is part of what the Vehicle Observer tells about the car, and no plugin. Cabin Experience: its scenes could be a section here; its logic is the experience layer's (§5.9) |
+| The card on Home | The car at a glance, exceptions first: what is not as usual ("rear left window open; low beam on; washer fluid low"), and one calm line when nothing is. Never a row of switches |
+| The expanded view | A picture of the car from above with its doors, windows, mirrors, lamps and wipers in their present state, each touchable; beside it the chosen section's few controls. The sections are a strip inside the view, not buttons of the shell |
+| One plugin underneath as well | One program, one connection to the Databroker, one view library, drawn with Qt. It owns the signal branches of its sections (`Vehicle.Cabin.Door`, `Vehicle.Body.Trunk`, `Vehicle.Body.Hood`, `Vehicle.Cabin.Sunroof`, `Vehicle.Cabin.RearShade`, `Vehicle.Body.Mirrors`, `Vehicle.Cabin.RearviewMirror`, `Vehicle.Cabin.Light`, `Vehicle.Body.Lights`, `Vehicle.Body.Windshield`, reading `Vehicle.Body.Raindetection`), so each of those domains still has exactly one owner |
+| Made of sections, not of one lump | Inside, a section is a unit: its table of signals for the library, its capabilities, its part of the picture and its controls. A section that grows too large can leave and become a plugin of its own without Nina noticing, because her deeds name things of the car (§4.1), never a plugin |
+| For Nina | No tools "of the Car plugin". The ontology's deeds (§4.1), carried out by whichever plugin owns the thing |
+| First step | Read and show for every section: the picture of the car and the card of exceptions. It needs no decision about what may be set, and it is useful at once. Capabilities follow section by section after the questions of §8 (doors' locks; the exterior lights; the wipers) |
+
+**What changes in the catalogue by it.** §5.3 to §5.7 stay as the definition of each domain, its signals and what
+is to settle; they describe sections of one plugin and no longer five plugins. On the screen the catalogue is then:
+Climate, Car, and the two that explain (Onboard Debugger, Car Manual); Seats inside Car or beside it.
 
 Signal paths below are copied from the installed catalogue; `Row*`, `<side>`, `<zone>` stand for the zones named
 with each branch. "Actuator" is VSS's word for a signal that has a target value; that a path is an actuator in the
@@ -348,10 +398,11 @@ said.
 |---|---|---|
 | 1 | Climate made whole: the owner's climate application ported as the plugin's view, the whole HVAC branch behind it, the five modes of §6.1; the capability and zone model written down from it as the pattern | The owner's priority; it exists and has been through every layer once |
 | 2 | Vehicle Integration, part (1): what this vehicle has, from the gateway | Every other plugin needs it to know its zones |
-| 3 | Seats: heating and occupancy first, then position and memory | The largest branch; memory profiles are the first real "additional functionality" |
-| 4 | Cabin Lighting | Visible at once, low consequence |
+| 3 | The car's ontology (§4.1), beside step 1: kinds, places, properties and deeds grounded in VSS 6.0 | Every plugin's part for Nina and Metis is made in it; doing it per plugin first would have to be undone |
+| 3a | Seats: heating first, then position and memory | The largest branch; memory profiles are the first real "additional functionality" |
+| 4 | Cabin Lighting, as the first section of Car that sets something | Visible at once, low consequence |
 | 5 | Onboard Debugger, reading only; Car Manual with one manual | Both read only; both are Nina's strength |
-| 6 | Doors & Windows, Mirrors, Wipers, Exterior Lighting: read and show first, capabilities after the questions of §8 | Higher consequence |
+| 6 | The umbrella plugin Car (§5.0): the picture of the car and the card of exceptions for all its sections, reading only; capabilities section by section after the questions of §8 | One plugin instead of five; reading first needs no decision |
 | 7 | Cabin Experience, when two domains can be set | A scene needs something to compose |
 
 ## 8. Open, for the owner
@@ -368,6 +419,7 @@ said.
 | 8 | Climate and the Onboard Debugger come from the private marketplace (§2). The other plugins of the catalogue: part of every image, or installed for a vehicle in the same way? |
 | 9 | Climate's two questions of §6.1: what a hand on the fan ends, and which stations follow in synchronisation |
 | 11 | From §6.2, the two thin places: the car's power policies, and one table of what is restricted while driving. Are they wanted now, beside the catalogue? |
+| 12 | The umbrella (§5.0): is "Car" its name; are Seats a section of it or a plugin of their own; do the scenes of Cabin Experience show there? |
 
 ## 9. Sources
 
