@@ -473,7 +473,7 @@ These are **unexecuted proposed tests**. Each run must identify revision, config
 | EXP-T12 | Nina crashes during temporary binding or unrelated native gesture | Native policy stays active. Withdraw dependent grants, reject delayed commands, confirm one new effect after fresh native application. Preserve unrelated input. |
 | EXP-T13 | User cancels temporary activity | Stale card/binding removed; restore current eligible activity |
 | EXP-T14 | Previous activity terminated while modal active | Safe native fallback, not invalid return target |
-| EXP-T15 | Choice selected via voice, touch or rotary | Same semantic `choiceId`; one action admission |
+| EXP-T15 | Choice selected via voice, touch or rotary | Same semantic `choiceId`; one action admission. For a question an agent asked, the one admission is the agent's own answer: L8 carries a hand's pick to it and records what the agent says was chosen (ruling of 25 December 2026) |
 | EXP-T16 | Expired/foreign-profile card selected | Rejected; zero service execution |
 | EXP-T17 | Native service denies a requested operation | No false success; confirmed value remains |
 | EXP-T18 | Service accepts request but never confirms effect | Pending/unconfirmed, no fabricated state |
