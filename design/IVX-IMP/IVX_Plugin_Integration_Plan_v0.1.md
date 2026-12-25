@@ -193,3 +193,13 @@ a local image; the conditions for doors, trunk, hood and locks.
 | Disk: maps builds and image builds on one work disk | free space under 45 G before a step; nav's guard stops at 41 |
 | Two plugins contradict each other before a person (seen once: debugger and manual) | claudia's sentences that name a thing seen, heard or smelt, on every local image |
 | A private plugin's content reaches a public place through an image, a ledger or a picture | `sources.json` without the local mark on an image that carries one; a reviewer's read of each ledger commit |
+
+## Amendments after the agents' reading (25 December 2026)
+
+Ruled by ivx-controller on nina-controller's reading of this plan; they change the sections above where they differ.
+
+| # | Where | Amendment |
+|---|---|---|
+| A1 | Section 3, the seven already in the image; checklist C7, C8, C11 | **Timers** and **Agenda** stand under the owner's own words and M2 does not wait on them. Timers: nobody counts, reads or mends timers until he asks, so C11 (the count of its tools) and C7/C8 (its two faces) are "not applicable until the owner's word". Agenda: its reading tool is off in every image until his yes, and an event's words go to no log or picture, so C11 is "not applicable until the owner's word" and its pictures from a guest show made-up events only |
+| A2 | Section 3, Climate; checklist C2 | A package that takes the place of a built-in plugin carries the plugin's Nina folder whole, and **Nina's plugin check passes on the replacing package in its own repository**, not only on the built-in one |
+| A3 | Scope | Nina's question card in the shell (EXP-T15, EXP-T16) is not a plugin of the set: it belongs to M1's and M3's ledgers. Its row in the ledger of ids is still owed |
