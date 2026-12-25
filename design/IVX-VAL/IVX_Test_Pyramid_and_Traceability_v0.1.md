@@ -287,14 +287,16 @@ Proposals for ivx-controller to order or drop. Each is small and has one owner.
 | R10 | A second build of the image from the same commits compared with the first (package list and hashes), filed | ivx-image | item 6 |
 | R11 | A disposition file for each gate as it is reached, in `baselines/`, as M0 has | ivx-controller | gap 4 |
 
-**The owner's decisions** (not proposals; nothing above presumes them):
+**The owner's decisions (25 December 2026, his words to ivx-controller in quotation marks):**
 
-- **Boards:** when the Pi 4 and the Q6A stand on the rig, and whether a board's report is asked for before M6 or with it.
-- **Vehicle:** whether M6's vehicle evidence is the lab rig with FlexRay or a read-only vehicle.
-- **What M6's "decision" rests on:** the full matrix of 302 ids, or a named subset; and whether an id may be closed as "not applicable as written", as EXP-T33 was.
-- **Signing:** whose key signs a candidate and where it is kept.
-- **§7.2's G5 says "both projection receivers"** while M5 is Android Auto only since 25 December 2026: the gate's text is the owner's to change.
-- **Whether the candidates of §5 become golden traces**, and which.
+| # | Question | Decided |
+|---|---|---|
+| 1 | Boards | "rpi4": M6's board evidence is taken on the Raspberry Pi 4. No report of another board is asked for M6 |
+| 2 | Vehicle evidence | "skip it": M6 asks no vehicle evidence, neither a rig with FlexRay nor a read-only vehicle |
+| 3 | What M6's decision rests on | "named subset": a named subset of the 302 ids, not the full matrix. The subset is proposed by the implementer of this document's recommendations and ruled by ivx-controller; an id outside it stays NOT_RUN and does not hold M6 |
+| 4 | Signing | "ground station key": a candidate is signed with the ground station's key. The ground station is not operated by the agents, and nobody of them reads or copies its key: how a candidate reaches the signing and comes back is to be said by the owner before the first signing |
+| 5 | G5's text | "only android auto": the gate asks evidence for the Android Auto receiver alone (the roadmap's G5 line is changed with this) |
+| 6 | New golden traces | "A new model will be developed by Claude by using automated test suite and using local LLM to run the golden." Read by ivx-controller as: the new golden set is developed by the agents with the automated suites, and the scenarios that need a language model are run against a model on the test machine, not a hosted one, so that a golden run needs no key, costs nothing and can be repeated. The reading is put back to the owner |
 
 ## 9. What could not be established
 
