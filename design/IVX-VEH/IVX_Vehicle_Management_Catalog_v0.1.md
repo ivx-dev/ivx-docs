@@ -111,8 +111,8 @@ catalogue does not mean a given vehicle lets it be set.
 **State today: built, for a simulated vehicle only** (`plugins/hvac`, plugin id 3): the driver's and the front
 passenger's temperature and the driver's fan can be set through the gateway; Nina's tools `hvac_now`, `hvac_set`,
 warmer, cooler, fan. Tested with the vehicle's stand-in and the simulator; not run on a vehicle or the rig.
-Known fault, to be settled when Climate is made whole: the plugin still sends a request for a zone that the gateway
-reports as fixed, where the design says the control is disabled.
+A setting the car keeps for itself (fixed) or says nothing of (not known) is refused by the plugin and not handed on
+(ivx-hmi `1f6d695`, 25 December 2026).
 
 **Next (owner, 25 December 2026): the first plugin of the catalogue to be made whole.** The owner has a climate
 management application from an earlier project. Its visual part is ported into this plugin; behind it stand the VSS
