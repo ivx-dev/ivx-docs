@@ -55,6 +55,9 @@ what this asks of a plugin.
 | Missing, stale and unknown are kept apart from a value; nothing is shown as zero or as off because it was not heard | IVX-VEH-001 VEH-P03, P04 |
 | Profiles, memories, programmes and scenes are named sets in the car's one profile, the account's. A name may be a person's ("Anna's seat"); it is only a name. Nothing is kept per person or per seat, and a seat is never read for who sits in it | owner, 25 December 2026, keeping the ruling of 24 December |
 | A plugin is a native node on Theia with a view in the shell, its messages in the model, its operations offered to Nina as tools. Category `management/devices`, as Climate has today | the plugin specification; `plugins/hvac/plugin.yaml` |
+| A plugin written from scratch with much movement on its screen is drawn with Qt, not as a page: it can be made lighter there and is easier to keep in hand. The web view stays for the simple cards ported from Nina Live | owner, 25 December 2026 |
+| Such a plugin is first a Qt application on the build machine, with a Databroker and a simulated vehicle for its signals and a stub in place of the shell; then the same code is the plugin's view in the image | owner, 25 December 2026; as Nina Qt was done |
+| A plugin has a repository of its own. Climate is the first; the plugins that live in ivx-hmi today are separated later | owner, 25 December 2026; as Nina Live keeps its plugins |
 | The additional functionality is made of the standard capabilities. A profile, a programme or a scene is data the plugin keeps and a sequence of ordinary requests; it needs no signal of its own. Where it does need one, the signal is named as an extension and belongs to Vehicle Integration | this document |
 | One image for the emulator and the lab rig. In the emulator the vehicle's stand-in answers; on the rig the FlexRay gateway does | owner, 24 December 2026 |
 | Voice first. Every function of a plugin is reachable by Nina's tools; the card shows the state and offers the few things a hand wants | HMI 20.11a |
@@ -131,9 +134,12 @@ A setting the car keeps for itself (fixed) or says nothing of (not known) is ref
 (ivx-hmi `1f6d695`, 25 December 2026).
 
 **Next (owner, 25 December 2026): the first plugin of the catalogue to be made whole.** The owner has a climate
-management application from an earlier project. Its visual part is ported into this plugin; behind it stand the VSS
-signals through the gateway, as today. So Climate keeps its plugin and gains the application's screen and a full
-implementation; the five gaps of §6.1 are what that implementation must settle first.
+management application from an earlier project, written for Android. Its visual part is ported to Qt as this
+plugin's view: its simple view is the collapsed card, its complex view the expanded card. It has many animations,
+made from the designers' pictures; they are carried over as animations in whatever way is lightest, and not as half
+a gigabyte of pictures. Behind the screen stand the VSS signals, by the plugin's own connection (§2). The plugin
+gets a repository of its own. The first piece of work is a measured comparison of web and Qt rendering for its
+heaviest animation; the owner's recommendation is Qt. The five gaps of §6.1 are what the implementation must settle.
 
 | | |
 |---|---|
@@ -359,7 +365,7 @@ said.
 | 7 | Onboard Debugger: may a fault be researched outside the car, and with what sent? |
 | 8 | Are these plugins part of every image, or installed for a vehicle from the server (which decides whether a manual or a manufacturer's extension can arrive after the car is built)? |
 | 9 | Climate's two questions of §6.1: what a hand on the fan ends, and which stations follow in synchronisation |
-| 10 | The climate application is an Android application: its screen cannot be carried over, it is drawn anew for our shell in any case. What of it may be used (code, pictures, texts, or only what a climate screen has and does) is the owner's to say; until then nothing of it is in any repository of ours |
+| 10 | The climate application: what of it may become public (its code, the designers' pictures, its texts, or only what a climate screen has and does)? Until the owner says, the plugin's repository is private and nothing of the application is in a public one |
 | 11 | From §6.2, the two thin places: the car's power policies, and one table of what is restricted while driving. Are they wanted now, beside the catalogue? |
 
 ## 9. Sources
