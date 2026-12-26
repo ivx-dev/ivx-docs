@@ -1024,6 +1024,19 @@ This replaces one sentence of 20.11a: a second application that asks for a taken
 
 **A finger that is down.** Core waits for it whatever the cause: a word to Nina, navigation that opens, a film that ends. The two exceptions are those of 20.11a: a picture that is forbidden, and a call. A view must bear the change then too: the control under the finger keeps its last value and sends nothing new.
 
+**Who is who, without a name in Core.** Navigation and Android Auto are the occupants that say `folded: returns`. The radio is a left window that is neither `returns` nor shown parked only: it gives way to `full` and comes back. A picture that is shown parked only stays, as a film does.
+
+**The cases between the rows** (ivx-plugin's proposals from the review, taken as they were):
+
+| Case | What happens |
+|---|---|
+| a film must move to the middle and a card is open there | the film comes up; the card is not closed, its sign is one tap away |
+| the left window is folded away, or its picture is forbidden | the left is free for a tip; its owner runs on, and its tab brings it back when the left is free |
+| a second occupant that says `returns` | the first stays on the left, the second opens in the middle |
+| the tab of a film that stands in the middle is tapped after the left has become free | nothing moves: a tip is read at the opening only |
+| Nina opens a plugin because the person asked for it | the tip is read, as for a touch |
+| a card comes up as the answer of her tool | it is no opening, and makes no room |
+
 **What is checked by machine:** every row of the table, with Nina open and small; no opening removes a window or changes Nina; navigation is on the left after every opening while it runs; a manifest without a tip behaves as `full`; a film that moves to the middle does not begin anew.
 
 ### 20.12 Shown when
