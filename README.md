@@ -41,6 +41,7 @@ System concept, subsystem designs, ADRs and specifications for Intelligent Vehic
 | [IVX-PLT](design/IVX-PLT/IVX_Platform_and_Deployment_v0.1.md) | 0.1 | Reviewed preliminary; merged | High | HAL, board and OTA qualification |
 | [IVX-PLT-002](design/IVX-PLT/IVX_Communication_and_Process_Deployment_v0.1.md) | 0.1 | Proposed for review | High | Peer identity on TIPC, transport evidence (PLT-COM-T01–07) |
 | [IVX-PLT-003](design/IVX-PLT/IVX_Image_Composition_and_OTA_v0.1.md) | 0.1 | Proposed for review | High | Mender and UCM reconciliation, per-application identity (PLT-OTA-T01–08) |
+| [IVX-PLT-004](design/IVX-PLT/IVX_Build_Separation_v0.1.md) | 0.1 | Checkpoint plan, 26 December 2026 | High | Plugin and system builders in CI (no new tests), image builder on its own server |
 | [IVX-CON](design/IVX-CON/IVX_Connectivity_v0.1.md) | 0.1 | Reviewed preliminary; merged | High | Bluetooth and receiver qualification |
 | [IVX-PRJ](design/IVX-PRJ/IVX_Smartphone_Projection_v0.1.md) | 0.1 | Specification for M5, 26 December 2026; the real phone waits on the owner's decision D1 (the head unit's credential) | High | Upstream investigation, stand-in engine, AGL integration |
 | [IVX-INF](design/IVX-INF/IVX_Native_Infotainment_Architecture_v0.1.md) | 0.1 | Reviewed draft baseline | High | Confirm native contracts and qualify FM, media and navigation providers |
