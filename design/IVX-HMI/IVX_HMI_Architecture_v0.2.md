@@ -982,9 +982,11 @@ A fold that the system made (the film while the car moves) ends when its cause e
 | Two fingers on | Go right | Go left |
 |---|---|---|
 | the left window | A to the right: it is larger. At 2 it pushes B: Nina is small | the opposite, in the opposite order |
-| the middle | B to the right: Nina is small | B to the left: Nina is open. If she is open already: A to the left |
+| the middle | B to the right: Nina is small | B to the left: Nina is open. If she is open already: nothing |
 | Nina | B to the right: she is small | nothing: she is at her largest |
 | Nina's sign, when she is small | nothing | B to the left: she is open |
+
+The middle moves B alone; A is the left window's own, so that no swipe on Home folds a film or the radio. A left window that is folded away has no surface to swipe: its tab or a word brings it back.
 
 A swipe and its opposite, on the same window, lead back to where it began. For that, a Nina who was pushed small by the left window is not small by the person's wish: being pushed is a cause in the sense of 20.11a, and ends when the left window gives the space back. A Nina whom the person made small stays small.
 
@@ -994,7 +996,7 @@ A swipe and its opposite, on the same window, lead back to where it began. For t
 
 **One place gives out space.** A function of the two borders gives the rectangles in the table. They never overlap and always fill the width. Each window is told its rectangle and its step; what it shows there is its own affair (its view by area). The strip of the arrows is part of the window's rectangle, where there are arrows.
 
-**What is checked by machine, over all states and all steps:** the widths make 1280 and nothing overlaps; a step and its opposite return; every state can be reached and left by swipes alone; navigation is never under 1 by a swipe; Nina and Home can be reached in every state; nothing moves under a finger that is down; every source gives the same result for the same step.
+**What is checked by machine, over all states and all steps:** the widths make 1280 and nothing overlaps; a step and its opposite return; every state can be reached and left by swipes, and by its tab for a left window that is folded; navigation is never under 1 by a swipe; Nina and Home can be reached in every state; nothing moves under a finger that is down; every source gives the same result for the same step.
 
 ### 20.12 Shown when
 
