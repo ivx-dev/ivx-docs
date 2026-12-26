@@ -986,6 +986,8 @@ A fold that the system made (the film while the car moves) ends when its cause e
 | Nina | B to the right: she is small | nothing: she is at her largest |
 | Nina's sign, when she is small | nothing | B to the left: she is open |
 
+**Tried on the Pi by the owner (26 December 2026, through the coordinator):** the swipe works, better than he expected; a swipe to the right on the Home panel makes Nina small, so Nina does not need a swipe of her own to be made small. What follows (mine): the row "Nina, go right" above is allowed and not required. Her panel need not recognise a swipe; if it does, it sends the same step and nothing else. The middle's swipe and her "make small" button are the two ways that must work.
+
 The middle moves B alone; A is the left window's own, so that no swipe on Home folds a film or the radio. A left window that is folded away has no surface to swipe: its tab or a word brings it back.
 
 A swipe and its opposite, on the same window, lead back to where it began. For that, a Nina who was pushed small by the left window is not small by the person's wish: being pushed is a cause in the sense of 20.11a, and ends when the left window gives the space back. A Nina whom the person made small stays small.
