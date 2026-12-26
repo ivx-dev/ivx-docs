@@ -2,7 +2,7 @@
 
 **Current design:** [IVX-SEC-001 v0.1 — Security & Privacy Architecture](IVX_Security_and_Privacy_Architecture_v0.1.md)
 
-**Beside it:** [IVX-SEC-002 v0.1 — Device, Fleet and Owner Identity](IVX_Device_Fleet_and_Owner_Identity_v0.1.md): how a unit gets its identity, the fleet's keys, the security zone, network zones, the plugins' vehicle rights, the owner as a Google account, and the provisioning cases. It stands on the [Perotheia security model](https://github.com/perotheia/theia/wiki/Security-Model) and is a proposal until the product owner's decisions in its section 11 are taken; its section 10 lists where it replaces 001.
+**Beside it:** [IVX-SEC-002 v0.2 — Device, Fleet and Owner Identity](IVX_Device_Fleet_and_Owner_Identity_v0.2.md): fleets and the security vault, the security zone and its engine, how a unit gets its identity, network zones, the plugins' vehicle rights, the vehicle's own Google account, the provisioning cases and the work packages SEC-WP10 to 14. It stands on the [Perotheia security model](https://github.com/perotheia/theia/wiki/Security-Model) and carries the product owner's decisions of 26 December 2026; its section 10 lists where it replaces 001.
 
 **Status** · Reviewed v0.1 requirements. Hardware and runtime qualification remain open.
 
