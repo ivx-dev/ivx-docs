@@ -13,3 +13,4 @@ Each row is a test owed, where it comes from, and what it needs. Added as the wo
 | 6 | M5: the stand-in engine in a guest (3 of 3); a real phone wired on the Pi 4 (CON-T06, HMI-T13), AA-T01 to T05 | IVX-PRJ-001 §8, §10 | D1 for the real phone |
 | 7 | The guest and car security tests | the owner, 26 December ("leave default test for security for M6") | M6 |
 | 8 | ivx-testing (Nina in the car) green against M6's image | ivx-dev/ivx-testing | M6's image |
+| 9 | The M6 base builds with meta-ivx 3ae41e0 (the phone's base: BlueZ settings, D-Bus rights, PipeWire with `webrtc-echo-cancelling`), and the WebRTC canceller is in the image; then the echo measured with the car's microphone | ivx-image, M4 step 7 (parsed and the install steps checked by hand, not built) | the M6 base |
