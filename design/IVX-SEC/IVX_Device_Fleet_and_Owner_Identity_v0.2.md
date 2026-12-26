@@ -153,9 +153,17 @@ Perotheia's five zones (section 7 there) with what IVX runs. The car's SIM and i
 - **N-1.** Nothing listens on the public zone. A service that binds to every interface is a fault even when the
   firewall would stop it: both must hold.
 - **N-2.** Leaving on the public zone: the VPN's own traffic, time, Google's services for the vehicle's account,
-  Nina's model, and what a plugin's manifest names. Everything to the fleet goes through the VPN (N2).
+  Nina's model, and what a plugin's manifest names. Everything to the fleet goes by the fleet zone: a VPN where
+  the fleet serves remote units, otherwise the network the unit reaches its ground station on. The VPN is
+  access, never authority (N1).
 - **N-3.** What the fleet receives from a unit is health, versions and refusals (B5). It receives no content of a
   conversation, no tool's request or answer, no place and no account.
+- **N-4.** **A passenger's own device.** A phone that shows its picture in the car (Android Auto and the like)
+  is a device of a zone of its own, the guest device. It is given a window, the touches on that window and
+  its sound, and nothing else: nothing of the vehicle's account, nothing of Nina's memory or log, no vehicle
+  signal but those the product names for projection, and no road through the car to the board's services, the
+  vehicle's network or the fleet. The car keeps nothing of it but the pairing, which a person in the cabin can
+  remove. Which vehicle signals projection receives is the product owner's to decide before it is built.
 
 ## 7. Processes and the plugins' vehicle rights
 
@@ -184,6 +192,12 @@ Perotheia's five zones (section 7 there) with what IVX runs. The car's SIM and i
 - **V5.** The packages of a car are fixed by its releases, by the product owner's decision: nothing is installed
   or removed from inside the car. Every plugin, the personality included, arrives by the one road of section 8.
   There are therefore no publishers' keys on a car, only the fleet's release keys.
+- **V6.** **The screen is the person's.** Only a person changes the layout: IVI Core takes a layout step from
+  the shell's and the compositor's own recognition of a gesture, and from Nina's panel for her own window; no
+  other program's word moves a window, its own included. What gives a plugin force on the screen (it cannot be
+  swiped away, it comes back by itself, it acts at once, it shows a picture while the car moves) is the
+  product's choice and never the plugin's own statement; without that choice a picture is shown parked only.
+  A plugin is told its own area and nothing of what else is shown. (IVX-HMI architecture, 20.11b and 20.11c.)
 
 ## 8. Updates in IVX
 
@@ -333,7 +347,7 @@ for its fix. IVX's own, in the order to close them:
 | 7 | Every plugin runs as the platform's user. | section 7 |
 | 8 | No floor: an older signed release installs. A way back restores the plugins' state without Nina's. | R2, R4 |
 | 9 | No lifecycle and no release to production; the image's gate for open logins and development credentials exists and is not yet a step of provisioning. | P5, case 3 |
-| 10 | No VPN in the image: the fleet zone does not exist yet. | N2 |
+| 10 | The road to the ground station is not a zone of its own on the unit: nothing binds to it or filters by it. (A VPN is added when remote units are served; that there is none today is no gap.) | N-1, N-2 |
 | 11 | Removing the account does not yet erase by one step, and a unit has no credential of its own for Nina's model. | O6, O10 |
 
 Lines 2 (the open ports) and 10 come from a report on a running board and were not measured again for this
