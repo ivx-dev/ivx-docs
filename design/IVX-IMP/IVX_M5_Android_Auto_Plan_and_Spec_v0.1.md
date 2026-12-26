@@ -4,7 +4,7 @@
 |---|---|
 | Document | IVX-IMP · M5 plan and specification, v0.1 |
 | Date | 25 December 2026 |
-| Status | Proposal for the owner and the agents. Planning only: nothing here is built, fetched or connected to a phone |
+| Status | **Superseded on 26 December 2026 by [IVX-PRJ-001 v0.1, Smartphone Projection](../IVX-PRJ/IVX_Smartphone_Projection_v0.1.md)**, which keeps this document's rules (§4) and replaces its receiver choice, architecture and plan. Kept as the record of 25 December |
 | Decided by the owner | M5's projection is **Android Auto only** (25 December 2026). CarPlay is out. The receiver in the lab: **tested on the Raspberry Pi 4** (25 December 2026), so section 7's question 1 is answered yes for the lab, and the first real session is the phone at the board's USB, not a phone passed into a guest. The phone: **one lab phone with the test account, the same as IVX's Google login** (25 December 2026), which answers section 7's question 2 |
 | Reads with | [Roadmap §5](IVX_Implementation_Roadmap_v0.2.md#5-milestone-plan-and-evidence-gates), [IVX-CON §5](../IVX-CON/IVX_Connectivity_v0.1.md#5-projection-session-contract), [IVX-AUD §12](../IVX-AUD/IVX_Audio_Architecture_v0.1.md#12-routing-telephony-and-projection), [IVX-EXP v0.2 §10](../IVX-EXP/IVX_Experience_Orchestration_v0.2.md#10-resource-coordination-with-audio-phone-and-projection), the M4 phone plan (written beside this one) |
 

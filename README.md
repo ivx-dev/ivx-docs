@@ -12,6 +12,7 @@ System concept, subsystem designs, ADRs and specifications for Intelligent Vehic
 | IVX-HMI | HMI Architecture | [design](design/IVX-HMI/) | ivx-hmi |
 | IVX-PLT | Platform & Deployment | [design](design/IVX-PLT/) | ivx-platform, meta-ivx, meta-ivx-bsp |
 | IVX-CON | Connectivity | [design](design/IVX-CON/) | ivx-connectivity |
+| IVX-PRJ | Smartphone Projection | [design](design/IVX-PRJ/) | ivx-projection (proposed) |
 | IVX-AUD | Audio Architecture | [design](design/IVX-AUD/) | ivx-hmi for the first increment (§19); ivx-audio later |
 | IVX-VEH | Vehicle Integration | [design](design/IVX-VEH/) | ivx-vehicle |
 | IVX-AI | Intelligence Architecture | [design](design/IVX-AI/) | ivx-hmi `experience/` |
@@ -41,6 +42,7 @@ System concept, subsystem designs, ADRs and specifications for Intelligent Vehic
 | [IVX-PLT-002](design/IVX-PLT/IVX_Communication_and_Process_Deployment_v0.1.md) | 0.1 | Proposed for review | High | Peer identity on TIPC, transport evidence (PLT-COM-T01–07) |
 | [IVX-PLT-003](design/IVX-PLT/IVX_Image_Composition_and_OTA_v0.1.md) | 0.1 | Proposed for review | High | Mender and UCM reconciliation, per-application identity (PLT-OTA-T01–08) |
 | [IVX-CON](design/IVX-CON/IVX_Connectivity_v0.1.md) | 0.1 | Reviewed preliminary; merged | High | Bluetooth and receiver qualification |
+| [IVX-PRJ](design/IVX-PRJ/IVX_Smartphone_Projection_v0.1.md) | 0.1 | Specification for M5, 26 December 2026; the real phone waits on the owner's decision D1 (the head unit's credential) | High | Upstream investigation, stand-in engine, AGL integration |
 | [IVX-INF](design/IVX-INF/IVX_Native_Infotainment_Architecture_v0.1.md) | 0.1 | Reviewed draft baseline | High | Confirm native contracts and qualify FM, media and navigation providers |
 | [IVX-EXP](design/IVX-EXP/IVX_Experience_Orchestration_v0.2.md) | 0.2 | Revised interaction model for review | High | Review L8 policy, IPC contracts, dial synchronization and human-factors qualification |
 | [Experience Foundation](design/IVX-EXP/IVX_Experience_Foundation_v0.1.md) | 0.1 | Living record of the L8 reference; L8-P01–05 host evidence, P06–07 open | High | Asynchronous boundary and a contract test that is not bound to the reference |
@@ -49,7 +51,7 @@ System concept, subsystem designs, ADRs and specifications for Intelligent Vehic
 | [IVX-SEC](design/IVX-SEC/IVX_Security_and_Privacy_Architecture_v0.1.md) | 0.1 | Reviewed requirements | High | Verify identity, revocation, capture and backend enforcement |
 | [IVX-VAL](design/IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.2.md) | 0.2 | Revised gates for review | Medium | Run per-build validation and collect target evidence |
 
-All 15 document families have versioned specifications. The [implementation roadmap](design/IVX-IMP/IVX_Implementation_Roadmap_v0.2.md) sequences the milestones; [IVX-VAL §9](design/IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.2.md) defines the gates, and the G0 ledger is kept in ivx [`integration/g0.md`](https://github.com/ivx-dev/ivx/blob/main/integration/g0.md). Documents amended in place keep their version number; cite the Git revision with it. Document review and host model checks leave product qualification open.
+All 16 document families have versioned specifications. The [implementation roadmap](design/IVX-IMP/IVX_Implementation_Roadmap_v0.2.md) sequences the milestones; [IVX-VAL §9](design/IVX-VAL/IVX_Integration_and_Validation_Strategy_v0.2.md) defines the gates, and the G0 ledger is kept in ivx [`integration/g0.md`](https://github.com/ivx-dev/ivx/blob/main/integration/g0.md). Documents amended in place keep their version number; cite the Git revision with it. Document review and host model checks leave product qualification open.
 
 See the [independent review and disposition register](architecture/IVX_Architecture_Reconciliation.md) and the earlier [baseline review](architecture/IVX_Architecture_Baseline_Review_v0.1.md) for the amendments, evidence and unresolved implementation questions. The [second practice review](architecture/IVX_Practice_Review_v0.1.md) separates verified host work from reported AGL emulator results, identifies release blockers and proposes [seven documentation work packages](architecture/IVX_Practice_Review_v0.1.md#disposition-and-proposed-affected-documents). The [Nina source audit](research/nina/automotive-split.md) distinguishes the automotive presenter, agent and ontology evidence. Family indexes retain prior revisions.
 

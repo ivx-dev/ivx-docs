@@ -4,7 +4,7 @@
 
 **Also:** [IVX-IMP-002 v0.1 — Plugin Integration Plan](IVX_Plugin_Integration_Plan_v0.1.md): how M2, as the owner adapted it on 25 December 2026, is reached: the checklist for one plugin, the shared prerequisites, the steps per plugin and the order.
 
-**Also:** [IVX-IMP-003 v0.1 — M4, the phone: plan and technical specification](IVX_M4_Phone_Plan_and_Spec_v0.1.md) and [M5, Android Auto: plan and technical specification](IVX_M5_Android_Auto_Plan_and_Spec_v0.1.md), both of 25 December 2026, proposed and not yet decided.
+**Also:** [IVX-IMP-003 v0.1 — M4, the phone: plan and technical specification](IVX_M4_Phone_Plan_and_Spec_v0.1.md) and [M5, Android Auto: plan and technical specification](IVX_M5_Android_Auto_Plan_and_Spec_v0.1.md), both of 25 December 2026. M5's plan is superseded by [IVX-PRJ-001 v0.1](../IVX-PRJ/IVX_Smartphone_Projection_v0.1.md) (26 December 2026); M4 and M5 start together after M3.
 
 **Status:** Practical proposed delivery roadmap for design review. Host CI runs in every implementation repository; target and board tests are not claimed.
 
