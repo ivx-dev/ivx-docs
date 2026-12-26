@@ -224,6 +224,8 @@ Also proposed with it and not applied: M2's gate is G3 in this roadmap and in VA
 
 **M1 closed (the owner, 25 December 2026).** "M1's carried list - approved. move topics and close M1." The disposition and the carried rows are in [baselines/M1.md](../../baselines/M1.md): the dial rules on the image's L8 go to M2, the choices on a screen to M3, the phone to M4.
 
+**M3 closed (the owner, 26 December 2026).** "Drop Raspberry Pi test, we cannot wait. So you finish M3, close it, and you go directly M4 and M5." What M3 delivered, what was not shown, and what is carried are in [baselines/M3.md](../../baselines/M3.md). M4 and M5 start together.
+
 **EXP-T33 in M1's gate (25 December 2026, the reviewer's ruling).** L7 and L8 are one process in ivx-hmi by the design's decision, so "L7 crashes" has no separate case to run. L8's half passes (ivx-hmi `//experience:screen_lost_test`). The row of the G1 ledger reads "not applicable as written", with this sentence; it does not hold G1 open.
 
 ### 5.0 M0 mandatory acceptance criteria — SITL-first
