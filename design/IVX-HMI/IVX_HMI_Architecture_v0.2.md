@@ -962,6 +962,40 @@ A fold that the system made (the film while the car moves) ends when its cause e
 
 *Settled after the first reading of these lines by the rules' author (24 December 2026; mine, to be walked).* Several causes may live at once (a card in the middle and a film forbidden while the car moves): shown is the least that any of them allows, and it is wanted again when the last has ended. A cause that forbids the picture does not wait for a finger to lift nor for T. **The film while the car is not parked** is cause (b): folded away and so paused, and back by itself, playing, when the car is parked again; it is not ended. **A step larger by the person while a card holds the pane at 1** ends cause (a) for that card: they have said where their attention is. **"Not now"** (c) is only ever navigation's step from 2 to 1; it ends when the card the person turned to is closed, or, with no card open, when Home has not been touched for T seconds. **A call** is a cause of the kind (a) without a timer: the left pane is 1 at most while it lasts, and what it had is shown again when the call ends. **What waits for T is only the way back.** A card that comes in answer to the person (their word to Nina, their touch) is their own doing, not the system's: the pane steps aside for it as soon as no finger is down, without waiting for T. A forbidden picture and a call act at once. So T guards one thing alone: a cause ending, the pane growing again over what the person was looking at. **A second application that asks for a taken pane** gets it only when the person opened it; it then replaces the first, which ends or, if it has a card, goes back to it. Nothing takes the pane by itself.
 
+### 20.11b One scheme for every window: a swipe moves a border
+
+**[owner, 26 December 2026]** "The full fix should work on everything. For example, I swipe Nina to the right and she should minimize. Design generic scheme for ivi core", which controls the swipe and who gets which space. What follows is my design from those words. It keeps 20.11a's rules and says them once for all windows, so that none has a gesture of its own.
+
+**Two borders.** The screen has at most three windows side by side: left, middle, right (Nina). Between them stand two borders: A, left of the middle, and B, right of it. The layout is where A and B stand, and nothing else.
+
+| Left | Nina | Left window | Middle | Nina's window |
+|---|---|---|---|---|
+| 0 folded | open | | 910 | 370 |
+| 0 folded | small | | 1280 | |
+| 1 container | open | 455 | 455 | 370 |
+| 1 container | small | 640 | 640 | |
+| 2 full | open | 910 | | 370 |
+| 2 full | small | 1280 | | |
+
+**One rule for the hand: the border goes where the fingers go**, one step for one swipe.
+
+| Two fingers on | Go right | Go left |
+|---|---|---|
+| the left window | A to the right: it is larger. At 2 it pushes B: Nina is small | the opposite, in the opposite order |
+| the middle | B to the right: Nina is small | B to the left: Nina is open. If she is open already: A to the left |
+| Nina | B to the right: she is small | nothing: she is at her largest |
+| Nina's sign, when she is small | nothing | B to the left: she is open |
+
+A swipe and its opposite, on the same window, lead back to where it began. For that, a Nina who was pushed small by the left window is not small by the person's wish: being pushed is a cause in the sense of 20.11a, and ends when the left window gives the space back. A Nina whom the person made small stays small.
+
+**One way in.** Two fingers, Ctrl with a drag of the mouse, the arrows, F8 and F9, a dial and a word to Nina all become the same message: `step(window, left | right)`. IVI Core alone takes it, asks the experience rules, and answers with the new layout. No source of a step knows sizes, and no window moves itself. Only the first two are recognised from movement; the others never play a finger.
+
+**One place recognises the swipe.** Both fingers go the same way, mostly sideways, far enough; two fingers that go apart or together are a map's zoom and belong to the window under them. What the fingers had touched is told that they are gone. A window of another process (Nina today, Android Auto later) receives its own touches, so the recognition is a small library that the shell and Nina's view both use, and hers reports the step under `ivx.persona/1`. For a program that cannot use the library the compositor must recognise it; that is built with the first such program.
+
+**One place gives out space.** A function of the two borders gives the rectangles in the table. They never overlap and always fill the width. Each window is told its rectangle and its step; what it shows there is its own affair (its view by area). The strip of the arrows is part of the window's rectangle, where there are arrows.
+
+**What is checked by machine, over all states and all steps:** the widths make 1280 and nothing overlaps; a step and its opposite return; every state can be reached and left by swipes alone; navigation is never under 1 by a swipe; Nina and Home can be reached in every state; nothing moves under a finger that is down; every source gives the same result for the same step.
+
 ### 20.12 Shown when
 
 1. Two plugins on Home in the emulator's guest; each expanded by its top bar button, by a tap and by the left key; the top bar marks both.
