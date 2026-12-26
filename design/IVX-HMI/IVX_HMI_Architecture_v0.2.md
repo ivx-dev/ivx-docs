@@ -1028,7 +1028,7 @@ This replaces one sentence of 20.11a: a second application that asks for a taken
 
 **A finger that is down.** Core waits for it whatever the cause: a word to Nina, navigation that opens, a film that ends. The two exceptions are those of 20.11a: a picture that is forbidden, and a call. A view must bear the change then too: the control under the finger keeps its last value and sends nothing new.
 
-**Who is who, without a name in Core.** Navigation and Android Auto are the occupants that say `folded: returns`. A left window gives way to `full` only if its manifest says so with `on_full: fold`; nothing is folded by inference. The radio says it. A new plugin that wants the left and says nothing of this is not folded. A picture that is shown parked only stays, as a film does. **The cases between the rows** (ivx-plugin's proposals from the review, taken as they were):
+**Who is who, without a name in Core.** Navigation and Android Auto are the occupants that say `folded: returns`. The order among those that can stand on the left is declared as a priority: 20.11d. A left window gives way to `full` only if its manifest says so with `on_full: fold`; nothing is folded by inference. The radio says it. A new plugin that wants the left and says nothing of this is not folded. A picture that is shown parked only stays, as a film does. **The cases between the rows** (ivx-plugin's proposals from the review, taken as they were):
 
 | Case | What happens |
 |---|---|
@@ -1043,6 +1043,37 @@ This replaces one sentence of 20.11a: a second application that asks for a taken
 **What a test must be able to read** (ivx-plugin adds these to the journal line beside `layout`): the way-back time T in seconds; for a film that moves, its play position or a count of its starts; for the radio folded, whether it is still playing.
 
 **What is checked by machine:** every row of the table, with Nina open and small; no opening removes a window or changes Nina; navigation is on the left after every opening while it runs; a manifest without a tip behaves as `full`; a film that moves to the middle does not begin anew.
+
+### 20.11d Priorities: who keeps the left, and who gets the small Home
+
+**[owner, 26 December 2026, after trying it in the car's screen]** "I open it navigation and give destination, the navigation goes. Then I ask it for the radio, and radio inhibits left part of screen where its navigation was. That's not correct. The radio is second priority and should inhibit small home screen. So there is the work for ivi experience and plugin to declare the priorities." And: "we need priorities on the cards, not to override the view completely. The navigation already was in the turn-by-turn collapsed form, not the full screen." The rule and the table below are mine from those words. They do not change the result that 20.11c's table already gives for this case (the middle; navigation stays); they say WHY, in one rule that a plugin declares and the experience rules decide, so that it holds for every pair and not only for the rows that were written.
+
+**A plugin declares a priority for the left.** Beside its tip, a plugin that can stand in the left window says `priority` in its manifest: a small whole number, 1 is first. It is the product's word like the three rights of 20.11b: IVI Core reads it from the product's own list, and the manifest says what the plugin asks for. The experience rules (L8) decide by it; the layout manager still only measures.
+
+| Priority | Who | Why |
+|---|---|---|
+| 1 | navigation, Android Auto | guidance: a turn ahead cannot wait for a card |
+| 2 | the radio **[owner: "the radio is second priority"]**; a film stands with it (mine, from 20.11c's table, where neither takes the left from the other) | a picture or a sound the person chose; nothing is lost when it stands elsewhere |
+| none | every other plugin | it never has a claim on the left; with `left` and a free left window it may stand there, and gives it to anyone who has a priority |
+
+**One rule.** *An opening never takes the left window from an occupant whose priority is the same or higher.* It is given the middle: the small Home beside the occupant, where its card stands opened. This holds at every size of the occupant: at its container (navigation in its turn-by-turn form) exactly as at full width. A tip `left` is then answered with the middle, as 20.11c says a tip is only a tip.
+
+**The other way round.** An opening with a higher priority and the tip `left` takes the left window. What stood there goes to the middle as its card and goes on: a film plays on and does not begin anew, the radio plays on. It is not ended, and its way back is one tap.
+
+**Not to override the view completely.** No opening replaces a whole view. One opening changes one area: either the middle gets a card, or the left gets a new occupant and the former one a card. What was shown stays shown, or is one tap away. Nothing of this changes what the person wants (20.11a), touches Nina, or gives a plugin anything over the person's swipe beyond what 20.11b already says of navigation.
+
+**The owner's case, as it must be.**
+
+| Before | The person | After |
+|---|---|---|
+| navigation on the left at its container (turn-by-turn), Home in the middle | asks Nina for the radio, or taps its card | navigation exactly where and as it was; the radio's card opened in the middle (455 wide with Nina open, 640 with her small), and it plays |
+| the radio on the left, Home in the middle | starts navigation | navigation on the left; the radio's card in the middle, playing on |
+| navigation at full width (2) | asks for the radio | navigation steps to its container for the opened card (cause a of 20.11a) and takes the width again when the card is closed or left alone for T seconds; the radio plays on in its collapsed card |
+| a film on the left | asks for the radio | the film stays; the radio's card in the middle (the same priority: who was first stays) |
+
+**What was seen in the trial is a fault against this and against 20.11c** (the radio stood on the left in navigation's place). To be found by the implementers: whether the build still had the rule from before 26 December (a second application replaced the first), or the radio's opening by a word to Nina did not go the way of a tip.
+
+**What is checked by machine, in addition:** for every pair of an occupant and an opening, with Nina open and small and the occupant at each of its sizes: the occupant of the same or a higher priority is on the left afterwards, at the size it had or one step down for cause (a), and never folded or ended; the opening is shown in the middle; an occupant that gave way plays on and has not begun anew; a manifest without a priority never displaces anyone.
 
 ### 20.12 Shown when
 
