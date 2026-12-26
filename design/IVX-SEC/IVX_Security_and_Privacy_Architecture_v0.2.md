@@ -158,6 +158,13 @@ External content: a **separate isolated WebView profile** with independent cooki
 
 **How it is shown (SEC-T09a).** On the host, in ivx-hmi's tests: a test plugin whose page tries each unauthorized way above; each is refused, and its control (the same thing done the authorized way) passes. In a guest, by claudia, with the image as built: (a) exactly one persona view process, the image's own program, started by the System UI's unit; (b) no WebEngine process with a remote-debugging port, `--no-sandbox` or `--disable-web-security` among its arguments or in IVI Core's environment (`QTWEBENGINE_REMOTE_DEBUGGING`, `QTWEBENGINE_CHROMIUM_FLAGS`); (c) no listening TCP port held by IVI Core, the persona view or a WebEngine process; (d) every web card opened once, and IVI Core's log shows no page reaching another plugin's address. A guest run that cannot see one of (a) to (d) says so; it is not counted as passed.
 
+**Status of SEC-T09a: OPEN** (26 December 2026). The host probe (ivx-hmi `7002e50`) finds three ways out still open in the image being built. Each needs a hostile script already running in one of our pages:
+1. a preconnect hint opens a connection to any host, and it is not logged;
+2. WebRTC and WebTransport come back in an empty frame that a page creates;
+3. a worker has WebTransport.
+
+The same probe found and closed a fourth: a sandboxed frame that reached another plugin's files. The three stay listed here as open until they are closed at the engine (the allowed hosts given at start; WebRTC and WebTransport off for pages, frames and workers), shown closed by the probe, or accepted in writing by the owner. Until then the requirement "no unauthorized persona or WebView bridge" is not met.
+
 Cards: native QML from a closed component registry, populated by validated structured data. Action IDs bind presentation, authenticated owner/activity, selected option, account epoch, provider session, revision and expiry. Reject arbitrary executable content and stale/duplicated confirmation. Card selection is not authorization.
 
 Peripherals: existing HAL is authoritative. Firmware gives stable physical identity and generic detents/touch. L8 CBM owns dynamic capability binding; L7/peripheral host establishes a verified feedback/input synchronization barrier. A dial face or USB event cannot authorize vehicle control. The domain owner must verify the active policy grant independently at dispatch. Bind it to the authorized caller, control, device session, applied revision, L8 epoch, resource, operation and expiry. Reject delayed commands after withdrawal even if they carry an earlier valid receipt. Reconnect requires a fresh session and grant.
