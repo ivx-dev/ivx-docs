@@ -1,0 +1,15 @@
+# What waits for M6's testing
+
+The owner, 27 December 2026: "leave testing for milestone 6. the progress on M4 and M5. Then we will test everything together."
+Each row is a test owed, where it comes from, and what it needs. Added as the work finds them; taken off when M6 files the run.
+
+| # | Owed | From | Needs |
+|---|---|---|---|
+| 1 | The plugins release's evidence on a VM: a (Nina's six refused removal, timer, agenda), b (5 of 9 left: car-manual, diagnostics, feeds, videos; the removed-plugin control), c (a wrong key behind a right listing), d (a bundle update with a person's plugin), e | s-854bd641 step 2, claudia's partial record `steps/step1-vm-partial.md` | M6's base (with the sound fix of `ivx-bundle`) |
+| 2 | aarch64 plugins and a listing for both machines | s-854bd641 | the build machine free |
+| 3 | INF-T08, INF-T09, VAL-IT33 for the car's navigation (ivx-nav-plugin), NOT_RUN since its predecessor in ivx-hmi was removed | ivx `integration/g2.md` (ivx-image, 27 December) | a run of ivx-nav-plugin's navigation test, filed |
+| 4 | INF-T13 for the car's climate (ivx-hvac-plugin), NOT_RUN since the built-in `hvac` was removed | ivx `integration/g2.md` | a run of the climate plugin against a Databroker, filed |
+| 5 | M4: guest with virtual controllers and a stand-in phone; the rig with a USB adapter and the lab phone; CON-T01, T02, T04, T07; claudia's counts of Nina's phone sentences | IVX-IMP-003 v0.2 §10 | the adapter (the owner's choice), the lab phone |
+| 6 | M5: the stand-in engine in a guest (3 of 3); a real phone wired on the Pi 4 (CON-T06, HMI-T13), AA-T01 to T05 | IVX-PRJ-001 §8, §10 | D1 for the real phone |
+| 7 | The guest and car security tests | the owner, 26 December ("leave default test for security for M6") | M6 |
+| 8 | ivx-testing (Nina in the car) green against M6's image | ivx-dev/ivx-testing | M6's image |
