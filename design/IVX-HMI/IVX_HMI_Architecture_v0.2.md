@@ -1052,11 +1052,13 @@ This replaces one sentence of 20.11a: a second application that asks for a taken
 
 | Priority | Who | Why |
 |---|---|---|
-| 1 | navigation, Android Auto | guidance: a turn ahead cannot wait for a card |
+| 1 | navigation, Android Auto | guidance: a turn ahead cannot wait for a card. Nobody is above it, so nothing ever takes its place |
 | 2 | the radio **[owner: "the radio is second priority"]**; a film stands with it (mine, from 20.11c's table, where neither takes the left from the other) | a picture or a sound the person chose; nothing is lost when it stands elsewhere |
 | none | every other plugin | it never has a claim on the left; with `left` and a free left window it may stand there, and gives it to anyone who has a priority |
 
 **One rule.** *An opening never takes the left window from an occupant whose priority is the same or higher.* It is given the middle: the small Home beside the occupant, where its card stands opened. This holds at every size of the occupant: at its container (navigation in its turn-by-turn form) exactly as at full width. A tip `left` is then answered with the middle, as 20.11c says a tip is only a tip.
+
+**A running navigation is never off the screen** **[owner, 26 December 2026, given to the coordinator]**: the turn card stays large; a small turn card makes no sense, since the driver cannot see it. A running navigation cannot be pushed out of the screen by any opening. Another card may reduce navigation to half the screen, but never remove it. What follows (mine): while it runs, navigation has two sizes and no third: the whole width, and its container, which is half of what Nina leaves (455 of 910 with her open, 640 of 1280 with her small). In its container it shows its large turn card; there is no smaller form of it, no strip and no line. An opening may bring it from the whole width to its container (cause a of 20.11a) and nothing brings it lower: it is never folded by an opening, never moved to the middle, never made a collapsed card on Home. With 20.11b (no swipe takes navigation off) the only ways off the screen are the person's own: its cross, or the end of the route.
 
 **The other way round.** An opening with a higher priority and the tip `left` takes the left window. What stood there goes to the middle as its card and goes on: a film plays on and does not begin anew, the radio plays on. It is not ended, and its way back is one tap.
 
@@ -1068,12 +1070,13 @@ This replaces one sentence of 20.11a: a second application that asks for a taken
 |---|---|---|
 | navigation on the left at its container (turn-by-turn), Home in the middle | asks Nina for the radio, or taps its card | navigation exactly where and as it was; the radio's card opened in the middle (455 wide with Nina open, 640 with her small), and it plays |
 | the radio on the left, Home in the middle | starts navigation | navigation on the left; the radio's card in the middle, playing on |
-| navigation at full width (2) | asks for the radio | navigation steps to its container for the opened card (cause a of 20.11a) and takes the width again when the card is closed or left alone for T seconds; the radio plays on in its collapsed card |
+| navigation at full width (2) | asks for the radio | navigation steps to its container with its large turn card, for the opened card (cause a of 20.11a), and takes the width again when the card is closed or left alone for T seconds; the radio plays on in its collapsed card |
+| navigation on the left, at any size | opens anything at all: `full`, `left`, a second guidance (Android Auto) | navigation is on the left afterwards, at its container at the least; the opening is in the middle |
 | a film on the left | asks for the radio | the film stays; the radio's card in the middle (the same priority: who was first stays) |
 
 **What was seen in the trial is a fault against this and against 20.11c** (the radio stood on the left in navigation's place). To be found by the implementers: whether the build still had the rule from before 26 December (a second application replaced the first), or the radio's opening by a word to Nina did not go the way of a tip.
 
-**What is checked by machine, in addition:** for every pair of an occupant and an opening, with Nina open and small and the occupant at each of its sizes: the occupant of the same or a higher priority is on the left afterwards, at the size it had or one step down for cause (a), and never folded or ended; the opening is shown in the middle; an occupant that gave way plays on and has not begun anew; a manifest without a priority never displaces anyone.
+**What is checked by machine, in addition:** while navigation runs, after every opening and every step it is on the left at its container or wider, and it shows the large turn card there; for every pair of an occupant and an opening, with Nina open and small and the occupant at each of its sizes: the occupant of the same or a higher priority is on the left afterwards, at the size it had or one step down for cause (a), and never folded or ended; the opening is shown in the middle; an occupant that gave way plays on and has not begun anew; a manifest without a priority never displaces anyone.
 
 ### 20.12 Shown when
 
