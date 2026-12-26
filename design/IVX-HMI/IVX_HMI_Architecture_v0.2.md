@@ -485,6 +485,8 @@ Correction 2026-12-21 (HMI-ADR-030): the persona is rendered natively in Qt Quic
 
 ## 19. Plugin model and manifest (decision of 22 December 2026)
 
+**Superseded in one point (26 December 2026):** IVX plugins are written in C++ (the owner's decision). There is no WASM module and no interpreter in the car: the "Module" row below and the WAMR answer further down are history. The `module:` form that IVI Core's reader still accepts is to be removed. All plugins are published in the car's public marketplace for M3 (the owner, 26 December 2026); a plugin's system part (units, device rules, mounts) comes only by the bundle.
+
 The owner's decision, with its second part of the same day. An IVX plugin is built on Nina's plugin contract and has a native view and, where it needs them, rules of hers and a system part. It has one manifest, `plugin.yaml`, in the car's own form. **Car plugins are packages of their own, listed in a marketplace of the car's** (below): nothing packaged for Nina Live is installed in a car, because a car plugin carries Qt binaries, her rules and a presenter in WASM together, and a Live plugin carries none of the first. What the two share is source: her ontology, her plugin contract, and the logic of a plugin that is ported. This replaces the separate IVX feature manifest; Qt Application Manager's package manifest was compared and is not adopted (its `id`, `version`, `categories`, `capabilities` and `intents` correspond to `name`, `version`, `category`, `needs` and the module's `tools`).
 
 | Part | What it is | Where it runs | Manifest |

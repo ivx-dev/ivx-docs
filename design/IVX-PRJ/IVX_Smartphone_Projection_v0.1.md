@@ -94,7 +94,7 @@ by the audio service (AUD-T28), and the manager reports `failed(engine)`.
 
 ### 3.1 Data plane and control plane
 
-Frames and sound never travel over Artheia, JSON or the WASM presenter. The data plane:
+Frames and sound never travel over Artheia or JSON messages. The data plane:
 
 | Stream | Path |
 |---|---|
