@@ -1011,16 +1011,18 @@ A swipe and its opposite, on the same window, lead back to where it began. For t
 
 **IVI Core decides**, by what stands on the screen at that moment:
 
-| Tip | Left window is free | Navigation (or Android Auto) is on the left | A film or the radio is on the left |
-|---|---|---|---|
-| `full` | the middle, 910 wide | the middle, 455 wide; navigation stays | the middle, 455 wide; the film stays |
-| `left` | the left window, 455 wide | the middle, 455 wide; navigation stays | the middle; but navigation itself takes the left, and the film moves to the middle and plays on |
+| Tip | Left window is free | Navigation (or Android Auto) is on the left | A film is on the left | The radio is on the left |
+|---|---|---|---|---|
+| `full` | the middle, 910 wide | the middle, 455 wide; navigation stays | the middle, 455 wide; the film stays | the middle, 910 wide; the radio is folded, plays on, and is back when the opened view is closed |
+| `left` | the left window, 455 wide | the middle, 455 wide; navigation stays | the middle; but navigation itself takes the left, and the film moves to the middle and plays on | the same as with a film |
 
 The widths are with Nina open; with her small they are 1280 and 640. If the left window stands at 2, it steps to 1 for what is opened, as 20.11a says of a card (cause a).
 
-**A tip only opens.** It never folds, closes or shrinks what is there, never touches Nina, and has no force afterwards. From then on only the person's step (20.11b) changes the layout: a film on the left swiped away gives the climate its 910; navigation is not swiped away, and there Nina made small gives both windows 640. What the plugin shows in the area it was given is its own affair: at 455 the climate shows its simple view. A plugin is not told that its tip was not followed; it is told its area, as always.
+**A tip only opens.** It never closes what is there, never touches Nina, and has no force afterwards. It makes room in two cases only: a left window at 2 steps to 1, and the radio is folded for `full`, because nothing of it is lost while it is not seen. Both are causes in the sense of 20.11a and end with the opened view. From then on only the person's step (20.11b) changes the layout: a film on the left swiped away gives the climate its 910; navigation is not swiped away, and there Nina made small gives both windows 640. What the plugin shows in the area it was given is its own affair: at 455 the climate shows its simple view. A plugin is not told that its tip was not followed; it is told its area, as always.
 
 This replaces one sentence of 20.11a: a second application that asks for a taken pane no longer replaces the first. A film that a rule forbids (cause b) is not opened by a tip.
+
+**A finger that is down.** Core waits for it whatever the cause: a word to Nina, navigation that opens, a film that ends. The two exceptions are those of 20.11a: a picture that is forbidden, and a call. A view must bear the change then too: the control under the finger keeps its last value and sends nothing new.
 
 **What is checked by machine:** every row of the table, with Nina open and small; no opening removes a window or changes Nina; navigation is on the left after every opening while it runs; a manifest without a tip behaves as `full`; a film that moves to the middle does not begin anew.
 
