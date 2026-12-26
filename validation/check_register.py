@@ -20,7 +20,7 @@ def baseline():
                 or not file.name.endswith(f"_v{version}.md")):
             raise ValueError(f"Duplicate or mismatched IVX-{family} baseline at {path}")
         documents[family] = file.read_text(encoding="utf-8")
-    expected = set(COUNTS) | {"SYS", "DEV", "SW", "VAL", "IMP"}
+    expected = set(COUNTS) | {"SYS", "DEV", "SW", "VAL", "IMP", "PRJ"}
     if set(documents) != expected:
         raise ValueError(f"Unexpected or missing baseline entries: {expected ^ set(documents)}")
     return documents
