@@ -960,7 +960,7 @@ A fold that the system made (the film while the car moves) ends when its cause e
 
 *What always holds* (the rules are checked for these): (1) wanted changes only by the person; (2) every difference between shown and wanted has at least one living cause, and ends when the last of them ends; (3) the layout never changes under a finger that is down: a change waits until the screen is released; (4) after the person has changed a size, nothing automatic changes it for T seconds; a cause that forbids the picture (b) is the one exception to (3) and (4): it acts at once; (5) one cause moves one pane one way, never two things at once; (6) the way Home and the way to Nina are on the screen in every state: at left 2 as two small signs in the upper corners over the pane, Home's at the left and Nina's at the right; beside a YouTube film, which stands in the middle of the pane, in the free strip at each side and never over the player; (7) sound does not follow the layout, except where a source's own terms require it (a YouTube film that is not shown is paused); (8) navigation, while it has the pane, is never smaller than its container by a swipe.
 
-*Settled after the first reading of these lines by the rules' author (24 December 2026; mine, to be walked).* Several causes may live at once (a card in the middle and a film forbidden while the car moves): shown is the least that any of them allows, and it is wanted again when the last has ended. A cause that forbids the picture does not wait for a finger to lift nor for T. **The film while the car is not parked** is cause (b): folded away and so paused, and back by itself, playing, when the car is parked again; it is not ended. **A step larger by the person while a card holds the pane at 1** ends cause (a) for that card: they have said where their attention is. **"Not now"** (c) is only ever navigation's step from 2 to 1; it ends when the card the person turned to is closed, or, with no card open, when Home has not been touched for T seconds. **A call** is a cause of the kind (a) without a timer: the left pane is 1 at most while it lasts, and what it had is shown again when the call ends. **What waits for T is only the way back.** A card that comes in answer to the person (their word to Nina, their touch) is their own doing, not the system's: the pane steps aside for it as soon as no finger is down, without waiting for T. A forbidden picture and a call act at once. So T guards one thing alone: a cause ending, the pane growing again over what the person was looking at. **A second application that asks for a taken pane** gets it only when the person opened it; it then replaces the first, which ends or, if it has a card, goes back to it. Nothing takes the pane by itself.
+*Settled after the first reading of these lines by the rules' author (24 December 2026; mine, to be walked).* Several causes may live at once (a card in the middle and a film forbidden while the car moves): shown is the least that any of them allows, and it is wanted again when the last has ended. A cause that forbids the picture does not wait for a finger to lift nor for T. **The film while the car is not parked** is cause (b): folded away and so paused, and back by itself, playing, when the car is parked again; it is not ended. **A step larger by the person while a card holds the pane at 1** ends cause (a) for that card: they have said where their attention is. **"Not now"** (c) is only ever navigation's step from 2 to 1; it ends when the card the person turned to is closed, or, with no card open, when Home has not been touched for T seconds. **A call** is a cause of the kind (a) without a timer: the left pane is 1 at most while it lasts, and what it had is shown again when the call ends. **What waits for T is only the way back.** A card that comes in answer to the person (their word to Nina, their touch) is their own doing, not the system's: the pane steps aside for it as soon as no finger is down, without waiting for T. A forbidden picture and a call act at once. So T guards one thing alone: a cause ending, the pane growing again over what the person was looking at. **A second application that asks for a taken pane** opens in the middle, and the first stays (20.11c, 26 December 2026; before that it replaced the first). Nothing takes the pane by itself.
 
 ### 20.11b One scheme for every window: a swipe moves a border
 
@@ -997,6 +997,32 @@ A swipe and its opposite, on the same window, lead back to where it began. For t
 **One place gives out space.** A function of the two borders gives the rectangles in the table. They never overlap and always fill the width. Each window is told its rectangle and its step; what it shows there is its own affair (its view by area). The strip of the arrows is part of the window's rectangle, where there are arrows.
 
 **What is checked by machine, over all states and all steps:** the widths make 1280 and nothing overlaps; a step and its opposite return; every state can be reached and left by swipes, and by its tab for a left window that is folded; navigation is never under 1 by a swipe; Nina and Home can be reached in every state; nothing moves under a finger that is down; every source gives the same result for the same step.
+
+### 20.11c A plugin gives a tip for its layout
+
+**[owner, 26 December 2026]** "The plugin can give a tip which layout you want. For example, if user click on the collapsed icon on [the climate] plugin will ask to the full view, and it's only the tip, because with navigation on the left we cannot remove it. The same for YouTube video. It's asking first the small layout on left. If navigation is there, we give him the middle screen, and only after user swipe we can change the layout." The words and the table below are mine from that.
+
+**Two tips.** A plugin says in its manifest where it would like to open. It is read once, when the person opens the plugin by a touch, a dial or a word to Nina. A plugin that says nothing has said `full`.
+
+| Tip | What the plugin would like | Examples |
+|---|---|---|
+| `full` | all that is free beside Nina | climate, cabin, weather |
+| `left` | the left window at its first step, with Home beside it | the film, navigation |
+
+**IVI Core decides**, by what stands on the screen at that moment:
+
+| Tip | Left window is free | Navigation (or Android Auto) is on the left | A film or the radio is on the left |
+|---|---|---|---|
+| `full` | the middle, 910 wide | the middle, 455 wide; navigation stays | the middle, 455 wide; the film stays |
+| `left` | the left window, 455 wide | the middle, 455 wide; navigation stays | the middle; but navigation itself takes the left, and the film moves to the middle and plays on |
+
+The widths are with Nina open; with her small they are 1280 and 640. If the left window stands at 2, it steps to 1 for what is opened, as 20.11a says of a card (cause a).
+
+**A tip only opens.** It never folds, closes or shrinks what is there, never touches Nina, and has no force afterwards. From then on only the person's step (20.11b) changes the layout: a film on the left swiped away gives the climate its 910; navigation is not swiped away, and there Nina made small gives both windows 640. What the plugin shows in the area it was given is its own affair: at 455 the climate shows its simple view. A plugin is not told that its tip was not followed; it is told its area, as always.
+
+This replaces one sentence of 20.11a: a second application that asks for a taken pane no longer replaces the first. A film that a rule forbids (cause b) is not opened by a tip.
+
+**What is checked by machine:** every row of the table, with Nina open and small; no opening removes a window or changes Nina; navigation is on the left after every opening while it runs; a manifest without a tip behaves as `full`; a film that moves to the middle does not begin anew.
 
 ### 20.12 Shown when
 
