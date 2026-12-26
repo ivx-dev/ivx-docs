@@ -71,6 +71,13 @@ ours meets anything else of ours as Artheia messages. BlueZ, oFono and obexd spe
 presenter speaks it to them, in this one process. Nothing else of ours speaks D-Bus to them, and no bridge daemon
 stands between: it would add a process and no safety. The audio service keeps its own path to PipeWire.
 
+**How it is started and installed (revisor, 27 December 2026, on ivx-image's step 7).** D-Bus decides by user, and Theia's
+supervisor runs its children as one user; so the presenter is a systemd unit with a user of its own, `ivx-phone` (as
+`google` is), and stays a Theia node over TIPC. Its system part (the unit, the user, the D-Bus rights, obexd's system unit
+with `--plugin=bluetooth,mns`, the smallest set obexd starts with) comes in the bundle as `ivx-phone-system`; the plugin is in
+the listing for cars that have that part, as the climate is. oFono's own rule that whoever sits at the console may call is
+taken out: only `ivx-phone` (and `pipewire` for the sound) reach the three daemons.
+
 **The call's sound (revisor, 27 December 2026, on claudia's reading of oFono 2.19).** oFono lets only its registered audio
 agent connect a card, and the link ends when the agent closes its socket. In the image the agent is WirePlumber, which does
 CVSD and mSBC and the PipeWire nodes, with the echo canceller on that path. It stays so: `SoundTo` is asked of `ivx-audiod`
