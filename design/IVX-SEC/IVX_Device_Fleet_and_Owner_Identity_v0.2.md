@@ -5,7 +5,7 @@
 | Identifier | **IVX-SEC-002** |
 | Version | **0.2 — 26 December 2026** |
 | Status | Model with the product owner's decisions of 26 December 2026 (section 11) · states what must hold, not what is built |
-| Parent | [IVX-SEC-001 v0.1](IVX_Security_and_Privacy_Architecture_v0.1.md) |
+| Parent | [IVX-SEC-001 v0.2](IVX_Security_and_Privacy_Architecture_v0.2.md) |
 | Rules it stands on | [Perotheia security model v0.2](https://github.com/perotheia/theia/wiki/Security-Model), cited below by rule number (A, Z, I, P, N, U, B, H) |
 | Targets | Raspberry Pi 4 and the emulator's guest (development), Q6A (development prototype), the production hardware when it is named |
 
@@ -21,12 +21,13 @@ document says what IVX chooses where Perotheia leaves a choice, what IVX adds (t
 plugins' vehicle rights, the product's secrets), and how each provisioning case runs. IVX adds rules; it removes
 none.
 
-Where this document and IVX-SEC-001 differ, section 10 says which holds and by whose decision.
+IVX-SEC-001 v0.2 was revised together with this document; section 10 lists what changed in it and by whose decision.
 
 ## 2. Fleets and stations
 
 The ground station groups units into fleets. Each fleet has its own keys, kept in the ground station's security
-vault, `/security-vault` (A1, A2).
+vault, `/security-vault` (A1, A2), with its spare in `/security-vault-spare` (A7). A fleet's vault is kept by
+the **fleet owner**: a rental company for its cars, or the representative who maintains a person's own car (A9).
 
 | | development fleet | production fleet |
 |---|---|---|
@@ -258,9 +259,9 @@ involved.
 
 **Case 12: the car is retired or a board is scrapped.** P11, and O6's erasure before the board leaves.
 
-## 10. Where IVX-SEC-001 is replaced
+## 10. What changed in IVX-SEC-001
 
-| IVX-SEC-001 v0.1 | holds now | by |
+| IVX-SEC-001 v0.1 said | v0.2 says | by |
 |---|---|---|
 | live vehicle writes are forbidden, comfort included (SEC-P06) | the vehicle's gateway decides which signals may be written, by the vendor's choice; a plugin may ask within its signed scope and may be refused (V4) | the product owner, 26 December 2026 |
 | authorization per occupant profile (SEC-P01, SEC-P03, 4.1) | one profile, one account, everyone in the cabin has authority (O8) | the product owner, 24 December 2026 |
@@ -269,7 +270,8 @@ involved.
 | release signing and key storage are defined after board evidence (review gate 4) | the keys and who holds them are defined here and in Perotheia's model for every board; the hardware decides only how strong the zone is, and the production hardware brings its own (section 3) | the product owner, 26 December 2026 |
 | data that goes to Nina's cloud model | the model's cloud is inside the car's boundary (O11) | the product owner, 25 December 2026 |
 
-Everything else of IVX-SEC-001 stands, and its tests SEC-T01 to T28 stay as they are.
+Everything else of IVX-SEC-001 stands. Its tests SEC-T05, T16, T21 and T25 follow these changes, and SEC-T29 to
+T35 are new with this document.
 
 ## 11. Decisions
 
@@ -285,13 +287,11 @@ Taken by the product owner on 26 December 2026:
 | 6 | The vehicle's gateway is the authority that blocks or allows writing a signal, by the vendor's choice; a plugin may try and fail. |
 | 7 | No guest switch and no change of user in the car. The owner makes a separate Google account for the vehicle; the vehicle has its own SIM and that account. |
 | 8 | No investigation of the Q6A's hardware security: it is not the production target, and the hardware team guarantees the secure zone and the secure engine. Today's implementation gets a security engine interface with an emulated backend. |
-
-Still open:
-
-1. Production units without the fleet tools' shell (H6): after release to production a unit changes by signed
-   update only. This changes how the fleet tools are used on a unit once it is released.
-2. Whether a shell certificate needs a second person's consent (H5), and who keeps each fleet's vault.
-3. Where the spare release key of a fleet is kept (A7).
+| 9 | A production board changes by signed update only (H6, U3). |
+| 10 | A shell certificate needs no second person's consent. People's shell public keys are kept in the security vault (H5). |
+| 11 | A fleet's vault is kept by the fleet owner: it may be a rental company, or the representative who maintains a person's own car. |
+| 12 | The spare key is kept in `/security-vault-spare`. |
+| 13 | The gaps are not hidden: what is missing against this model is published with it (section 13). |
 
 ## 12. Work packages
 
@@ -309,3 +309,30 @@ To be qualified, not assumed, before a work package relies on it: that the pinne
 with a key behind PKCS#11, and with which algorithm; that the shell server takes its host key from there; that
 SoftHSM2 builds in the image; the software TPM, when attestation and the counters are tested. Case 0 is the
 acceptance scenario for SEC-WP10 to 13 together.
+
+## 13. Today against this model
+
+The gaps are published, by the product owner's decision. Perotheia's are on its page
+[Security alignment](https://github.com/perotheia/theia/wiki/Security-Alignment), which is also the task list
+for its fix. IVX's own, in the order to close them:
+
+| | what is missing | rule |
+|---|---|---|
+| 1 | The image sets no key to verify an update with: the unit installs, as root, what the update server gives it. | U1, R1 |
+| 2 | The development image allows a root login without a password, and the unit's firewall applies no rules: the shell, the music daemon, com, diagnostics and vehicle data answer on every network. | H5, N-1 |
+| 3 | A build that is given a folder for it lays an account's sign-in and a model key into the image. | F3, O3 |
+| 4 | The key that signs vehicle tokens is made once per image and kept in it: every unit of that image shares it. | Z6, V2 |
+| 5 | The provisioning tool makes a unit's keys away from the unit and keeps every unit's pack. | Z2, P6 |
+| 6 | The unit's keys and the account's sign-in are plain files; there is no security engine and no `/security-zone`. | section 3 |
+| 7 | Every plugin runs as the platform's user. | section 7 |
+| 8 | No floor: an older signed release installs. A way back restores the plugins' state without Nina's. | R2, R4 |
+| 9 | No lifecycle and no release to production; the image's gate for open logins and development credentials exists and is not yet a step of provisioning. | P5, case 3 |
+| 10 | No VPN in the image: the fleet zone does not exist yet. | N2 |
+| 11 | Removing the account does not yet erase by one step, and a unit has no credential of its own for Nina's model. | O6, O10 |
+
+Lines 2 (the open ports) and 10 come from a report on a running board and were not measured again for this
+document; the others are read from the image's recipes and tools.
+
+What already holds: a plugin's vehicle rights come from its scope file and two plugins cannot own one signal;
+Nina's core runs as its own user in a hardened unit; the unit's first start moves its keys in and removes them
+from the medium; the product check names open logins, development credentials and open ports.
