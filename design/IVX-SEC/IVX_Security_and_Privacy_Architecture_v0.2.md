@@ -158,12 +158,22 @@ External content: a **separate isolated WebView profile** with independent cooki
 
 **How it is shown (SEC-T09a).** On the host, in ivx-hmi's tests: a test plugin whose page tries each unauthorized way above; each is refused, and its control (the same thing done the authorized way) passes. In a guest, by claudia, with the image as built: (a) exactly one persona view process, the image's own program, started by the System UI's unit; (b) no WebEngine process with a remote-debugging port, `--no-sandbox` or `--disable-web-security` among its arguments or in IVI Core's environment (`QTWEBENGINE_REMOTE_DEBUGGING`, `QTWEBENGINE_CHROMIUM_FLAGS`); (c) no listening TCP port held by IVI Core, the persona view or a WebEngine process; (d) every web card opened once, and IVI Core's log shows no page reaching another plugin's address. A guest run that cannot see one of (a) to (d) says so; it is not counted as passed.
 
-**Status of SEC-T09a: OPEN** (26 December 2026). The host probe (ivx-hmi `7002e50`) finds three ways out still open in the image being built. Each needs a hostile script already running in one of our pages:
-1. a preconnect hint opens a connection to any host, and it is not logged;
-2. WebRTC and WebTransport come back in an empty frame that a page creates;
-3. a worker has WebTransport.
+**Status of SEC-T09a: OPEN** (26 December 2026, evening).
 
-The same probe found and closed a fourth: a sandboxed frame that reached another plugin's files. The three stay listed here as open until they are closed at the engine (the allowed hosts given at start; WebRTC and WebTransport off for pages, frames and workers), shown closed by the probe, or accepted in writing by the owner. Until then the requirement "no unauthorized persona or WebView bridge" is not met.
+Closed on the host, in ivx-hmi `5998c73`. The engine is given every plugin's hosts when IVI Core starts and connects to no other host, and WebRTC has no UDP. Each way was shown getting out without the rules and refused with them:
+1. a preconnect hint to any host;
+2. WebRTC and WebTransport in an empty frame;
+3. WebTransport in a worker.
+
+WebRTC's part runs by hand (`scripts/probe-pages`), as it needs a network interface. A fourth, a sandboxed frame reaching another plugin's files, was closed earlier.
+
+Still open:
+- **(i) DNS:** a host name given to WebRTC is still looked up in DNS. A hostile script in one of our pages can leak a few letters at a time to a name server it controls.
+- **(ii) A shared allowed list:** for connections that are not page requests, the allowed hosts are all plugins' together, not each page's own. A hostile script in one plugin's page can reach another plugin's hosts.
+- **(iii) Guest checks:** (a) to (d) above are not yet run on the image (claudia).
+- **(iv) Real hosts:** the real hosts of the media plugins are not yet tried with the rules.
+
+(i) and (ii) both need a hostile script already running in one of our pages. Until (iii) is run, and (i) and (ii) are closed or accepted in writing by the owner, the requirement "no unauthorized persona or WebView bridge" is not met.
 
 Cards: native QML from a closed component registry, populated by validated structured data. Action IDs bind presentation, authenticated owner/activity, selected option, account epoch, provider session, revision and expiry. Reject arbitrary executable content and stale/duplicated confirmation. Card selection is not authorization.
 
