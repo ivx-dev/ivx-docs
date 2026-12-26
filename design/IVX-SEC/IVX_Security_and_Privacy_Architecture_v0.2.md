@@ -170,10 +170,10 @@ WebRTC's part runs by hand (`scripts/probe-pages`), as it needs a network interf
 Still open:
 - **(i) DNS:** a host name given to WebRTC is still looked up in DNS. A hostile script in one of our pages can leak a few letters at a time to a name server it controls. **Closed on the host** (ivx-hmi `cc430e9`): the engine looks up no name except the plugins' hosts. In the same change (`de8e6f9`), a proxy already among the engine's flags stops the pages rather than leaving them open, and a plugin host that is not a plain name is refused. A leading `*.` is allowed (one media plugin needs it), but only with at least two labels after it.
 - **(ii) A shared allowed list:** for connections that are not page requests, the allowed hosts are all plugins' together, not each page's own. A hostile script in one plugin's page can reach another plugin's hosts. **Accepted by the owner for now, 26 December 2026**: every host on the list is one of our plugins', and per-page lists come later.
-- **(iii) Guest checks:** (a) to (d) above are not yet run on the image (claudia).
-- **(iv) Real hosts:** the real hosts of the media plugins are not yet tried with the rules.
+- **(iii) Guest checks:** (a) to (d) **passed** on the image with ivx-hmi `5998c73`, laid over the air on a test unit (claudia, 26 December 2026: 10 checks, 10 passed, none unseen). They still have to be run again on a build with `cc430e9`, together with (i).
+- **(iv) Real hosts:** the video and radio plugins played from their real hosts with the rules, on `5998c73` (claudia, on a test unit). The other media plugins are not yet tried.
 
-(i) and (ii) both need a hostile script already running in one of our pages. Until (iii) is run, the requirement "no unauthorized persona or WebView bridge" is not met.
+(i) and (ii) both need a hostile script already running in one of our pages. The requirement "no unauthorized persona or WebView bridge" is met when one guest run on a build with `cc430e9` shows (a) to (d) and also (i): the engine asks the resolver for no name but the plugins' hosts, with a control name that must not be asked.
 
 Cards: native QML from a closed component registry, populated by validated structured data. Action IDs bind presentation, authenticated owner/activity, selected option, account epoch, provider session, revision and expiry. Reject arbitrary executable content and stale/duplicated confirmation. Card selection is not authorization.
 
