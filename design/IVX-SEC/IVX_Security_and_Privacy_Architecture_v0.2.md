@@ -168,12 +168,12 @@ Closed on the host, in ivx-hmi `5998c73`. The engine is given every plugin's hos
 WebRTC's part runs by hand (`scripts/probe-pages`), as it needs a network interface. A fourth, a sandboxed frame reaching another plugin's files, was closed earlier.
 
 Still open:
-- **(i) DNS:** a host name given to WebRTC is still looked up in DNS. A hostile script in one of our pages can leak a few letters at a time to a name server it controls.
-- **(ii) A shared allowed list:** for connections that are not page requests, the allowed hosts are all plugins' together, not each page's own. A hostile script in one plugin's page can reach another plugin's hosts.
+- **(i) DNS:** a host name given to WebRTC is still looked up in DNS. A hostile script in one of our pages can leak a few letters at a time to a name server it controls. **To be closed** (the owner, 26 December 2026): the engine's resolver answers not-found for every name except the allowed hosts, shown with and without the rule.
+- **(ii) A shared allowed list:** for connections that are not page requests, the allowed hosts are all plugins' together, not each page's own. A hostile script in one plugin's page can reach another plugin's hosts. **Accepted by the owner for now, 26 December 2026**: every host on the list is one of our plugins', and per-page lists come later.
 - **(iii) Guest checks:** (a) to (d) above are not yet run on the image (claudia).
 - **(iv) Real hosts:** the real hosts of the media plugins are not yet tried with the rules.
 
-(i) and (ii) both need a hostile script already running in one of our pages. Until (iii) is run, and (i) and (ii) are closed or accepted in writing by the owner, the requirement "no unauthorized persona or WebView bridge" is not met.
+(i) and (ii) both need a hostile script already running in one of our pages. Until (iii) is run and (i) is closed, the requirement "no unauthorized persona or WebView bridge" is not met.
 
 Cards: native QML from a closed component registry, populated by validated structured data. Action IDs bind presentation, authenticated owner/activity, selected option, account epoch, provider session, revision and expiry. Reject arbitrary executable content and stale/duplicated confirmation. Card selection is not authorization.
 
