@@ -1084,6 +1084,130 @@ This replaces one sentence of 20.11a: a second application that asks for a taken
 
 **What is checked by machine, in addition:** while navigation runs, after every opening and every step it is on the left at its container or wider, and it shows the large turn card there; for every pair of an occupant and an opening, with Nina open and small and the occupant at each of its sizes: the occupant of the same or a higher priority is on the left afterwards, at the size it had or one step down for cause (a), and never ended; it is folded in one case only, a `full` opening over an occupant that says `on_full: fold`, and then it plays on and is on the left again when the full view is closed; the product's list with `on_full: fold` on a priority-1 occupant is refused; the opening is shown in the middle; an occupant that gave way plays on and has not begun anew; a manifest without a priority never displaces anyone.
 
+### 20.11e The layout's algebra: one decision for every case
+
+**[owner, 26 December 2026]** "I need algebraic model for layout manager. There will be lots of corner cases, but we need something solid built on the principle of IVI experience." What follows is mine from that. It takes no rule away from 20.11a to 20.11d: it says them as one decision, so that a case nobody wrote down has an answer, and the answer can be computed and checked. Where it says more than a table above, or something else, that is listed at the end, and there the table stands until the owner has said.
+
+**The idea.** The layout is not a machine with a case for each pair of applications. It is a function: *what is shown = Φ(the facts)*. The facts are of two kinds: the person's wishes (what they opened, what they turned to last, what size they asked for) and the world's causes (a call, the car moving, where the attention is). An event changes facts; Φ remembers nothing. Three small orders do all the deciding:
+
+| Order | Over what | Who wins |
+|---|---|---|
+| the **ladder** | the sizes of a window | the least that any living cause allows, never more than the person wants |
+| the **seat** | the views that ask for the left window | the higher priority; among equals, who was there first |
+| the **desk** | everything else that is open, and Home | what the person turned to last |
+
+The seat is kept by rank and by being first, the desk by being last. That one difference is why navigation stays where it is and a card comes up where the person looks.
+
+**1. What a plugin says of itself** (the product's list, 20.11b), five words and no more:
+
+| Word | Values | Read where |
+|---|---|---|
+| `reach` | `left`: it asks for the left window. `full`: all that is free beside Nina. `card`: an answer of Nina's tool, which asks for nothing | the tip of 20.11c; `card` is no manifest's to say |
+| `priority` | 1, 2, none | 20.11d |
+| `folded` | `returns`, `stays` | 20.11a |
+| `on_full` | `fold`, or nothing | 20.11c, 20.11d |
+| `parked only` | yes, no | 20.11a, cause (b) |
+
+**2. The facts.**
+
+| Whose | Fact | Changed by |
+|---|---|---|
+| the person's | for each open view: its **claim** (when it was opened, or brought back after being put away), when it was last **turned to**, and the size **wanted** of the left window while it has it (1 at its opening; 2 is the whole of what Nina leaves; 3 is the whole screen, Nina pushed small) | opening, its tab, a step |
+| | **put away**: a `stays` view the person folded | the corner's button, a step smaller from 1; its tab ends it |
+| | **not now**: on a `returns` view | the corner's button; ended by quiet, by a turn that cannot wait, by its tab |
+| | Nina wanted open or small | a step on her, on her sign, on the middle |
+| | when **Home** was last turned to | Home |
+| | **busy**: the person's attention is in the middle | any touch or word there; ended by T seconds of quiet, or by a step larger on the left |
+| the world's | a **call**; the car **parked** or not (not known is not parked); a turn that **cannot wait** | the platform, never a plugin's say (20.11b) |
+
+**3. The decision Φ**, in the experience layer's own order, constraints before preferences (IVX-EXP Orchestration §5.1):
+
+1. **The gate.** A view whose picture is forbidden just now (`parked only` and the car not parked), or that is put away, is nowhere on the screen and asks for nothing. It is not ended.
+2. **The seat.** Of the open views with `reach: left` that passed the gate, the left window is held by the greatest in the order *(priority, then the earlier claim)*. With none, the left window is not there.
+3. **The desk.** Every other open view that passed the gate lies in the middle together with Home, in the order of when each was last turned to. The last is on top and is shown; the others are one tap away.
+4. **The ladder.** `left = min(wanted of the holder, every living cause's bound)`:
+
+| Cause | Lives while | Bound |
+|---|---|---|
+| (a) attention in the middle | the person is busy and a view, not Home, is on top of the desk | 1 |
+| a call | it lasts | 1 |
+| (c) "not now" | the fact is there | 0 |
+| (d) the holder's own `on_full: fold` | a `full` view is on top of the desk, and was turned to after the holder's claim | 0 |
+
+   `Nina = min(wanted, 0 if left is 3, else 1)`: being pushed is a cause, not her wish (20.11b).
+5. **The rectangles.** `W = 1280 - 370 × Nina`; the left window is `min(left, 2) × W / 2` wide, the middle has the rest. This step is all the layout manager does (20.11a: "Experience decides, the layout manager only measures").
+
+Cause (b) of 20.11a, the forbidden picture, is the gate and not a bound: that is what "the left is free for a tip" (20.11c) means.
+
+**4. The events.** Each changes its own facts and nothing else.
+
+| Event | Whose | What it changes |
+|---|---|---|
+| open(p): a touch, a dial, a word, Nina on the person's request, guidance begun by her tool (20.11d) | the person's | p's claim and turned-to are now, wanted is 1; busy. For a view that is open already it is its tab |
+| tab(p) | the person's | turned-to is now; a view that was put away claims anew, from now; on the holder it ends its "not now" |
+| Home | the person's | Home's turned-to is now |
+| the cross on p; p's own end (the route is driven, the film is over) | the person's; the application's | p's facts are gone |
+| a step larger on the left window | the person's | wanted + 1. If attention held it under the wish: the hold ends and wanted becomes one more than was shown. The person is no longer busy in the middle (20.11a: "they have said where their attention is"). Refused when it would show nothing: at 3, during a call |
+| a step smaller on the left window | the person's | wanted becomes one less than is shown; from 1 a `stays` view is put away; refused from 1 for priority 1 (no swipe takes navigation off) |
+| the corner's button | the person's | `stays`: put away. `returns`: "not now" |
+| a step on Nina, her sign, the middle | the person's | Nina's wish |
+| T seconds of quiet | the clock | busy ends; "not now" ends |
+| a turn cannot wait | the occupant, by the product's right | "not now" ends |
+| a call begins, ends; the car parks, moves | the world | that fact, and nothing else |
+
+A person's opening has two effects beyond its own facts, and they are the only ones: **what it takes the seat from comes up on the desk** (its turned-to is now: the film goes on, the radio's card is seen), and **whom the person puts on the seat stays before a view whose picture is forbidden at that moment** (that one's claim counts from then, so when it comes back it finds the seat taken and lies on the desk).
+
+**5. The hold.** The screen follows Φ whenever no finger is down; a forbidden picture and a call do not wait for the finger (20.11a, 3 and 4). A growth that no event of the person caused waits T after the person's last change of a size. The hold delays; it never decides.
+
+**6. The laws.** They follow from the form of Φ, and each is checked by walking every state the model can reach (below).
+
+| # | Law | Says, of 20.11a to d |
+|---|---|---|
+| 1 | The three widths make 1280, none is negative | one place gives out space |
+| 2 | Φ is a function of the facts: the same facts give the same screen, and two events of the world in either order give the same | every source gives the same result |
+| 3 | Only a person's event changes a wish: what is open, what is wanted, what was turned to | wanted changes only by the person |
+| 4 | **Nothing of the world leaves a trace**: a call that begins and ends, the car that moves and parks again, give back exactly the state before | a difference ends when its last cause ends |
+| 5 | An opening takes the seat only from a lower priority; no other opening changes who has it | 20.11d's one rule |
+| 6 | What gave up the seat to an opening is on top of the desk | the film plays on, not ended |
+| 7 | While any view of priority 1 is open, one of them has the seat, and the left window is 1 at least, but for the person's own "not now" | a running navigation is never off the screen |
+| 8 | A forbidden picture is neither on the seat nor on top of the desk, whatever its priority | constraints before preferences |
+| 9 | A step and its opposite show what was shown before | a swipe and its opposite return |
+| 10 | **As if it had never been**: a view opened and closed again, and the attention gone, leaves the screen as it would be without it | nothing is taken for good |
+| 11 | Φ ends nothing: only the cross, or the application's own end, removes a view | no opening removes a window |
+
+**7. The owner's case, computed.** The radio is on the left; the person asks Nina for a route.
+
+| Step | Facts | Seat | Desk, top | Ladder | Screen |
+|---|---|---|---|---|---|
+| before | radio open (claim 1) | radio | Home | 1 | radio 455, Home 455, Nina 370 |
+| "take me to ..." | navigation open (claim 2), busy | navigation: priority 1 over 2 | the radio, which gave up the seat | 1 (wanted 1; attention allows 1) | navigation 455, the radio's card 455, Nina 370; the radio plays on |
+| ten seconds of quiet | busy has ended | navigation | the radio | 1 (wanted 1) | the same |
+| the route is driven | navigation's facts are gone | the radio: its claim never went | Home | 1 | radio 455, Home 455, Nina 370: as before the route |
+
+The other way round, navigation first and then the radio: the seat is navigation's by priority, the radio is the last turned to and so on top of the desk, the ladder is 1: navigation 455, the radio's card 455. With navigation at 2 the attention brings it to 1, and it is 2 again when the person is quiet for T or closes the card.
+
+**8. Where the model says more than the tables, or something else.** For the owner's word; until then the tables above stand, and the reference (below) can be run either way.
+
+| # | The model | The tables today | Why the model says so |
+|---|---|---|---|
+| 1 | A view that waited on the desk for the seat takes it when it is free; one that gave it up has it again when the other is gone | 20.11c: "nothing moves: a tip is read at the opening only" | laws 4 and 10: a difference the system made ends with its cause. It is also the experience layer's rule for a claim that lost: it waits and wins when it is the best (IVX-EXP Foundation §6.1) |
+| 2 | The radio folded for a full view is back when that view is no longer on top (the person went Home), not only when it is closed | 20.11d: "when Climate is closed" | the fold's reason is the full view on the screen; a view under Home needs no room |
+| 3 | A step smaller on navigation from 2 to 1 is a wish like any other and stays; "not now" is the corner's button alone | 20.11a (mine, 24 December): the step from 2 to 1 is a "not now" and comes back | law 9 for wishes too: otherwise navigation once made large cannot be made small to stay. The owner's words of that day speak of navigation *collapsed*, which is the fold |
+
+Rows the tables did not have, as the model gives them:
+
+| Case | Result |
+|---|---|
+| Climate stands full, then the person asks for the radio | the radio 455 on the left, Climate 455: the last asked is not hidden by its own fold |
+| a film on the left, the car moves, the person asks for the radio, the car parks | the radio keeps the left; the film is back on the desk, on top if it was the last turned to there |
+| a film on the left and the radio waiting, the car moves and parks, nobody touched anything | the radio has the left while the car moves; parked, the film has it again (law 4) |
+| the film put away by the person, the radio opened, the film's tab | the radio stays (it is first now); the film comes up in the middle |
+| navigation and the radio; Climate opened; the route ends | the radio has the seat again and is folded at once for Climate, which stands full: as if the route had never been |
+
+**9. How it is built and checked.** The experience rules (L8) compute steps 1 to 4 of Φ and are the only writer of what is shown; each fact has one writer (the person's by IVI Core from the one message of 20.11b, the world's by the platform). The layout manager is step 5. Beside this section stands a small reference of Φ and the events that can be run ([layout-model/layout_model.py](layout-model/layout_model.py), about 150 lines, no product code), with a walk over every state it can reach ([check_model.py](layout-model/check_model.py)): every pair with navigation or Android Auto, and six casts of three applications (navigation, the radio, a film, a `left` view without priority, Climate, an answer card), walked whole: 1,589,992 states and 21.8 million steps, no law broken. The first walk did break one (a step larger that ended the attention's hold jumped two sizes), and the model was mended; that is what the walk is for. The cases of 20.11c and 20.11d are rows of that check and all agree with the model. A test of the product asks the reference for the expected screen of any sequence of events, in place of a table that someone must keep.
+
+**What the model does not say:** what Home shows and how it scrolls; the sound (20.11a, 7); what a view draws at a size; a guidance nobody asked for, which is the owner's question still.
+
 ### 20.12 Shown when
 
 1. Two plugins on Home in the emulator's guest; each expanded by its top bar button, by a tap and by the left key; the top bar marks both.
