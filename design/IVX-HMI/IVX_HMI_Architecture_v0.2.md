@@ -1064,6 +1064,8 @@ This replaces one sentence of 20.11a: a second application that asks for a taken
 
 **The other way round.** An opening with a higher priority and the tip `left` takes the left window. What stood there goes to the middle as its card and goes on: a film plays on and does not begin anew, the radio plays on. It is not ended, and its way back is one tap.
 
+**Guidance begun by a word to Nina is an opening, not a card of her tool** (the coordinator's decision as the specification's master, 26 December 2026, from the owner's "I open it navigation and give destination, the navigation goes"). When the person asks Nina for a route and her tool begins guidance, navigation is opened as by a touch: its tip `left` and its priority 1 are read, and it takes the left window. 20.11c's row "a card comes up as the answer of her tool: it is no opening, and makes no room" is for a card that answers; guidance is no answer card, it is the application the person asked for (20.11c: "Nina opens a plugin because the person asked for it: the tip is read, as for a touch"). So with the radio on the left and "take me to ..." said to Nina: navigation on the left, the radio's card in the middle, playing on, as the table's second row.
+
 **Not to override the view completely.** No opening replaces a whole view. One opening changes one area: either the middle gets a card, or the left gets a new occupant and the former one a card. The one opening that changes both is a full view over an occupant that said `on_full: fold`, and that occupant goes on unseen and returns. What was shown stays shown, or is one tap away. Nothing of this changes what the person wants (20.11a), touches Nina, or gives a plugin anything over the person's swipe beyond what 20.11b already says of navigation.
 
 **The owner's case, as it must be.**
@@ -1071,7 +1073,7 @@ This replaces one sentence of 20.11a: a second application that asks for a taken
 | Before | The person | After |
 |---|---|---|
 | navigation on the left at its container (turn-by-turn), Home in the middle | asks Nina for the radio, or taps its card | navigation exactly where and as it was; the radio's card opened in the middle (455 wide with Nina open, 640 with her small), and it plays |
-| the radio on the left, Home in the middle | starts navigation | navigation on the left; the radio's card in the middle, playing on |
+| the radio on the left, Home in the middle | starts navigation, by a touch or by a word to Nina whose tool begins guidance | navigation on the left; the radio's card in the middle, playing on |
 | navigation at full width (2) | asks for the radio | navigation steps to its container with its large turn card, for the opened card (cause a of 20.11a), and takes the width again when the card is closed or left alone for T seconds; the radio plays on in its collapsed card |
 | navigation on the left, at any size | opens anything at all: `full`, `left`, a second guidance (Android Auto) | navigation is on the left afterwards, at its container at the least; the opening is in the middle |
 | the radio on the left (it says `on_full: fold`) | opens Climate (`full`, no priority) | the radio is folded and plays on; Climate at 910 (1280 with Nina small); the radio is back on the left when Climate is closed |
