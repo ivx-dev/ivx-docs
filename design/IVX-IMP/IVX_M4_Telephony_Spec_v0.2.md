@@ -61,7 +61,7 @@ plugin (IVX-HMI §19: a C++ plugin, its process a Theia node, no WASM). Its part
 
 | Part | What it is | From Godwit |
 |---|---|---|
-| The presenter, `system.phone` (a Theia node, C++, no Qt) | The only speaker of D-Bus for the phone: BlueZ (`Adapter1`, `Device1`, `Agent1`, `ProfileManager1`), oFono (`Manager`, `Modem`, `VoiceCallManager`, `VoiceCall`, `CallVolume`, `Handsfree`, `NetworkRegistration`, `HandsfreeAudioManager`, `HandsfreeAudioCard`: `SoundTo` is the card's `Connect` for the car and its link down for the handset) and obexd (`Client1`, `PhonebookAccess1`). Through `sd-bus`; tells its state as Artheia messages; takes deeds as Artheia operations | `Ofono`'s modem choice, call list and its states; `Bluez`'s pairing flow, agent rules, trust and reconnect; `Phonebook`'s PBAP steps, retries and vCard reading. Ported from QtDBus to sd-bus: the logic and its edge cases are kept, Qt is not |
+| The presenter, `system.phone` (a Theia node, C++, no Qt) | The only speaker of D-Bus for the phone: BlueZ (`Adapter1`, `Device1`, `Agent1`, `ProfileManager1`), oFono (`Manager`, `Modem`, `VoiceCallManager`, `VoiceCall`, `CallVolume`, `Handsfree`, `NetworkRegistration`, `HandsfreeAudioManager` and `HandsfreeAudioCard` read only) and obexd (`Client1`, `PhonebookAccess1`). Through `sd-bus`; tells its state as Artheia messages; takes deeds as Artheia operations | `Ofono`'s modem choice, call list and its states; `Bluez`'s pairing flow, agent rules, trust and reconnect; `Phonebook`'s PBAP steps, retries and vCard reading. Ported from QtDBus to sd-bus: the logic and its edge cases are kept, Qt is not |
 | The view (a Qt library loaded by the shell) | The card, SIMPLE and FULL faces at 455, 910 and 1280 wide (section 7) | `PhoneApp.qml` and `CallView.qml` as references for what a call screen needs |
 | Nina's part (`nina/`) | Her tool lines and prompt for the phone (section 8) | None |
 | The image's part (a layer in the plugin's repository, and settings in meta-ivx) | bluez5, ofono, obexd on the system bus, PipeWire's WebRTC echo canceller, the D-Bus policy for the plugin's user | Section 5 |
@@ -70,6 +70,13 @@ plugin (IVX-HMI §19: a C++ plugin, its process a Theia node, no WASM). Its part
 ours meets anything else of ours as Artheia messages. BlueZ, oFono and obexd speak only D-Bus, so the phone
 presenter speaks it to them, in this one process. Nothing else of ours speaks D-Bus to them, and no bridge daemon
 stands between: it would add a process and no safety. The audio service keeps its own path to PipeWire.
+
+**The call's sound (revisor, 27 December 2026, on claudia's reading of oFono 2.19).** oFono lets only its registered audio
+agent connect a card, and the link ends when the agent closes its socket. In the image the agent is WirePlumber, which does
+CVSD and mSBC and the PipeWire nodes, with the echo canceller on that path. It stays so: `SoundTo` is asked of `ivx-audiod`
+(the CALL role's route: car or handset), which carries it out through WirePlumber (the Bluetooth card's profile on for the car,
+off for the handset); the presenter never connects a card itself, and shows the phone's report as the state. The adapter,
+pairing, bonds and profiles are the phone plugin's; the SCO audio link is the audio service's.
 
 **One Bluetooth owner (IVX-CON §4, IVX-PRJ-001 §5.2).** The phone presenter owns the adapter: power, visibility,
 pairing, bonds, the agent. Nothing else sets an adapter property. For M5 it offers one operation,
