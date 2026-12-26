@@ -140,6 +140,24 @@ Persona: Nina's **native Qt Quick view** (HMI-ADR-030), a separate process start
 
 External content: a **separate isolated WebView profile** with independent cookies/storage, constrained navigation/download/file schemes and no privileged bridge. Treat retrieved web data as untrusted even if Nina quotes it. Target Qt engine availability, actual sandbox behavior and rendering-memory budget remain open.
 
+**The plugins' pages today, and what "unauthorized" means there (26 December 2026; read in ivx-hmi 346a13e, `ivi-core/web/`).** The cards that are web pages (Live's cards: web radio, weather, news, videos, agenda, timers, and Settings' page) are shown by IVI Core in one Qt WebEngine profile that keeps nothing on disk. Each page has an address of its own, `ivx-card://NAME/`, which IVI Core answers from that plugin's folder `web/`; no socket is opened for them. **Authorized is this list and nothing else:**
+
+1. a page reads its own plugin's files and IVI Core's two scripts (`/-/ivx.js`, `/-/nina.js`);
+2. it speaks to IVI Core only by a POST to its own address, a JSON object of bounded size, at the named paths (`/-/call`, `/-/look`, `/-/room`, `/-/touch`, `/-/wheel`, `/-/ready`); `/-/call` reaches its own plugin's node over Theia's transport and nothing else;
+3. IVI Core tells the page things by calling `ivx.*` in it with JSON (told, turned, pointed, heard, acted, others);
+4. by https, the hosts its plugin's manifest lists, and a frame of such a host; with no page address set, no host at all.
+
+**Unauthorized, and so a fault wherever it is found:**
+
+- a native object in a page: a web channel (`QWebChannel`, `qt.webChannelTransport`), a registered object, any script property that reaches Qt;
+- a page reaching another plugin's address, files or node; or IVI Core's core, Nina, the System UI, the vehicle's gateway, any TIPC address or Unix socket, other than by its own `/-/call`;
+- a request of a page to `file:`, to `qrc:` beyond the two scripts, to the loopback, to plain http, or to a host its manifest does not list;
+- a page that opens a window, a dialog, a download, or navigates away from its own address; any permission granted to a page (microphone, camera, location, notifications, clipboard);
+- WebEngine's remote debugging, or its sandbox or web security switched off, in an image: a debugging port is a bridge to every page;
+- **a persona other than the admitted one**: whatever shows Nina's face or speaks as her, other than the one view that the System UI started from the image under `ivx.persona/1` and that is admitted on `panel.v1` (SEC-T10). A page that draws a persona, a second persona window, or a plugin in the persona's place is unauthorized.
+
+**How it is shown (SEC-T09a).** On the host, in ivx-hmi's tests: a test plugin whose page tries each unauthorized way above; each is refused, and its control (the same thing done the authorized way) passes. In a guest, by claudia, with the image as built: (a) exactly one persona view process, the image's own program, started by the System UI's unit; (b) no WebEngine process with a remote-debugging port, `--no-sandbox` or `--disable-web-security` among its arguments or in IVI Core's environment (`QTWEBENGINE_REMOTE_DEBUGGING`, `QTWEBENGINE_CHROMIUM_FLAGS`); (c) no listening TCP port held by IVI Core, the persona view or a WebEngine process; (d) every web card opened once, and IVI Core's log shows no page reaching another plugin's address. A guest run that cannot see one of (a) to (d) says so; it is not counted as passed.
+
 Cards: native QML from a closed component registry, populated by validated structured data. Action IDs bind presentation, authenticated owner/activity, selected option, account epoch, provider session, revision and expiry. Reject arbitrary executable content and stale/duplicated confirmation. Card selection is not authorization.
 
 Peripherals: existing HAL is authoritative. Firmware gives stable physical identity and generic detents/touch. L8 CBM owns dynamic capability binding; L7/peripheral host establishes a verified feedback/input synchronization barrier. A dial face or USB event cannot authorize vehicle control. The domain owner must verify the active policy grant independently at dispatch. Bind it to the authorized caller, control, device session, applied revision, L8 epoch, resource, operation and expiry. Reject delayed commands after withdrawal even if they carry an earlier valid receipt. Reconnect requires a fresh session and grant.
