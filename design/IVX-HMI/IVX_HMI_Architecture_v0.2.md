@@ -1114,27 +1114,27 @@ The seat is kept by rank and by being first, the desk by being last. That one di
 
 | Whose | Fact | Changed by |
 |---|---|---|
-| the person's | for each open view: its **claim** (when it was opened, or brought back after being put away), when it was last **turned to**, and the size **wanted** of the left window while it has it (1 at its opening; 2 is the whole of what Nina leaves; 3 is the whole screen, Nina pushed small) | opening, its tab, a step |
+| the person's | for each open view: its **claim** (when it was opened, or brought back after being put away), when it was last **turned to in the middle** (never, for a view that went to the left window at its opening), when the person last **asked for it** (its opening, its tab), and the size **wanted** of the left window while it has it (1 at its opening; 2 is the whole of what Nina leaves; 3 is the whole screen, Nina pushed small) | opening, its tab, a step |
 | | **put away**: a `stays` view the person folded | the corner's button, a step smaller from 1; its tab ends it |
 | | **not now**: on a `returns` view | the corner's button; ended by quiet, by a turn that cannot wait, by its tab |
 | | Nina wanted open or small | a step on her, on her sign, on the middle |
 | | when **Home** was last turned to | Home |
-| | **busy**: the person's attention is in the middle | any touch or word there; ended by T seconds of quiet, or by a step larger on the left |
+| | **busy**: the person's attention is in the middle | any touch or word there, Home's button, an opening that lies in the middle; not by what goes to the left window or is asked of it. Ended by T seconds of quiet, by a step larger on the left, by the cross on the card that is on top |
 | the world's | a **call**; the car **parked** or not (not known is not parked); a turn that **cannot wait** | the platform, never a plugin's say (20.11b) |
 
 **3. The decision Φ**, in the experience layer's own order, constraints before preferences (IVX-EXP Orchestration §5.1):
 
 1. **The gate.** A view whose picture is forbidden just now (`parked only` and the car not parked), or that is put away, is nowhere on the screen and asks for nothing. It is not ended.
 2. **The seat.** Of the open views with `reach: left` that passed the gate, the left window is held by the greatest in the order *(priority, then the earlier claim)*. With none, the left window is not there.
-3. **The desk.** Every other open view that passed the gate lies in the middle together with Home, in the order of when each was last turned to. The last is on top and is shown; the others are one tap away.
+3. **The desk.** Every other open view that passed the gate lies in the middle together with Home. On top, and shown, is what was turned to there last, if it lies there now; **when it does not (it has the left window now, or its picture is forbidden), Home is on top, not the card under it.** The others are one tap away.
 4. **The ladder.** `left = min(wanted of the holder, every living cause's bound)`:
 
 | Cause | Lives while | Bound |
 |---|---|---|
-| (a) attention in the middle | the person is busy and a view, not Home, is on top of the desk | 1 |
+| (a) attention in the middle | the person is busy there: with a card, or with Home | 1 |
 | a call | it lasts | 1 |
 | (c) "not now" | the fact is there | 0 |
-| (d) the holder's own `on_full: fold` | a `full` view is on top of the desk, and was turned to after the holder's claim | 0 |
+| (d) the holder's own `on_full: fold` | a `full` view is on top of the desk, and was turned to after the person last asked for the holder | 0 |
 
    `Nina = min(wanted, 0 if left is 3, else 1)`: being pushed is a cause, not her wish (20.11b).
 5. **The rectangles.** `W = 1280 - 370 × Nina`; the left window is `min(left, 2) × W / 2` wide, the middle has the rest. This step is all the layout manager does (20.11a: "Experience decides, the layout manager only measures").
@@ -1145,14 +1145,14 @@ Cause (b) of 20.11a, the forbidden picture, is the gate and not a bound: that is
 
 | Event | Whose | What it changes |
 |---|---|---|
-| open(p): a touch, a dial, a word, Nina on the person's request, guidance begun by her tool (20.11d) | the person's | p's claim and turned-to are now, wanted is 1; busy. For a view that is open already it is its tab |
-| tab(p) | the person's | turned-to is now; a view that was put away claims anew, from now; on the holder it ends its "not now" |
-| Home | the person's | Home's turned-to is now |
-| the cross on p; p's own end (the route is driven, the film is over) | the person's; the application's | p's facts are gone |
+| open(p): a touch, a dial, a word, Nina on the person's request, guidance begun by her tool (20.11d) | the person's | p's claim is now, wanted is 1; if it lies in the middle its turned-to is now and the person is busy there. For a view that is open already it is its tab. **Refused while p's picture is forbidden** (a film while the car moves): nothing is opened that could show nothing |
+| tab(p) | the person's | asked for now; a card's turned-to is now and the person is busy there; a view that was put away claims anew, from now; on the holder, while it is not shown, it ends its "not now" and its fold for a full view (it comes back beside that view). Refused on a holder that is on the screen, and while p's picture is forbidden |
+| Home, by its button or a touch of it in the middle | the person's | Home's turned-to is now (the button); busy. A touch needs a middle to touch |
+| the cross on p; p's own end (the route is driven, the film is over) | the person's; the application's | p's facts are gone. If p was on top of the desk, Home is turned to now and the attention it had ends with it (20.11a, cause a: "it ends when that card is closed") |
 | a step larger on the left window | the person's | wanted + 1. If attention held it under the wish: the hold ends and wanted becomes one more than was shown. The person is no longer busy in the middle (20.11a: "they have said where their attention is"). Refused when it would show nothing: at 3, during a call |
 | a step smaller on the left window | the person's | wanted becomes one less than is shown; from 1 a `stays` view is put away; refused from 1 for priority 1 (no swipe takes navigation off) |
 | the corner's button | the person's | `stays`: put away. `returns`: "not now" |
-| a step on Nina, her sign, the middle | the person's | Nina's wish |
+| a step on Nina, her sign, the middle | the person's | Nina's wish. Her sign while the left window has pushed her small: that window's wish becomes 2, and she is there. Made small by the person: a wish for the whole screen becomes 2, since nobody is left to push. Refused when it would show nothing |
 | T seconds of quiet | the clock | busy ends; "not now" ends |
 | a turn cannot wait | the occupant, by the product's right | "not now" ends |
 | a call begins, ends; the car parks, moves | the world | that fact, and nothing else |
@@ -1196,6 +1196,21 @@ The other way round, navigation first and then the radio: the seat is navigation
 | 2 | The radio folded for a full view is back when that view is no longer on top (the person went Home), not only when it is closed | 20.11d: "when Climate is closed" | the fold's reason is the full view on the screen; a view under Home needs no room |
 | 3 | A step smaller on navigation from 2 to 1 is a wish like any other and stays; "not now" is the corner's button alone | 20.11a (mine, 24 December): the step from 2 to 1 is a "not now" and comes back | law 9 for wishes too: otherwise navigation once made large cannot be made small to stay. The owner's words of that day speak of navigation *collapsed*, which is the fold |
 
+**What the product showed (26 December 2026, ivx-plugin's build to this model, read by me).** The product differed in seven places. Five are taken into the model, because the product was right by 20.11a's own words or by the laws; two the product changes. The model's files and the walk are changed with it. **Five decisions are mine, as the model's author (1, 2, 3, the first line of 4, and 5; 7 is no decision). The two that change what is seen on the screen are the owner's [owner, 26 December 2026, through the coordinator]: a film in the middle folds to its small card on Home when the car moves and is back on top when parked (4, second line); navigation put away by its corner's button comes back at once for a turn that cannot wait (6).**
+
+| # | The product | Decision | Why |
+|---|---|---|---|
+| 1 | A card that is closed, or that leaves the middle, leaves Home there, not the card under it | **the model takes it**, as part of step 3 of Φ and of the cross | a card nobody asked for just now does not come up by itself. Said in Φ and not as a change at the event, so that law 4 still holds: when the car parks again, the card that went to the left is back on top |
+| 2 | A touch of Home holds a large left window beside it for T seconds | **the model takes it**: cause (a) is attention in the middle, Home included | 20.11a already says it of `returns`: "Home has not been touched for some seconds". With it, "busy" is no longer set by what goes to the left window |
+| 3 | The tab of a radio folded for a full view brings it back beside that view | **the model takes it**: the fold lasts until the person asks for the holder | what the person asks for outranks what the plugin offered |
+| 4 | While the car moves a film is not opened | **the model takes it**: refused, for its tab too | an opening that shows nothing and a film that appears at the next parking are both surprises. How the refusal is told is not the layout's |
+| 4 | ... and a film that lies in the middle stays there and says why | **the product changes** **[owner, 26 December 2026]**: it is folded to its collapsed card on Home, as the one on the left is, and is back on top when the car is parked | one rule for a forbidden picture wherever it lies (law 8); 20.11a: "nothing is said on the screen about any of it". Its collapsed card may say in its own line that it waits |
+| 5 | With Nina pushed small, her sign opens her; and made small by the person, a whole-screen wish becomes 2 | **the model takes both** | her sign is the person's word about her; and with her small, 3 and 2 are the same picture, so a step smaller from 3 showed nothing |
+| 6 | Nothing says yet that a turn cannot wait | **the product changes** **[owner, 26 December 2026]**: "not now" ends at once, when navigation can say it | 20.11a: at once, when the occupant has something that cannot wait |
+| 7 | While navigation is folded by its corner's button, an opening goes to the middle, and navigation is back after T | **no difference**: the model has it so (the seat stays navigation's during "not now") | "not now" is a bound on the holder, not a free seat; any sentence above that reads otherwise is to be read by this one |
+
+One answer of the tables below changes with point 1: a film that was on the left, folded by the car, and found the radio on the left at parking lies on Home as its collapsed card; it was never turned to in the middle.
+
 Rows the tables did not have, as the model gives them:
 
 | Case | Result |
@@ -1206,7 +1221,7 @@ Rows the tables did not have, as the model gives them:
 | the film put away by the person, the radio opened, the film's tab | the radio stays (it is first now); the film comes up in the middle |
 | navigation and the radio; Climate opened; the route ends | the radio has the seat again and is folded at once for Climate, which stands full: as if the route had never been |
 
-**9. How it is built and checked.** The experience rules (L8) compute steps 1 to 4 of Φ and are the only writer of what is shown; each fact has one writer (the person's by IVI Core from the one message of 20.11b, the world's by the platform). The layout manager is step 5. Beside this section stands a small reference of Φ and the events that can be run ([layout-model/layout_model.py](layout-model/layout_model.py), about 150 lines, no product code), with a walk over every state it can reach ([check_model.py](layout-model/check_model.py)): every pair with navigation or Android Auto, and ten casts of three applications (navigation, Android Auto, the radio, a film, a `left` view without priority, Climate, an answer card), walked whole: 1,969,880 states, no law broken. One cast more, the three `left` views without navigation (the radio, a film, the view without priority), was walked to three million states and stopped there without reaching its end; no law was broken in those either, but that cast is not walked whole. The first walk did break one (a step larger that ended the attention's hold jumped two sizes), and the model was mended; that is what the walk is for. The cases of 20.11c and 20.11d are rows of that check and all agree with the model. A test of the product asks the reference for the expected screen of any sequence of events, in place of a table that someone must keep.
+**9. How it is built and checked.** The experience rules (L8) compute steps 1 to 4 of Φ and are the only writer of what is shown; each fact has one writer (the person's by IVI Core from the one message of 20.11b, the world's by the platform). The layout manager is step 5. Beside this section stands a small reference of Φ and the events that can be run ([layout-model/layout_model.py](layout-model/layout_model.py), about 150 lines, no product code), with a walk over every state it can reach ([check_model.py](layout-model/check_model.py)): every pair of applications, and nine casts of three applications (navigation, Android Auto, the radio, a film, a `left` view without priority, Climate, an answer card), walked whole after the changes of part 8 of 26 December: 5,340,000 states and more, no law broken. Two casts, navigation with the radio and a film, and the radio with a film and Climate, were still being walked when this was written; their result is added here when they end. The walks found faults three times and the model was mended each time: a step larger that ended the attention's hold jumped two sizes; a card that leaves the middle, said as a change at the event, left the wrong card on top after the car parked again (law 4); and a navigation opened and closed while a film waited for parking left the film behind the radio for good (law 10), so the rule that the person's choice stays before a forbidden picture now moves only views of the opening's own priority, in the order they had. That is what the walk is for. The cases of 20.11c and 20.11d are rows of that check and all agree with the model. A test of the product asks the reference for the expected screen of any sequence of events, in place of a table that someone must keep.
 
 **What the model does not say:** what Home shows and how it scrolls; the sound (20.11a, 7); what a view draws at a size; a guidance nobody asked for, which is the owner's question still.
 

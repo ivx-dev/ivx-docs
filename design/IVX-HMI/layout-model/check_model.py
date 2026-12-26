@@ -55,7 +55,9 @@ def explore(cast, limit=400000):
             # L10 opened and closed at once, with the attention gone again: as if it had never been
             if ev[0] == "open" and ev[1] not in s["views"]:
                 a_ = phi(run([("close", ev[1]), ("quiet", None)], n)); b_ = phi(run([("quiet", None)], s))
-                if (a_["holder"], a_["top"], a_["rect"]) != (b_["holder"], b_["top"], b_["rect"]): fail("L10", s, ev, f"{a_} {b_}")
+                wish = lambda z: ([p for p, v in sorted(z["views"].items(), key=lambda x: x[1][0]) if CAST[p]["reach"] == "left"], sorted((p, v[2]) for p, v in z["views"].items()), z["wn"], sorted(z["yielded"]))
+                z = run([("close", ev[1]), ("quiet", None)], n)
+                if a_["holder"] != b_["holder"] or a_["top"] not in (b_["top"], "home") or wish(z) != wish(s): fail("L10", s, ev, f"{a_} {b_}")
             # L2 two events of the world, in either order, give the same
             if ev[0] in ("call", "car", "quiet", "urgent"):
                 for e2 in (("call", not s["call"]), ("car", not s["parked"]), ("quiet", None)):
@@ -98,13 +100,28 @@ ROWS = [  # (what, events, holder, top, rectangles)
  ("20.11d the corner on navigation",   [("open","nav"),("corner",None)],                   "nav",  "home",    (0,910,370)),
  ("   ... and back after T",           [("open","nav"),("corner",None),("quiet",None)],    "nav",  "home",    (455,455,370)),
  ("new: Climate first, then the radio",[("open","climate"),("open","radio")],              "radio","climate", (455,455,370)),
- ("new: film, car moves, radio, parked", [("open","film"),("car",False),("open","radio"),("quiet",None),("car",True)], "radio","film",(455,455,370)),
+ ("new: film, car moves, radio, parked", [("open","film"),("car",False),("open","radio"),("quiet",None),("car",True)], "radio","home",(455,455,370)),
  ("   ... Home pressed before the drive", [("open","film"),("home",None),("car",False),("open","radio"),("quiet",None),("car",True)], "radio","home",(455,455,370)),
  ("new: film+radio waiting, drive, park", [("open","film"),("open","radio"),("home",None),("car",False),("car",True)], "film","home",(455,455,370)),
  ("new: nav at 2 swiped smaller stays",  [("open","nav"),("left",1),("left",-1),("quiet",None)], "nav","home",(455,455,370)),
  ("new: Home pressed over Climate",      [("open","radio"),("open","climate"),("home",None)], "radio","home",(455,455,370)),
  ("new: nav ends, the film waiting",     [("open","nav"),("open","film"),("close","nav")], "film","home",(455,455,370)),
  ("new: radio, route, Climate, route ends", [("open","radio"),("open","nav"),("open","climate"),("close","nav")], "radio","climate",(0,910,370)),
+ ("product 1: a card closed leaves Home",   [("open","climate"),("open","weather"),("close","weather")], None,"home",(0,910,370)),
+ ("product 2: Home touched, left large",   [("open","film"),("left",1),("home",None)], "film","home",(455,455,370)),
+ ("   ... and ten seconds later",          [("open","film"),("left",1),("home",None),("quiet",None)], "film","home",(910,0,370)),
+ ("product 3: the folded radio's tab",     [("open","radio"),("open","climate"),("raise","radio")], "radio","climate",(455,455,370)),
+ ("   ... and Climate turned to again",    [("open","radio"),("open","climate"),("raise","radio"),("raise","climate")], "radio","climate",(0,910,370)),
+ ("product 4: a film asked while moving",  [("car",False),("open","film")], None,"home",(0,910,370)),
+ ("product 4: a film in the middle, drive",[("open","nav"),("open","film"),("car",False)], "nav","home",(455,455,370)),
+ ("product 4: a film on the left, drive",  [("open","film"),("quiet",None),("car",False)], None,"home",(0,910,370)),
+ ("   ... and parked again",               [("open","film"),("quiet",None),("car",False),("car",True)], "film","home",(455,455,370)),
+ ("product 1: closing ends the attention", [("open","nav"),("left",1),("open","weather"),("close","weather")], "nav","home",(910,0,370)),
+ ("product 5: Nina small, a whole-screen wish", [("open","film"),("left",1),("left",1),("open","weather"),("nina",0),("close","weather")], "film","home",(1280,0,0)),
+ ("   ... and parked again",               [("open","nav"),("open","film"),("car",False),("car",True)], "nav","film",(455,455,370)),
+ ("product 5: Nina's sign while pushed",   [("open","film"),("left",1),("left",1),("nina",1)], "film","home",(910,0,370)),
+ ("product 7: nav not now, a film asked",  [("open","nav"),("corner",None),("open","film")], "nav","film",(0,910,370)),
+ ("   ... and ten seconds later",          [("open","nav"),("corner",None),("open","film"),("quiet",None)], "nav","film",(455,455,370)),
  ("new: film folded away, radio, tab", [("open","film"),("corner",None),("open","radio"),("raise","film")], "radio","film",(455,455,370)),
 ]
 
