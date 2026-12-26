@@ -121,6 +121,11 @@ The owner's decisions stand as they are written in v0.1's amendments and IVX-EXP
 | One lab phone with the test account (A8) | The phone's data is the test account's; it is named in no repository |
 | Pairing only parked | `PairingOpen` is refused unless the car is parked (a row of the one conditions table) |
 
+**No plugin change during a call (revisor, 27 December 2026, on ivx-image's inventory).** Installing, removing or updating
+any plugin restarts units of the bundle and, today, PipeWire with them: it would cut a call. So the bundle waits while a call
+is on (it asks the phone presenter's state) and goes on when the call has ended; and PipeWire is restarted only when its own
+settings changed (ivx-image's change to `ivx-bundle`, with a host test and its control).
+
 The echo canceller of section 5 is a condition of `CallWord` (IVX-EXP 10.1): without it a word to her can only be said
 in the ring's pauses.
 
