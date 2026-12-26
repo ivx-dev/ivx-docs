@@ -1018,24 +1018,25 @@ A swipe and its opposite, on the same window, lead back to where it began. For t
 
 The widths are with Nina open; with her small they are 1280 and 640. If the left window stands at 2, it steps to 1 for what is opened, as 20.11a says of a card (cause a).
 
-**A tip only opens.** It never closes what is there, never touches Nina, and has no force afterwards. It makes room in two cases only: a left window at 2 steps to 1, and the radio is folded for `full`, because nothing of it is lost while it is not seen. Both are causes in the sense of 20.11a. The first ends as cause (a) does there, by the owner's word of 24 December: navigation or a film that had the whole width takes it again when the opened view is closed, or when nothing on it has been touched and nothing said about it for T seconds. The second ends only when the opened view is gone. From then on only the person's step (20.11b) changes the layout: a film on the left swiped away gives the climate its 910; navigation is not swiped away, and there Nina made small gives both windows 640. What the plugin shows in the area it was given is its own affair: at 455 the climate shows its simple view. A plugin is not told that its tip was not followed; it is told its area, as always.
+**A tip only opens.** It never closes what is there, never touches Nina, and has no force afterwards. It makes room in three cases only: a left window at 2 steps to 1; a film that moves from the left to the middle when navigation takes the left; and the radio folded for `full`, because nothing of it is lost while it is not seen. Both are causes in the sense of 20.11a. The first ends as cause (a) does there, by the owner's word of 24 December: navigation or a film that had the whole width takes it again when the opened view is closed, or when nothing on it has been touched and nothing said about it for T seconds. The second ends only when the opened view is gone. From then on only the person's step (20.11b) changes the layout: a film on the left swiped away gives the climate its 910; navigation is not swiped away, and there Nina made small gives both windows 640. What the plugin shows in the area it was given is its own affair: at 455 the climate shows its simple view. A plugin is not told that its tip was not followed; it is told its area, as always.
 
 This replaces one sentence of 20.11a: a second application that asks for a taken pane no longer replaces the first. A film that a rule forbids (cause b) is not opened by a tip.
 
 **A finger that is down.** Core waits for it whatever the cause: a word to Nina, navigation that opens, a film that ends. The two exceptions are those of 20.11a: a picture that is forbidden, and a call. A view must bear the change then too: the control under the finger keeps its last value and sends nothing new.
 
-**Who is who, without a name in Core.** Navigation and Android Auto are the occupants that say `folded: returns`. The radio is a left window that is neither `returns` nor shown parked only: it gives way to `full` and comes back. A picture that is shown parked only stays, as a film does.
-
-**The cases between the rows** (ivx-plugin's proposals from the review, taken as they were):
+**Who is who, without a name in Core.** Navigation and Android Auto are the occupants that say `folded: returns`. A left window gives way to `full` only if its manifest says so with `on_full: fold`; nothing is folded by inference. The radio says it. A new plugin that wants the left and says nothing of this is not folded. A picture that is shown parked only stays, as a film does. **The cases between the rows** (ivx-plugin's proposals from the review, taken as they were):
 
 | Case | What happens |
 |---|---|
 | a film must move to the middle and a card is open there | the film comes up; the card is not closed, its sign is one tap away |
+| a radio on the left, and `full` opens | folded (it says `on_full: fold`); a `full` at 910 then shows Climate at 910, not 455 |
 | the left window is folded away, or its picture is forbidden | the left is free for a tip; its owner runs on, and its tab brings it back when the left is free |
 | a second occupant that says `returns` | the first stays on the left, the second opens in the middle |
 | the tab of a film that stands in the middle is tapped after the left has become free | nothing moves: a tip is read at the opening only |
 | Nina opens a plugin because the person asked for it | the tip is read, as for a touch |
 | a card comes up as the answer of her tool | it is no opening, and makes no room |
+
+**What a test must be able to read** (ivx-plugin adds these to the journal line beside `layout`): the way-back time T in seconds; for a film that moves, its play position or a count of its starts; for the radio folded, whether it is still playing.
 
 **What is checked by machine:** every row of the table, with Nina open and small; no opening removes a window or changes Nina; navigation is on the left after every opening while it runs; a manifest without a tip behaves as `full`; a film that moves to the middle does not begin anew.
 
