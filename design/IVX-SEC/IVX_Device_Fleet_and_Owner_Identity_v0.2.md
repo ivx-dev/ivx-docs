@@ -42,6 +42,11 @@ the **fleet owner**: a rental company for its cars, or the representative who ma
 - **F3.** An image carries no secret (Z6): no key, no token, no account's sign-in, no Wi-Fi passphrase. Whatever
   a unit needs of that kind reaches that one unit at enrolment or when its account is enrolled. An image is
   built for one fleet, whose public keys it carries (P3).
+- **F4.** **The test account's workaround.** So that nobody signs in on every guest again and again, the build
+  of a development fleet's image may copy the sign-in of a test account into it. This is a workaround and is
+  bounded as one: a development fleet only, a test account only and never a person's own, and such an image is
+  itself a secret of the machine that built it. It ends when enrolment can hand the test account's sign-in to
+  each unit instead (case 1); no production image ever carries one.
 
 ## 3. The security zone and its engine on the IVX targets
 
@@ -292,6 +297,7 @@ Taken by the product owner on 26 December 2026:
 | 11 | A fleet's vault is kept by the fleet owner: it may be a rental company, or the representative who maintains a person's own car. |
 | 12 | The spare key is kept in `/security-vault-spare`. |
 | 13 | The gaps are not hidden: what is missing against this model is published with it (section 13). |
+| 14 | The test account's sign-in is copied into a development image as a workaround, so that nobody signs in on each guest again and again (F4). |
 
 ## 12. Work packages
 
@@ -320,7 +326,7 @@ for its fix. IVX's own, in the order to close them:
 |---|---|---|
 | 1 | The image sets no key to verify an update with: the unit installs, as root, what the update server gives it. | U1, R1 |
 | 2 | The development image allows a root login without a password, and the unit's firewall applies no rules: the shell, the music daemon, com, diagnostics and vehicle data answer on every network. | H5, N-1 |
-| 3 | A build that is given a folder for it lays an account's sign-in and a model key into the image. | F3, O3 |
+| 3 | A build that is given a folder for it lays the test account's sign-in and a model key into the image. This is the workaround of F4, kept by the product owner's decision for the development fleet; what is missing is its end: enrolment that hands them to each unit. | F3, F4, O3 |
 | 4 | The key that signs vehicle tokens is made once per image and kept in it: every unit of that image shares it. | Z6, V2 |
 | 5 | The provisioning tool makes a unit's keys away from the unit and keeps every unit's pack. | Z2, P6 |
 | 6 | The unit's keys and the account's sign-in are plain files; there is no security engine and no `/security-zone`. | section 3 |
