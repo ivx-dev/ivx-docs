@@ -100,6 +100,20 @@ itself needs the capabilities, so it is seen first on the test Pi.
 - **No systemd unit for a process of ours** is built from now on. A check in meta-ivx refuses a `.service` in a package
   of ours, apart from the supervisor's own and the one-shot ones the image runs at boot.
 
+## 5b. Who a caller is
+
+A control group proves nothing under the supervisor: its groups are delegated to its own user, and a process of that
+user may move itself into a sibling's group (ivx-image, tried on a delegated tree, 27 December 2026). So a service of ours
+is known by its **user**, never by its group:
+
+- Every child of a tree file runs as a user of its own (Theia `8e53cb35`: with `child_users`, a file's child without a
+  user is refused). The image's plugins get `ivx-NAME` users; `ivx_plugin_tree` writes `user`. A child of its own user
+  cannot write the supervisor's groups, so it cannot leave its memory limit either.
+- The audio service's table (`/etc/ivx/services.d/NAME.yaml`) says `user: NAME`; a row with `unit:` stays for what is
+  still a systemd unit. Refused: `root`, `theia`, a user in two rows.
+- A socket's caller by SO_PEERCRED. A PipeWire stream by the properties the PipeWire server sets from the socket's
+  credentials (`pipewire.sec.uid`, `pipewire.sec.pid`), never by what a client says of itself (`application.process.*`).
+
 ## 5a. What our units said, and what says it in the tree
 
 ivx-image read the units that move (27 December 2026). Theia `7b073aa5` (packages 0.3.6) carries what the supervisor
