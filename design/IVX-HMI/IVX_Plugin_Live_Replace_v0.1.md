@@ -35,21 +35,25 @@ installer, `ivx-plugins add|replace|remove NAME`, which calls them and exits 0 o
 | `replace NAME` | Releases the plugin (§5), reads its manifest again and loads it. If the plugin was open, its new version is opened at the same view path if the new menu has it, else at its first page. |
 | `remove NAME` | Releases the plugin and takes it out of the bar, the menus (its `menu_of` grafts too) and Nina's words for screens. If it was open, Home is shown. |
 
-Each is answered once the plugin is shown (or gone), or refused with the reason. A refused `add` or `replace` leaves the
+The bar's model changes by single rows for `add` and `remove`, never by a reset. A refused plugin is on the Plugins card
+with its reason. Each is answered once the plugin is shown (or gone), or refused with the reason. A refused `add` or `replace` leaves the
 plugin as `discoverPlugins` would have left it: refused, with the reason on the Plugins card. Nothing else on screen is
 created anew: the other plugins' items, the bar and Nina's panel stay the same objects.
 
 ## 4. Keeping two versions apart
 
-1. **Each version at its own path.** The package lays a plugin's view under a folder of its version,
-   `/usr/libexec/ivx/NAME/VERSION/` (and the marketplace's root likewise), and `plugin.yaml` names that library. A library
-   that `dlclose` leaves mapped (a GCC unique symbol, a thread still in it) cannot then hand its old code to the new
-   version. The former version's folder is removed by the package after the replace.
+1. **Each version at its own path.** The view lies at `<root>/NAME/view/<machine>/VERSION/`, inside the plugin's own
+   folder as ivi-core/Plugin.cpp requires, for both roots. A library that `dlclose` leaves mapped (a GCC unique symbol, a
+   thread still in it) cannot then hand its old code to the new version. The package manager takes the former version's
+   files away in the same transaction; a mapped library stays usable until it is unloaded.
 2. **Each version's QML at its own address.** plugins/plugin.cmake puts the version into the resource prefix,
    `/qt/qml/PREFIX/VERSION/`. Qt's ahead-of-time compiled QML is registered by URL for the whole process when a library is
-   loaded, so the same URL from two versions is the old one's until the old library is really gone.
+   loaded, so the same URL from two versions is the old one's until the old library is really gone. IVI Core loads a
+   plugin's pages by their address; a plugin that imports its own QML module by name is refused.
 3. **QPluginLoader** (the features' path in Registry.cpp) sets its load hints explicitly to none before it loads, so its
    `unload()` unloads. Do not rely on Qt's default.
+
+4. **The interface number** changes once, with these paths: every plugin is built and released again for it.
 
 ## 5. Release, in order
 
