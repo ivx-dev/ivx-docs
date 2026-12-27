@@ -270,6 +270,8 @@ about two more weeks after D1.
 | # | Decision | Recommendation |
 |---|---|---|
 | D1 | The head unit's credential (§0). (a) The lab uses the published head-unit key of the open receivers, on the lab phone only, in no image for anybody, knowing that it is another company's key; (b) the real phone waits for an authorized credential (a car maker's agreement with Google, or a commercial stack under one), and the lab builds and tests everything else against the stand-in; (c) M5 stops at WP05 for now | **(b)**, which keeps your own rule; (a) is a decision about another company's key that only you can take |
+
+**D1 decided (the owner, 27 December 2026): (a), lab only.** "a) lab only. we can use my phone for testing." The published head-unit key of the open receivers is used on the lab Pi 4 with the owner's own phone, and nowhere else. The owner lays the certificate and key on the unit himself, in `/security-zone/android-auto/` (owner `ivx-android-auto`, 0400). No agent fetches, reads, copies or prints them. They are in no repository, patch, package, image, log or chat (§0 stands for everything we ship), and the image's build checks that no such key is in it before it is signed. Because the phone is the owner's own: its name, address and identifiers are in no file of ours (counts only); its contacts and calls are never logged or kept beyond memory; test calls go only to numbers the owner names; no message goes to anybody.
 | D2 | Position to the phone | No, until asked (unchanged from v0.1) |
 | D3 | May Nina start phone apps by voice? | Not at first: open, close, play/pause (unchanged) |
 | D4 | The agent for M5 | A new one, `projection`, started with M4 |
