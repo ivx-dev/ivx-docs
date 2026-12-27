@@ -145,8 +145,10 @@ in the ring's pauses.
 
 ## 7. The views
 
-One state, two faces, the shell's classes (the layout rule): the collapsed card on Home, SIMPLE at 455 and 910
-wide, FULL at 1280. What each shows is v0.1 section 3's table. From Godwit's call screen we take what it shows that
+One state, two faces, the shell's classes (the layout rule): the collapsed card on Home, SIMPLE at 455 wide, FULL
+from two thirds (910) on, as IVI Core shows a view. No favourites (nothing kept: the owner); the idle face shows the last
+five calls. A call in progress is shown at every size. The presenter reads `parked` from the Databroker itself, as
+navigation reads the car's place (`Car` is the stand-in's, refused where a Databroker is named). What each shows is v0.1 section 3's table. From Godwit's call screen we take what it shows that
 v0.1 did not name: the caller's initials when no picture exists, "Calling NUMBER" while dialling, "Mic muted" beside
 the time, and in a ring the hint of the dial's press. The ring comes to the front through the shell and L8 (one
 logical call view, EXP-T21, T22), never through a window of the plugin's own.
