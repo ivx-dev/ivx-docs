@@ -106,7 +106,7 @@ As v0.1 section 3 (`Now`, `Call`, `Dial`, `Answer`, `Decline`, `HangUp`, `Hold`,
 |---|---|
 | `Call.state` follows oFono's six (INCOMING, WAITING, DIALLING, ALERTING, ACTIVE, HELD) plus ENDED with a reason; DIALLING is shown from our asking until oFono's own call object exists | Godwit's mapping, with v0.1 rule 1 (nothing drawn as done before the phone says so) |
 | `Decline` is its own operation; `HangUp` never declines | Godwit's `hangup()` does both; one deed per name keeps Nina's tools and the audit clear |
-| `Mute` is the microphone's link in our audio graph, not oFono's `CallVolume.Muted` | The capture belongs to `ivx-audiod`; the phone's own mute stays the phone's. `CallVolume` is read only, to show the phone's own mute when the person uses the handset |
+| `Mute` is `ivx-audiod`'s, on the car's side: the node port's `Mute` (`CallMuteAsk`), only for the holder of the `Call` role while its turn is granted, and it ends with the turn | oFono 2.19's hands-free driver has no mute (`drivers/hfpmodem/call-volume.c`: `.mute = NULL`), so `CallVolume.Muted` is NotImplemented on every phone (ivx-image's reading) and is not used. The service sets Props mute on the echo canceller's source `ivx.call.source`, else on the call's recording stream, never by unlinking; `muted` in the state is the service's answer |
 | `Contacts` rows carry no address field | Godwit reads ADR for directions to a contact; not in M4 (section 9) |
 | `Now.contacts` is READY, NOT_OFFERED, REFUSED or FAILED, and the read is retried as Godwit does: when the phone connects, when the person opens the phone, and every 10 minutes while connected | A phone sends no word of a changed contact (Godwit's finding) |
 
