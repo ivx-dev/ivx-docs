@@ -50,8 +50,8 @@ created anew: the other plugins' items, the bar and Nina's panel stay the same o
    `/qt/qml/PREFIX/VERSION/`. Qt's ahead-of-time compiled QML is registered by URL for the whole process when a library is
    loaded, so the same URL from two versions is the old one's until the old library is really gone. IVI Core loads a
    plugin's pages by their address; a plugin that imports its own QML module by name is refused.
-3. **QPluginLoader** (the features' path in Registry.cpp) sets its load hints explicitly to none before it loads, so its
-   `unload()` unloads. Do not rely on Qt's default.
+3. **QPluginLoader** (the features' path in Registry.cpp) sets its load hints explicitly to none before `setFileName`,
+   so that its `unload()` unloads: Qt does not take its default PreventUnload back once the loader has a file name.
 
 4. **The interface number** changes once, with these paths: every plugin is built and released again for it.
 
