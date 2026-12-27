@@ -21,9 +21,13 @@ Agenda had small buttons in its card for Calendar, To-do and Notes.
 
 - A launcher with views (Agenda, Cabin) is pressed: its pill widens to the right into a long ellipse, with one button
   per view inside it, after its own icon and name. The other launchers slide right to make room.
-- At the same press the plugin's page opens on the view used last in this drive, or on its first view the first time.
-  That view's button is lit (accent background, dark text). The open launcher shows an accent border on a faint accent
-  fill, its name in a light accent.
+- At the same press the plugin opens on its own card if it has one, else on its default view (the owner's fix, the
+  same day). **Agenda** has its own card (an overview of the four), so a press on Agenda opens it, and a press on Agenda
+  again, from any of its views, comes back to it: the Agenda button is itself one of the ellipse's buttons and is lit
+  while its card shows, so Agenda reads as five buttons, itself and its four views. **Cabin** has no card of its own:
+  a press opens Seats, its default view, and Cabin's name stands as the ellipse's title, set off by a thin line, before
+  its three views. The view shown is lit (accent background, dark text); the open launcher has an accent border on a
+  faint accent fill.
 - A view's button opens that view directly. No tabs or view buttons remain inside the page.
 - Another launcher pressed (Home, Settings, any other) closes the open ellipse. Only one is open at a time, so the
   bar fits at 1280 px beside the clock and Nina's orb.
@@ -41,7 +45,9 @@ Agenda had small buttons in its card for Calendar, To-do and Notes.
 
 - The bar is the System UI's (`ivx-hmi system-ui/qml/TopBar.qml`, its launchers from `FeatureModel`). This is not
   IVI Core, and IVI Core gains nothing (IVI Core is layout only).
-- A plugin declares its views in its manifest's `ui` block: `"views": [{"id", "name", "icon"}]`, in their order.
+- A plugin declares its views in its manifest's `ui` block: `"views": [{"id", "name", "icon"}]`, in their order, and
+  `"default_view"` when it has no card of its own (Cabin: `seats`). Without `default_view` its own full page is the
+  card a press opens (Agenda).
   `FeatureModel` gains a `views` role. A plugin with none has a plain launcher.
 - A plugin may give its page as a view of another plugin's launcher: Timers declares `"launcher": false` and
   `"view_of": {"plugin": "agenda", "id": "timers", "name": "Timers", "icon": "timer"}`. The bar puts it after the
@@ -63,8 +69,8 @@ Agenda had small buttons in its card for Calendar, To-do and Notes.
 
 ## 4. Tests (M6 queue row 20)
 
-- The bar: a launcher with views widens and shows them; one press opens the last-used view; a view's button opens its
-  view; another launcher closes the ellipse; a plugin without views is unchanged; reduced motion opens without movement.
+- The bar: a launcher with views widens and shows them; Agenda opens its own card, and again from any of its views;
+  Cabin opens Seats; a view's button opens its view; another launcher closes the ellipse; a plugin without views is unchanged; reduced motion opens without movement.
 - Both plugins: their manifests carry the views; their pages open on the view given and have no tabs or view buttons
   left.
 - Timers: no launcher and no home card; reached as Agenda › Timers; its timers run and ring as before.
