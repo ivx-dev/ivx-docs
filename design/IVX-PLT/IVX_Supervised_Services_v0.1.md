@@ -138,7 +138,7 @@ lacked; the rest is said by users and file rights, not by a mount namespace: the
 | `UMask=`, `LimitCORE=0` | `umask`, `core: false` |
 | `MemoryMax=`, `MemorySwapMax=0` | `memory_max_bytes` (swap 0 with it, already) |
 | `ConditionPathExists=` the device certificate, the wait for etcd (the supervisor's own unit) | they go from the supervisor's unit; a child that needs the certificate says `needs_path`; PER lives without etcd (Theia `075a402`) |
-| `Requires=pipewire.service` (the audio service) | the audio service ends when its PipeWire connection ends, and the supervisor starts it again |
+| `Requires=pipewire.service` (the audio service) | nothing: it connects to PipeWire again by itself (from 50 ms on), takes the new graph and keeps a call's mute; its clients keep their connection |
 | D-Bus activation of `ivx-phone-obex` | a permanent child of the phone's group |
 
 Google's sign-in is read from Nina's home today (`LoadCredential=`). Where its own user may read it is the owner's word,
