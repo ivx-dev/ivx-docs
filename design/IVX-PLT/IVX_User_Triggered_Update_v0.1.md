@@ -126,9 +126,10 @@ believed, by the helper, the state scripts and UCM alike.
 
 Never written into any file, log or program argument: the device's token, the artifact's download link, and the server's address.
 This binds our own pieces (the helper, ivx-bundle, the state scripts, Nina, the card), and the address everywhere. Mender's
-own mender-authd names the server it signs in to in the journal (row 17 found 6 lines); that is not patched. So the server's
-name in an image is never a private one: a neutral name, as Mender's default `docker.mender.io`, with the address in
-`/etc/hosts`.
+own mender-authd names the server it signs in to at level info (row 17 found 6 lines); the image starts it with
+`--log-level warning` (a drop-in for mender-authd alone; "Failed to fetch new token" stays, at level error). Still, the
+server's name in an image is never a private one: mender.conf holds it for anyone who reads the file. A neutral name, as
+Mender's default `docker.mender.io`, with the address in `/etc/hosts`.
 
 Two more rootfs scripts end a step that would otherwise never end: `Download_Error_50_ivx_failed` (a download broke off) and `Idle_Enter_50_ivx_over` (the client is idle again: the agreement is used up, `done` if the release now runs, else `failed` if a step was still under way).
 
