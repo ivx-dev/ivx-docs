@@ -76,8 +76,13 @@ For one plugin, in place of restarting the System UI:
 3. `ivx-plugins replace NAME` (or `add NAME` for a new plugin). A failure fails the install.
 4. The audio service restarts only when the plugin's sound section changed, as now.
 
-Removal: `ivx-plugins remove NAME`, then the files away, then `theia-tree reload`. The way back from a failed install is the
+Removal: `ivx-plugins remove NAME`, then the files away, then `theia-tree reload`. A System UI without `ivx-plugins` (one from before) is restarted
+as before. On the way back only, a System UI that does not take the former version either is restarted, so that the car
+ends as it was. Both are the old mechanism kept for failure, not a second way. The way back from a failed install is the
 former package laid again and the same two calls. A bundle of the whole system keeps its restart of everything.
+
+The command is one operation of IVI Core's node, `CarPluginLive {what, name}`; its answer comes within 10 s. A new plugin
+is added before its process starts, so that IVI Core knows it when the process attaches.
 
 ## 7. Tests (ivx-hmi, unit tests under Bazel)
 
