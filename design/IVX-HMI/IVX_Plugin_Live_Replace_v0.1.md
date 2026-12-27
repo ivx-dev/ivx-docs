@@ -19,8 +19,9 @@ the reason:
   (ivi-core/Registry.cpp), which ends by unloading the library.
 - A plugin's view is a library that Theia's `NodeLibrary` opens with `dlopen(RTLD_NOW | RTLD_LOCAL)` and closes with
   `theia_node_unload` and then `dlclose` (Theia platform/runtime/library/NodeLibrary.cc).
-- Its QML is in the library's resources (`qt_add_resources` in plugins/plugin.cmake). No plugin registers C++ types with
-  QML.
+- Its QML is in the library's resources (`qt_add_resources` in plugins/plugin.cmake). The view library registers no
+  C++ types with QML. A plugin may bring another library that does, and that has to stay loaded (Navigation's
+  libNavigationItems.so: two C++ types and MapLibre's threads, linked `-z nodelete`); see §4.5.
 
 What is missing is the operation, and two things that keep an old and a new version apart (§4).
 
@@ -54,6 +55,10 @@ created anew: the other plugins' items, the bar and Nina's panel stay the same o
    so that its `unload()` unloads: Qt does not take its default PreventUnload back once the loader has a file name.
 
 4. **The interface number** changes once, with these paths: every plugin is built and released again for it.
+5. **A library that stays.** A plugin whose view folder holds a library linked `-z nodelete` says `view: {restart: true}`
+   in plugin.yaml; plugins/plugin.cmake refuses the build when one has DF_1_NODELETE and the manifest does not say so. IVI
+   Core answers `replace` and `remove` of such a plugin with a refusal that names it, and ivx-bundle then restarts the
+   System UI for that plugin alone. A version in the library's name is not used: each update would leave a copy mapped.
 
 ## 5. Release, in order
 

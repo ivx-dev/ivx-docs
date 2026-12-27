@@ -125,6 +125,11 @@ lacked; the rest is said by users and file rights, not by a mount namespace: the
 Google's sign-in is read from Nina's home today (`LoadCredential=`). Where its own user may read it is the owner's word,
 as the file is his; Google stays in its unit until then.
 
+**How far a failure reaches** stays the owner's rule of 22 December 2026 (PLT-COM): a group of the base tree over its
+budget ends the supervisor, and systemd starts it again with everything in it. With Nina and the plugins in the tree,
+that restart takes them too; a group of a file (`on_limit: stop_group`) takes nobody. The supervisor's unit wants the
+zone's key unit (`Wants=`), it does not require it: without the key only `com` cannot run.
+
 ## 6. Devices
 
 The supervisor starts nothing when a device appears; udev does, and udev is the platform's device mechanism. For the
