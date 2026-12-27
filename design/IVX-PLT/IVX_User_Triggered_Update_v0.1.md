@@ -25,7 +25,7 @@ while not parked). UCM is on the image but idle for bundles.
 
 After this design:
 
-- **The client asks the server only when the person agreed.** A new rootfs state script, `Sync_Enter_05_ivx_consent`, lets a sync through only while a fresh agreement is on the car. Mender runs the same Sync_Enter scripts before an inventory and before a poll (`state_machine.cpp` 109–122), so inventories are sent by a timer of their own (`mender-update send-inventory`, at boot + 5 min and every 8 h).
+- **The client asks the server only when the person agreed.** A new rootfs state script, `Sync_Enter_05_ivx_consent`, lets a sync through only while a fresh agreement is on the car. Mender runs the same Sync_Enter scripts before an inventory and before a poll (`state_machine.cpp` 109–122), so inventories are sent by the root helper itself (`ask inventory`, with the car's token), from a timer at boot + 5 min and every 8 h and after each update. `mender-update send-inventory` would not do: it only signals the daemon, which runs the same Sync_Enter scripts (client 5.2.1, `cli/actions.cpp` 411). The client's own polls go to once a day, since each would only be turned back.
 - **Check** runs outside the daemon, as a root helper. It calls `deployments/next` with the device's token and its provides, and writes what it heard. On the server this call only assigns the deployment's artifact to the device, as the daemon's own poll would. No status moves until a device reports one (mender-server `app.go` `getDeploymentInstructions`).
 - **Update** writes the agreement (the release's name, valid 30 min) and wakes the daemon (`mender-update check-update`). The daemon polls, downloads and installs through `ivx-bundle` as today, with its parked checks.
 - **The downloaded artifact must be the agreed one.** A new rootfs script, `Download_Leave_50_ivx_same`, compares its name with the agreement and fails the deployment on a mismatch ("not the release the person agreed to"). That happens if the ground station changed the deployment between Check and Update.
@@ -33,27 +33,34 @@ After this design:
 ## 3. The path
 
 ```
-Nina's settings page (car.js, a card of the car's own)
-  │  ivx.call("software", {do: "state" | "check" | "install", release})
+Nina's settings page: the view (ivx-hmi plugins/settings, car.js: `ivx-software-card`)
+  │  her transport, as Live's cards: /api/software {do: "state" | "check" | "install", release}
+  │  carried as it is by the settings plugin's node (ivx manifests nina_page.art: PageCall, PageAnswer)
   ▼
-IVI Core (ivx-hmi ivi-core/web/WebPages.cpp: the page's call, beside settings_of)
+Nina: the presenter (nina-car core/carcore/settingspage.go, in her process)
   │  TIPC, protobuf: theia system.services.ucm UcmImageIf
   ▼
-UCM (theia UcmDaemon, port `image`)
+UCM (theia UcmDaemon, port `image`; runs as theia)
   │  /run/ivx-update/ask     (written by UCM: "check", or "install <release>")
   ▼
 ivx-update-ask.path → ivx-update-ask.service (root, oneshot: /usr/libexec/ivx-update/ask)
   │  check:   mender-authd's GetJwtToken (D-Bus, root only) → POST deployments/next → /run/ivx-update/offer
-  │  install: the release equals the last offer → /run/ivx-update/go (root's, 0644) → mender-update check-update
+  │  install: the release equals the last offer → /run/ivx-update/go (root's) → mender-update check-update
   ▼
 mender-updated → the Mender server → ivx-bundle (download, install, commit or back)
   │  every root piece writes /run/ivx-update/state
   ▼
-UCM reads state and offer → GetImage → IVI Core → the card
+UCM reads state and offer → GetImage → Nina → her page
 ```
 
-Nina's process is not on the path. The page is hers, but this card's calls go to IVI Core, as `settings_of` does
-(security architecture v0.2 §1: security must not turn "Nina into the privileged execution or identity authority").
+**The boundaries this path keeps** (the owner, 27 December 2026: "IVI core responsible only for the window layout … The
+settings is in Nina. The setting is view, but presenter is in Nina, and reaction should go from the Nina. Otherwise you
+will add tipc transport to the IVI core for nothing."):
+
+- **IVI Core is not on the path.** It places the page's window and carries the settings node's messages as it carries any card's. It gets no call of its own, no TIPC client and no rule. UX Architecture §6.1: IVI Core's role "does not transfer UCM installation authority or service process supervision to IVI Core".
+- **The page is a view and Nina is its presenter** (HMI Architecture §19.2; settings "owned by Nina as presenter", the owner, 24 December 2026). The card holds no state of its own beyond what is on screen, and Nina answers and acts.
+- **A web card reaches only its own plugin's node** (Security and Privacy Architecture v0.2 §7, the web card's calls). For settings that node is Nina's.
+- **Nina asks and holds no privilege.** UCM, State Management and the root helper judge. A person says when, the ground station says what, and nothing Nina sends can widen either.
 
 ## 4. UCM: the interface `UcmImageIf`
 
@@ -102,21 +109,26 @@ UCM writes only `/run/ivx-update/ask`, and only reads the rest. It runs as it do
 
 ## 5. The files
 
-`/run/ivx-update` is made by `ivx-update.conf` (tmpfiles.d): the folder is 0770, owned by root, group `ivx-update`,
-and UCM's user is in the group.
+`/run/ivx-update` is made by `ivx-update.conf` (tmpfiles.d): the folder is 1770 (sticky), owned by root, group
+`ivx-update`, and `theia` is in the group. UCM runs as `theia`, like every child of the supervisor, so any of Theia's
+services could write `ask`. The helper judges every ask, so that grants nothing more. Root writes its files in
+`/run/ivx-update-own` (0700) and renames them in. Of what lies in `/run/ivx-update`, only root's own regular files are
+believed, by the helper, the state scripts and UCM alike.
 
 | File | Writer | Content |
 |---|---|---|
 | `ask` | UCM (by rename) | `check`, or `install <release>` |
 | `offer` | the helper | `{"release": "...", "checked_at": N}`, or `{"release": "", ...}` |
-| `go` | the helper, root, 0644 | `<release> <expires, seconds>`. Removed by `ivx-bundle` at Cleanup, and by the helper when it expires |
-| `state` | the helper, the two state scripts, `ivx-bundle` | `{"step": "...", "runs": "...", "reason": "...", "at": N}` |
+| `go` | the helper, root, 0644 | `<release> <expires, seconds>`. It must be fresh when the client goes to its server; a download may outlast it. Removed by `Idle_Enter_50_ivx_over` when the client is idle again, and when it has expired |
+| `state` | `/usr/libexec/ivx-update/step`, called by the helper, the state scripts and `ivx-bundle` | `{"step": "...", "runs": "...", "reason": "...", "at": N}`. The steps are written `checking`, `up_to_date`, `offered`, `downloading`, `installing`, `done`, `failed`, `no_server`; no file = unknown |
 
-Never written into any file or log: the device's token, the artifact's download link, and the server's address.
+Never written into any file, log or program argument: the device's token, the artifact's download link, and the server's address.
+
+Two more rootfs scripts end a step that would otherwise never end: `Download_Error_50_ivx_failed` (a download broke off) and `Idle_Enter_50_ivx_over` (the client is idle again: the agreement is used up, `done` if the release now runs, else `failed` if a step was still under way).
 
 ## 6. The card
 
-A card of the car's own, `ivx-software-card`, at the end of the settings page, in the look of Live's cards. Live's
+A card of the car's own, `ivx-software-card`, at the end of the settings page, in the look of Live's cards. It asks Nina through her transport (`/api/software`), as Live's own cards ask her, and shows what she answers. Live's
 own cards are untouched: `web/live/` stays "not a byte changed", and car.js adds a card without touching one of
 Live's. The plugins/settings README then names this one card of ours.
 
@@ -142,7 +154,7 @@ the ground station already chose go in now.
 
 ## 8. Gaps this design does not close
 
-- **Unchanged by this design: the image sets no key to verify an artifact with** (Device Fleet and Owner Identity v0.2, gap 1). Mender's `ArtifactVerifyKey` and the release key are M6 row 18.
+- **Artifacts are verified already**: the image's mender.conf lists the fleet's `release.pem` and `spare.pem` in `ArtifactVerifyKeys` (meta-ivx-emu `recipes-mender/mender`, test `tests/mender-verify`), and `Download_Leave_50_ivx_same` runs after the signature was found good. Device Fleet and Owner Identity v0.2's gap 1 is out of date on this point. M6 row 18 proves it on the image.
 - **No A/B root file system on the emulator or the Pi.** `ivx-bundle`'s RPM transaction, with its way back, is the update.
 - **UCM's campaigns (`UcmCtlIf`) stay as they are**, for vehicles of several boards. This interface is one board's own image.
 
@@ -150,9 +162,11 @@ the ground station already chose go in now.
 
 | Part | Repository | Who |
 |---|---|---|
-| `UcmImageIf`: the model, its handlers, unit tests (a temporary folder for `/run/ivx-update`, State Management stood in) | perotheia/theia | revisor |
-| The helper `ask`, `Sync_Enter_05_ivx_consent`, `Download_Leave_50_ivx_same`, the path unit and its service, tmpfiles, the inventory timer, `ivx-bundle` writing `state` and removing `go`, the group `ivx-update`, ucm.json; tests in a shell, with a stand-in server and a stand-in `mender-update` | meta-ivx-emu (and ivx-image's recipes) | ivx-image |
-| IVI Core's `software` call to UCM; `ivx-software-card` in car.js; its test in tests/node-plugin with a stand-in UCM | ivx-hmi | claudia |
+| `UcmImageIf`: the model, its handlers, unit tests (a temporary folder for `/run/ivx-update`, State Management stood in) | perotheia/theia | revisor (landed e01c1fa8) |
+| The helper (check, install, inventory), `step`, the four rootfs scripts, the path unit and its service, tmpfiles, the inventory timer, `ivx-bundle` writing `state`, the group `ivx-update`; tests in a shell, with a stand-in server and a stand-in client | meta-ivx-emu | ivx-image |
+| Nina answers `/api/software` and calls `UcmImageIf`; test with a stand-in UCM | nina-car (core/carcore/settingspage.go) | claudia |
+| `ivx-software-card` in car.js, asking Nina; test in tests/node-plugin with her stand-in node. Nothing in ivi-core | ivx-hmi (plugins/settings) | claudia |
+| The image's ucm.json sets `image_dir` to `/run/ivx-update` | ivx manifests | ivx-image |
 | End to end on the emulator against the ground station's Mender server | M6 row 17 | M6 |
 
 Nothing is built into an image before revisor's word, and no test is added to CI (the owner, 27 December).
