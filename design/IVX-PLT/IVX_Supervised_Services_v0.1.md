@@ -107,8 +107,13 @@ user may move itself into a sibling's group (ivx-image, tried on a delegated tre
 is known by its **user**, never by its group:
 
 - Every child of a tree file runs as a user of its own (Theia `8e53cb35`: with `child_users`, a file's child without a
-  user is refused). The image's plugins get `ivx-NAME` users; `ivx_plugin_tree` writes `user`. A child of its own user
-  cannot write the supervisor's groups, so it cannot leave its memory limit either.
+  user is refused). A group's own users need no listing (Theia `3fafa99a`): `ivx-NAME`, and `ivx-NAME.PART` for a
+  plugin of several (Android Auto: `ivx-android-auto`, `.engine`, `.bridge`). A file of the installed folder has only its
+  group's own. `ivx_plugin_tree` writes `user`; the image's packages make their users with fixed numbers; for a plugin
+  of the marketplace ivx-bundle makes them before it lays it, from the plugin's checked name, never from a word in the
+  package, refuses one that exists and is not its own or the image's, and keeps it after a removal (its number goes to
+  nobody else). A child of its own user cannot write the supervisor's groups, so it cannot leave its memory limit either.
+- `com` waits for its key form and its certificate (`needs_path` as a list).
 - The audio service's table (`/etc/ivx/services.d/NAME.yaml`) says `user: NAME`; a row with `unit:` stays for what is
   still a systemd unit. Refused: `root`, `theia`, a user in two rows.
 - A socket's caller by SO_PEERCRED. A PipeWire stream by the properties the PipeWire server sets from the socket's
