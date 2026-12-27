@@ -9,6 +9,11 @@ Status: design agreed by the owner, 27 December 2026 (an HTML prototype, approve
 > the same for the cabin. So when cabin is pressed, the cabin extends itself and add inside his ellipse seat, doors and
 > charging. What we get from it, we remove tabs from the cabin and small button from agenda."
 
+And, the same day:
+
+> "please put also timers in agenda. Now they have their own menu button and card, and we don't really need them. to
+> say that Nina to current should open directly the card she put attention on. and menu should react accordingly."
+
 Before this change, a plugin's views were reached inside its page: Cabin had tabs for Seats, Doors and Charging, and
 Agenda had small buttons in its card for Calendar, To-do and Notes.
 
@@ -23,6 +28,11 @@ Agenda had small buttons in its card for Calendar, To-do and Notes.
 - Another launcher pressed (Home, Settings, any other) closes the open ellipse. Only one is open at a time, so the
   bar fits at 1280 px beside the clock and Nina's orb.
 - A launcher without views behaves as today.
+- **Timers join Agenda.** Agenda's views are Calendar, To-do, Notes and Timers. Timers has no launcher and no card of
+  its own any more; its page is Agenda's fourth view.
+- **Nina opens what she attends to.** When Nina turns to something (a timer she sets, tomorrow's calendar, the driver's
+  seat, the charge), the screen opens that view directly, not the plugin's first page. The bar reacts as for a press:
+  the plugin's ellipse opens with that view lit. Another ellipse that was open closes.
 - Motion: the widening takes 0.28 s. With reduced motion asked for, the ellipse opens at once.
 - Sizes on the 1280×400 centre screen: the pill 42 px tall, the view buttons 33 px inside it. The touch size of the view
   buttons is checked on the real screen; if it is too small, the bar grows rather than the buttons shrink.
@@ -33,12 +43,22 @@ Agenda had small buttons in its card for Calendar, To-do and Notes.
   IVI Core, and IVI Core gains nothing (IVI Core is layout only).
 - A plugin declares its views in its manifest's `ui` block: `"views": [{"id", "name", "icon"}]`, in their order.
   `FeatureModel` gains a `views` role. A plugin with none has a plain launcher.
+- A plugin may give its page as a view of another plugin's launcher: Timers declares `"launcher": false` and
+  `"view_of": {"plugin": "agenda", "id": "timers", "name": "Timers", "icon": "timer"}`. The bar puts it after the
+  host's own views. Timers keeps its own node, logic and data; only its place in the bar changes. Its compact home card
+  is withdrawn (its `card` presentation removed).
+- Nina's screen request (`ScreenByWord`, from her screen plugin) gains an optional view: the word she names is a plugin
+  or one of its views ("timers", "the calendar", "seats"). The System UI opens the plugin's full presentation on that
+  view and the bar opens its ellipse with the view lit, exactly as for a press. A view's own name finds it, so
+  "timers" opens Agenda › Timers. Nina decides when to turn to something; the System UI only shows it.
 - Pressing a view selects the plugin's full presentation with the view's id. The plugin's page receives the id and
   shows that view. This is navigation only: no Nina call and no service call is added.
 - The plugins change in their own repositories:
   - Agenda, one of Nina's plugins shipped with the system, in ivx-hmi `plugins/agenda`: views calendar, todo, notes.
     The small view buttons leave its card.
   - Cabin, in ivx-cabin-plugin: views seats, doors, charging. Its tabs are removed.
+  - Timers, one of Nina's plugins, in ivx-hmi `plugins/timers`: launcher off, `view_of` Agenda, home card withdrawn.
+  - Nina's screen plugin and her rules: name the view she attends to when she turns the screen.
 - Live's page files (`web/live/`) are not changed.
 
 ## 4. Tests (M6 queue row 20)
@@ -47,4 +67,8 @@ Agenda had small buttons in its card for Calendar, To-do and Notes.
   view; another launcher closes the ellipse; a plugin without views is unchanged; reduced motion opens without movement.
 - Both plugins: their manifests carry the views; their pages open on the view given and have no tabs or view buttons
   left.
+- Timers: no launcher and no home card; reached as Agenda › Timers; its timers run and ring as before.
+- Nina: "set a timer for ten minutes" opens Agenda › Timers with the ellipse open and Timers lit; "what is on
+  tomorrow" opens Agenda › Calendar; "warm my seat" opens Cabin › Seats; an ellipse already open for another plugin
+  closes.
 - The bar still fits 1280 px with either ellipse open, with the clock and Nina's orb shown.
