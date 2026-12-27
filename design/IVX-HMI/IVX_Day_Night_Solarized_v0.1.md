@@ -40,6 +40,20 @@ Light mode's primary text is one step stronger than Solarized's body tone (base0
 sunlight). Text on an orange fill is 4.27:1, so it is set at 17 px semibold or larger. Secondary text sits on the
 background, not on a surface (base0 on base02 is 4.1:1).
 
+## 3a. Notes from the owner, to experiment with (not yet decided)
+
+The owner, the same day: "Especially I like the shading you use it on the Nina images, the lower part,
+semi-transparent into background. I think we should use this effect also on the Nina's cards. just keep as notes. We
+will experiment." And: "solarized give us not only background but also colors for visual elements. I was worrying a bit
+that we have kind of black-white design, but now it looks much better."
+
+- **The fade under Nina's images**: the lower part of an image goes semi-transparent into the theme's background (in
+  the prototype a gradient from the background at 0 % to the background at full, reached at 62 % of a 40 px-plus
+  band, with her name and state on it). To try on Nina's cards as well.
+- **Accents as colours of things, not only of buttons**: Solarized's accents give the visual elements their colours,
+  as the prototype's agenda events had (blue, violet, orange markers per kind). To try further: one accent per kind of
+  thing (calendar events, timers, routes, people), always with a label or shape as well, never colour alone.
+
 ## 4. Where it lives
 
 - **The day/night signal** is VSS `Vehicle.Cabin.Infotainment.HMI.DayNightMode` (DAY | NIGHT). A small provider
