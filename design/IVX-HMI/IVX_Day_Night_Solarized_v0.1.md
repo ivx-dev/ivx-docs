@@ -58,7 +58,8 @@ that we have kind of black-white design, but now it looks much better."
 
 - **The day/night signal** is VSS `Vehicle.Cabin.Infotainment.HMI.DayNightMode` (DAY | NIGHT). A small provider
   computes it from the car's position (`Vehicle.CurrentLocation`) and the clock with the usual solar formula, no
-  server needed; the weather server's sunrise and sunset are a fallback when there is no position fix. It publishes to
+  server needed. With no position fix it computes the sun for the vehicle observer's area cell (the place the weather
+  plugin is given); with neither it holds the last value, and it starts as NIGHT. No network call; no position or cell in a log. It publishes to
   the Databroker.
 - **The setting** is drawn in the settings card (`ivx-hmi plugins/settings/web/car.js`); Nina is its presenter, keeps
   it in the one profile, and tells the System UI. No logic and no transport are added to IVI Core.
