@@ -72,9 +72,18 @@ Read in Theia `d5e81048`: `system/supervisor/package.art`, `platform/supervisor/
 
 The supervisor's policies do not change (PLT-COM).
 
+**Built:** Theia `62fe5ec3` on main, 27 December 2026: the installed folder, `user`, `rtprio_limit` (RLIMIT_RTPRIO of
+the child, 0 to 99) and `theia-tree restart`; tests in the supervisor's suite, five mutations killed. The change of user
+itself needs the capabilities, so it is seen first on the test Pi.
+
 ## 5. Our side (IVX)
 
-- **Nina's core:** the package carries `/usr/lib/theia/tree.d/nina.json` in place of `nina-car-core.service`:
+- **The image (meta-ivx):** Theia from `62fe5ec3`; `executor.json`'s root says `"child_users": ["nina"]` (and later the
+  users of the other services that run as their own); the supervisor's file capabilities add `cap_setuid,cap_setgid`;
+  `/var/lib/theia/tree.d` is root's, 0755; the supervisor's unit raises its own hard limit, `LimitRTPRIO=88`, which is the
+  supervisor's mechanism and not a child's.
+- **Nina's core:** `rtprio_limit: 83`, as measured on the test Pi (her sound loop at FIFO 83 beside WirePlumber's 83 and
+  PipeWire's 88). The package carries `/usr/lib/theia/tree.d/nina.json` in place of `nina-car-core.service`:
   `user: nina`, permanent, her command line and environment as the unit had them. `/run/nina` and `/var/lib/nina` come
   from a `tmpfiles.d` line of the package, as directories of the image, not of a service. Her sound loop raises itself
   (§3). The runtime `rt.conf` on the test Pi is removed when this lands.
