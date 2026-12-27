@@ -46,9 +46,8 @@ Agenda had small buttons in its card for Calendar, To-do and Notes.
 - The bar is the System UI's (`ivx-hmi system-ui/qml/TopBar.qml`, its launchers from `FeatureModel`). This is not
   IVI Core. IVI Core gains two things and nothing else (landed in ivx-hmi 8932668): its manifest check lets `views`,
   `default_view` and `view_of` through, checked and unchanged, as it does the other `ui` keys; and it carries the view a
-  page shows (`ivx.view`) exactly as it carries `room`. No transport, service call or logic. That this is within "IVI
-  Core is layout only" is revisor's reading, put to the owner; if he rules otherwise, the view goes to the page by its URL
-  and the keys by the System UI's own read of the manifest.
+  page shows (`ivx.view`) exactly as it carries `room`. No transport, service call or logic. The owner ruled this within
+  "IVI Core is layout only" (27 December: "IVI Core - correct").
 - A plugin declares its views in its manifest's `ui` block: `"views": [{"id", "name", "icon"}]`, in their order, and
   `"default_view"` when it has no card of its own (Cabin: `seats`). Without `default_view` its own full page is the
   card a press opens (Agenda).
