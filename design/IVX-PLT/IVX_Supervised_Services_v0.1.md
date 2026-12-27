@@ -1,0 +1,124 @@
+# IVX-PLT-SUP v0.1: our services in Theia's supervision tree
+
+Status: design, 27 December 2026, on the owner's word. For M6. It carries out PLT-COM §"Who supervises what" (the owner's
+decision of 22 December 2026), which nothing built has followed since.
+
+## 1. What the owner said
+
+On 22 December (PLT-COM): every daemon, service and user component that IVX brings runs under Theia's supervisor; what AGL
+ships as its own services stays systemd's.
+
+On 27 December, after a real-time setting was put in a systemd unit beside the tree:
+
+> "if it's our service, we have to put it in the supervision tree also. Learn to work with supervisor. There should be
+> dynamic insertion and saving the config. cannot leave it like this because nobody control restart policy if supervisor
+> doesn't run full system."
+
+> "We should correct it instead of going around it."
+
+> "the Nina and Node plugin default services should be inserted in supervisor tree. The processes which belong to AGL
+> should stay with AGL. Something like music daemon, we don't really care."
+
+> "Qt cannot unload and reload it in place - use Qt plugins. Why it cannot unload and reload?"
+
+## 2. What is in the tree, and what is not
+
+| Process | Today | Goes to |
+|---|---|---|
+| Theia's clusters (com, crypto, diag, idsm, log, nm, osi, per, phm, rds, shwa, sm, tsync, ucm) | the tree (executor.json) | stays |
+| The image's plugins' processes (cabin, climate, navigation, weather, videos, web radio, feeds, manual, diagnostics, stand-ins) | the tree (tree.d) | stays |
+| Nina's core (`nina-car-core`) | systemd unit | group `nina` |
+| Android Auto's engine and bridge | systemd units | group `ivx-android-auto` (installed) |
+| The phone (`ivx-phone`) | systemd unit | group `ivx-phone` (installed) |
+| Google (`ivx-google`) | systemd unit | group `ivx-google` |
+| The audio service (`ivx-audiod`) | systemd unit | group `ivx-audiod` |
+| The stand-ins `ivx-dials-standin`, `ivx-flexgw-sim` | systemd units | groups of their own |
+| The System UI (`ivx-system-ui`) | systemd unit | group `ivx-system-ui`, after the others (§5) |
+| AGL's: the compositor, PipeWire and WirePlumber, the databroker, the radio service, mpd | systemd | stay systemd's |
+| The supervisor itself (`theia-supervisor.service`) | systemd | stays: the one unit of ours |
+
+## 3. What the supervisor already has
+
+Read in Theia `d5e81048`: `system/supervisor/package.art`, `platform/supervisor/impl/core/`, and the theia skill's
+`manifest-py-syntax.md` "the files of the tree".
+
+- **Dynamic insertion with the configuration saved** is the tree's folder. One group per file,
+  `/usr/lib/theia/tree.d/NAME.json`, which only root can write. `SupervisorControlIf.Reload` reads the folder again: a new
+  file starts its group, a changed one restarts it, a removed one stops it. `theia-tree reload --check NAME` is the install
+  step, and `theia-tree list` lists every file and why one is refused. The file is the saved configuration: a supervisor
+  that starts anew reads the same tree.
+- **A child that is not a Theia node** already runs: the stand-ins and the weather fetcher have no heartbeat
+  (`reporting: false`).
+- **Restart types per child** (permanent, transient, temporary) and `on_limit: stop_group` for a file's group: a plugin that
+  fails takes nobody with it.
+- **Priority:** the supervisor holds `cap_sys_nice` and gives it to each child, so a child may raise its own threads to
+  real time. PipeWire's `module-rt` in Nina's process raises her sound loop by itself under the supervisor, with no
+  RLIMIT. `shall_run_on` / `shall_not_run_on` pin a process to cores; a node's thread gets a policy through `THEIA_NODE_CFG`.
+- **Memory:** `mem_limit_bytes` and `memory_max_bytes` per child.
+
+## 4. What the supervisor lacks, and gets (Theia)
+
+1. **A second folder, for what is installed.** `/usr/lib/theia/tree.d` is the image's. An installed plugin (the
+   marketplace) lays its group in `/var/lib/theia/tree.d`, as IVI Core has two roots of plugins. The rules are the same:
+   only root may write the folder, the file and the program, the groups start after the image's, and a name the image has
+   is the image's (the installed file is refused, with the reason). `THEIA_TREE_DIR` may name several folders, separated
+   by `:`, for a test.
+2. **A user per child.** `"user": "nina"` runs the child as that user, with that user's groups from `/etc/group`. Refused:
+   root, a user that is not there, and a user the base tree does not allow (`executor.json` root `child_users: [...]`, the
+   image's list). The supervisor needs `cap_setuid,cap_setgid` for it (file capabilities, beside `cap_sys_nice`). After the
+   change of user the child keeps `cap_sys_nice` only, and gets `no_new_privs`. Without `user` the child runs as the
+   supervisor's user, as today.
+3. **`theia-tree restart NAME`**, the CLI of the existing `RestartChild`, for udev (§6).
+
+The supervisor's policies do not change (PLT-COM).
+
+## 5. Our side (IVX)
+
+- **Nina's core:** the package carries `/usr/lib/theia/tree.d/nina.json` in place of `nina-car-core.service`:
+  `user: nina`, permanent, her command line and environment as the unit had them. `/run/nina` and `/var/lib/nina` come
+  from a `tmpfiles.d` line of the package, as directories of the image, not of a service. Her sound loop raises itself
+  (§3). The runtime `rt.conf` on the test Pi is removed when this lands.
+- **Installed plugins** (Android Auto, the phone): the package lays `/var/lib/theia/tree.d/ivx-NAME.json`, its units go.
+  `ivx-bundle`, after laying a plugin's packages, calls `theia-tree reload --check ivx-NAME` and nothing else; a refusal
+  or an exit 1 is a failed install, and the way back is the former package and the same call. Removing a plugin removes the
+  file, then `theia-tree reload`.
+- **The image's own** (Google, the audio service, the stand-ins): their packages lay `/usr/lib/theia/tree.d` files.
+- **The System UI** comes last. It needs the compositor's socket and the session's user, and the supervisor's own start
+  must not hold back the first picture (PLT-COM's table). It moves when that wait has moved inside the tree.
+- **What the audio service reads of a caller:** it binds a stream to its process's systemd unit (cgroup). Under the
+  supervisor a child has the cgroup the supervisor gives it (`memory_max_bytes`: one group per child). The audio
+  service reads that name instead, with the same check: a test with a supervised caller.
+- **No systemd unit for a process of ours** is built from now on. A check in meta-ivx refuses a `.service` in a package
+  of ours, apart from the supervisor's own and the one-shot ones the image runs at boot.
+
+## 6. Devices
+
+The supervisor starts nothing when a device appears; udev does, and udev is the platform's device mechanism. For the
+microphone array's gain: a `temporary` child `respeaker-gain` in Nina's group runs the tool once before she starts, and
+the udev rule for the array runs `theia-tree restart respeaker-gain` when it appears again. The same pattern serves a
+phone on USB (Android Auto's group).
+
+## 7. A plugin's view, replaced in place (IVI Core)
+
+A plugin update restarts the System UI today, because IVI Core reads the plugin folders once, at start; Qt is not the
+reason. The specification for ivx-image is IVX-HMI-LIVE v0.1
+([IVX_Plugin_Live_Replace_v0.1.md](../IVX-HMI/IVX_Plugin_Live_Replace_v0.1.md)): IVI Core's `add`, `replace` and `remove`
+of one plugin, each version at its own path and resource prefix, and ivx-bundle's step after the group's reload.
+
+## 8. Order of work
+
+1. Theia: §4 1–3, with tests in its supervisor suite. Released as Theia 0.3.6.
+2. Nina's core into the tree (nina-car's package; ivx-image's image).
+3. Android Auto and the phone as installed groups (their packages; ivx-bundle's install step).
+4. Google, the audio service and the stand-ins.
+5. IVI Core's replace (§7); ivx-bundle stops restarting the System UI.
+6. The System UI, after its waits moved (PLT-COM).
+
+## 9. Tests
+
+- The supervisor: an installed file starts its group; a name the image has is refused in the installed folder; a file
+  written by a user that is not root is refused; `user` runs the child as that user with its groups; root, an unknown user
+  and one not in `child_users` are refused; the child has `cap_sys_nice` and `no_new_privs`; `theia-tree restart` restarts
+  a temporary child.
+- On a car: every process of ours is a child of the supervisor (`tdb ps`), none is a systemd unit; Nina's sound loop runs
+  SCHED_FIFO; an Android Auto update restarts its group alone, and Nina keeps her pid.
