@@ -15,3 +15,5 @@ Each row is a test owed, where it comes from, and what it needs. Added as the wo
 | 8 | ivx-testing (Nina in the car) green against M6's image | ivx-dev/ivx-testing | M6's image |
 | 9 | The M6 base builds with meta-ivx 3ae41e0 (the phone's base: BlueZ settings, D-Bus rights, PipeWire with `webrtc-echo-cancelling`), and the WebRTC canceller is in the image; then the echo measured with the car's microphone | ivx-image, M4 step 7 (parsed and the install steps checked by hand, not built) | the M6 base |
 | 10 | The finished image has the users and groups `ivx-phone` (913) and `ivx-android-auto` (914) in /etc/passwd and /etc/group (meta-ivx-emu `ivx-service-users`), and the phone's unit starts in an image without Android Auto | ivx-image, M4 step 7 (parsed, not built) | the M6 base |
+| 11 | Every released plugin rebuilt and re-signed against ivx-hmi's interface 934ac22b (the catalog's `Projection`) | claudia, M5 WP04 | the M6 release batch |
+| 12 | Android Auto's frames by dmabuf imported as an EGLImage in `Projection` (now copied), with the target's hardware decoder | claudia, M5 WP04 | M5 WP06 on the target |
