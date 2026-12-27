@@ -158,6 +158,12 @@ the ground station already chose go in now.
 
 ## 8. Gaps this design does not close
 
+- **Found by row 17's first try on nuc's station (27 December).** Three faults in the base, each mended in meta-ivx-emu before
+  the run went on. (1) ivx-bundle demanded static units (`is-enabled` exits 0 for them); it now demands only "enabled" ones.
+  (2) mender-auth 5.2.1 gives its own local proxy (`http://127.0.0.1:PORT`) as the server; `ask` now accepts exactly that
+  loopback form beside https. (3) The ground station's Mender server has no v2 `POST …/deployments/next`; `ask` falls back
+  to v1 `GET` on 404 only, as Mender's own client does.
+
 - **Artifacts are verified already**: the image's mender.conf lists the fleet's `release.pem` and `spare.pem` in `ArtifactVerifyKeys` (meta-ivx-emu `recipes-mender/mender`, test `tests/mender-verify`), and `Download_Leave_50_ivx_same` runs after the signature was found good. Device Fleet and Owner Identity v0.2's gap 1 is out of date on this point. M6 row 18 proves it on the image.
 - **A Theia release brings its own config folder.** If the ucm.json of a Theia update leaves `image_dir` empty, the button does nothing after that update. Every Theia release made for IVX cars must carry `"image_dir": "/run/ivx-update"` (as the image's build sets it: meta-ivx-emu `scripts/ucm-image-dir.py`). M6 row 19.
 - **A long wait to be parked.** `ivx-bundle` may wait up to 3 h for the car to be parked while it holds its lock. It writes `installing` again every 10 minutes while it waits, so UCM's 3 h belief never runs out under a live update.
