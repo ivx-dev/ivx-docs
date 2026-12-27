@@ -53,9 +53,20 @@ for GPL-3.0 work, a `SOURCE` file naming the repositories and commits.
 
 ## 5. The build image
 
-One container image per car-software release, with the cross toolchain and Qt for both machines: made from the image's
-own Yocto build (`populate_sdk`), so a plugin is compiled against exactly the Qt and libraries the car has. CI pulls it by
-its digest. Where it is published is the owner's (§7).
+It does not exist yet. What exists: the image build makes a Qt SDK (`populate_sdk`) for x86_64 today (1.3 GB installer, 6.1 GB
+unpacked); for aarch64 none has been built.
+
+- **Built once per car base release, never per plugin.** ivx-image builds the SDK for both machines from the release's own
+  Yocto build, puts it in one container image per machine, and names it by that base release (e.g.
+  `ivx-plugin-sdk:BASE-aarch64`), so a listing can say which base a package was built for. A plugin's CI only pulls it (by
+  digest) and cross-compiles its own source: minutes, not a rebuild of the image.
+- **Where it lives:** GitHub's container registry under ivx-dev (`ghcr.io/ivx-dev/ivx-plugin-sdk`), which a plugin's CI
+  pulls without a secret when it is public. Uploading it is publishing binaries: it waits for the owner's yes, and for the
+  Yocto build's source and licence archive of what's inside (the toolchain's GPL parts ask for the source alongside).
+- **Until then:** plugins are cross-compiled on the build machine with the SDK installed there, by the same script the CI
+  will run, and their packages attached to the GitHub Release by hand.
+- What the package step needs besides compiling (the rpm with the exact `ivx-plugin-interface` and needs, which Yocto
+  writes today) is written once, in the SDK, as one script.
 
 ## 6. Which plugins
 
