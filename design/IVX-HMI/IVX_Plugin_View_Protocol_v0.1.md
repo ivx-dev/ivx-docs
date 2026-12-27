@@ -122,10 +122,13 @@ Every view is given the scheme and draws with it. A view draws no colour of its 
 - Qt: `model.scheme` is an object of the roles below, of the mode `model.mode`; it changes with the mode. A plugin that
   uses the catalog already has it through `Look`; one with `look: own` reads `model.scheme`.
 - Web: the same roles as CSS variables, `--ivx-bg` and so on, which `web/ivx.js` sets already.
-- The roles, with the same names in both: `bg`, `surface`, `line`, `strong`, `text`, `muted`, `accent`, `accent_text`,
-  `link`, `warn`, `shadow`, `clear`, and Solarized's eight accents `yellow`, `orange`, `red`, `magenta`, `violet`,
-  `blue`, `cyan`, `green`. Values: IVX-HMI-DAY §3; one table in ivx-hmi that the System UI's Theme, the catalog's
-  Look, `ivx.js` and `model.scheme` are all made from, compared by `tests/theme/theme_test.py`.
+- The roles, with the same names in both (CSS writes `accent-text` for `accentText`): `bg`, `surface`, `line`, `text`,
+  `muted`, `accent`, `accentText`, `link`, `warn`, `shadow`, `clear`, and Solarized's eight accents `yellow`, `orange`,
+  `red`, `magenta`, `violet`, `blue`, `cyan`, `green`; and `mode`. Values: IVX-HMI-DAY §3, in `ivi-core/Scheme.h` for Qt
+  and `web/ivx.js` for pages, compared with each other and with the System UI's Theme and the catalog's Look by
+  `tests/theme/theme_test.py`.
+- The plugin interface number does not move: `model.scheme` is an addition. A plugin that reads it needs a car whose
+  IVI Core gives it, from ivx-hmi's next bundle on.
 - A check refuses colour literals in a plugin's QML and CSS outside a picture, in each plugin's repository (the
   catalog's lint does so for the catalog already).
 
