@@ -103,6 +103,14 @@ Frames and sound never travel over Artheia or JSON messages. The data plane:
 | Microphone | ivx-audiod's granted capture stream → bridge → engine; never the microphone device itself |
 | Touch, keys | view → bridge, in the projected picture's coordinates, tagged with the generation |
 
+**Who reaches the frames (revisor, 27 December 2026, on claudia's and ivx-image's findings).** The frame socket
+`/run/ivx-plugins/android-auto/frames.sock` is 0660, group `ivx-projection` (915, the base's). Only the System UI's unit has
+that group, by its drop-in, never in the user table: the group is the boundary. The bridge also takes one view at a time
+and only from the System UI's user (`SO_PEERCRED`), a second look only, as `agl-driver` is not the shell's alone; it cannot
+tell the shell's program apart, as `/proc/PID/exe` of another user needs ptrace. Inside the System UI's unit, a web card's
+renderer cannot reach the socket (Chromium's sandbox, checked on the M6 image); the shell's own process can. The Bluetooth
+hand-over beside it is 0660 `ivx-android-auto`, the folder 0751.
+
 The control plane is Artheia: state, requests, grants, the generation.
 
 | Platform | Decoder (GStreamer) |
