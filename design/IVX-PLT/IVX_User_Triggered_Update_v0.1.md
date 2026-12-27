@@ -72,6 +72,7 @@ enum ImageStep {
     IMG_NO_SERVER   = 8   // no network, no token, or the server refused: `reason`
 }
 message ImageRequest   { }
+message CheckRequest   { }                   // a type of its own: a call is told by its request
 message InstallRequest { string release [max_size:72] }
 message ImageStatus {
     uint32 valid                      // 0: /run/ivx-update cannot be read
@@ -84,12 +85,12 @@ message ImageStatus {
 }
 interface clientServer UcmImageIf {
     operation GetImage(in r: ImageRequest)  returns ImageStatus
-    operation Check(in r: ImageRequest)     returns UcmReply
+    operation Check(in r: CheckRequest)     returns UcmReply
     operation Install(in r: InstallRequest) returns UcmReply
 }
 ```
 
-`node atomic UcmDaemon` gets `server image provides UcmImageIf`.
+`node atomic UcmDaemon` gets `server image provides UcmImageIf`. Its params gain `image_dir : string = ""` ("" = no such door on this board: every call says so; the IVX image's ucm.json sets `/run/ivx-update`) and `image_needs_parked : uint32 = 1`. A step under way holds the door only while it is believed: a check for 120 s, a download or an install for 3 h without a new word. Landed: theia e01c1fa8.
 
 Each operation is refused, with the reason in `UcmReply.reason`, in these cases:
 
