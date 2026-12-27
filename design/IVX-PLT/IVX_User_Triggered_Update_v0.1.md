@@ -30,6 +30,8 @@ After this design:
 - **Update** writes the agreement (the release's name, valid 30 min) and wakes the daemon (`mender-update check-update`). The daemon polls, downloads and installs through `ivx-bundle` as today, with its parked checks.
 - **The downloaded artifact must be the agreed one.** A new rootfs script, `Download_Leave_50_ivx_same`, compares its name with the agreement and fails the deployment on a mismatch ("not the release the person agreed to"). That happens if the ground station changed the deployment between Check and Update.
 
+- **A car with nobody to ask takes the station's release.** A base is built empty, and the card comes with its first bundle, so a car without the System UI (`/usr/bin/ivx-system-ui` absent) has no person who could be asked. On such a car `Sync_Enter_05_ivx_consent` and `Download_Leave_50_ivx_same` let the station's release through, and a timer wakes the client every 2 minutes (`ivx-update-first.timer`). The signature, device type and parked checks all stay. Once the System UI is there, only a person lets an update in. A car whose System UI was lost is repaired by the station in the same way. The cost: whoever can remove that root file needs no consent, but whoever can do that can also write `go`.
+
 ## 3. The path
 
 ```
