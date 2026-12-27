@@ -54,8 +54,12 @@ for GPL-3.0 work, a `SOURCE` file naming the repositories and commits.
 ## 5. The build image
 
 It does not exist yet. What exists: the image build makes a Qt SDK (`populate_sdk`) for x86_64 today (1.3 GB installer, 6.1 GB
-unpacked); for aarch64 none has been built.
+unpacked: the whole image's libraries, more than a plugin needs); for aarch64 none has been built.
 
+- **Small: a sysroot, not the image.** The owner, 27 Dec 2026: "We just need Qt version and libc version." So it holds the
+  cross compiler of the car's version, the car's glibc and libstdc++, and Qt (headers, libraries, tools) at the car's version,
+  and nothing else. A plugin that links any other library of the car (Android Auto: GStreamer, boost, protobuf, abseil)
+  either builds it into itself, statically or in its own folder, or that library is added to the sysroot by name.
 - **Built once per car base release, never per plugin.** ivx-image builds the SDK for both machines from the release's own
   Yocto build, puts it in one container image per machine, and names it by that base release (e.g.
   `ivx-plugin-sdk:BASE-aarch64`), so a listing can say which base a package was built for. A plugin's CI only pulls it (by
