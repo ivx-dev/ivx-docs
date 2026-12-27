@@ -83,7 +83,12 @@ agent connect a card, and the link ends when the agent closes its socket. In the
 CVSD and mSBC and the PipeWire nodes, with the echo canceller on that path. It stays so: `SoundTo` is asked of `ivx-audiod`
 (the CALL role's route: car or handset), which carries it out through WirePlumber (the Bluetooth card's profile on for the car,
 off for the handset); the presenter never connects a card itself, and shows the phone's report as the state. The adapter,
-pairing, bonds and profiles are the phone plugin's; the SCO audio link is the audio service's.
+pairing and bonds are the phone plugin's; the card's profile is the audio service's, and the SCO link WirePlumber's. The ask is the audio node
+port's `Route` (`CallRouteAsk`), allowed only to the process holding the `Call` role while its turn is granted; with no
+phone's card the answer is `FOCUS_NO_CARD`, and the presenter answers `SoundTo` REFUSED with that reason. `ivx-audiod`
+writes no links: the echo canceller's place is the image's WirePlumber configuration (meta-ivx, ivx-image), which takes
+`Call` and `Communication` streams and the HFP nodes through PipeWire's `webrtc-echo-cancel` (revisor, 27 December 2026,
+step 6).
 
 **One Bluetooth owner (IVX-CON §4, IVX-PRJ-001 §5.2).** The phone presenter owns the adapter: power, visibility,
 pairing, bonds, the agent. Nothing else sets an adapter property. For M5 it offers one operation,
@@ -116,11 +121,11 @@ Enums begin at 1, 0 is UNSET. The ledger's id for `system.phone` is the next fre
 | obexd on the system bus | A system service run as the phone plugin's user, `Type=dbus`, `BusName=org.bluez.obex`. **Its files go to `RuntimeDirectory=ivx-phone` (tmpfs, mode 0700), never a cache on disk.** Each vCard file is read and unlinked at once | `godwit-obexd.service`, with Godwit's `/var/cache/godwit` replaced by memory (section 9) |
 | D-Bus policy | The plugin's user may send to `org.bluez`, `org.ofono`, `org.bluez.obex` and own `org.bluez.obex`; no one else of ours may | `godwit-hmi-dbus.conf`, narrowed to the plugin's user |
 | PipeWire, WirePlumber | AGL's Bluetooth WirePlumber instance with the oFono HFP backend; **PipeWire's `webrtc-echo-cancelling` PACKAGECONFIG and the echo-cancel module with WebRTC's canceller** in front of the microphone, its reference the rendered output | `pipewire_%.bbappend`, `62-godwit-mic.conf`. This answers A4: the image today has only the null canceller |
-| The audio service | The CALL role in the car's configuration (priority above navigation); on the grant `ivx-audiod` links the SCO source and sink through the canceller | v0.1 section 2, unchanged; Godwit routes by WirePlumber's policy, we by `ivx-audiod` |
+| The audio service | The `Call` role (it ducks music and prompts, pauses Nina, nothing ducks it); the call's route, car or handset, set on the Bluetooth card on the Call holder's ask; no links of its own | v0.1 section 2; Godwit routes by WirePlumber's policy, and so do we, for the canceller |
 
-The echo canceller goes in the microphone path that `ivx-audiod` rules, so it also serves Nina's microphone once
-that switch has the owner's word (A1, A5). Where it sits and its settings are `ivx-audiod`'s, not WirePlumber's
-policy.
+The echo canceller's place and its settings are the image's WirePlumber configuration (meta-ivx), not `ivx-audiod`'s,
+which writes no links (revisor, 27 December 2026, step 6). It can serve Nina's microphone too once that switch has the
+owner's word (A1, A5).
 
 ## 6. The ring, the call and Nina
 
@@ -188,7 +193,7 @@ image's part. Testing campaigns (guest, rig, a real phone, claudia's counts) are
 | 3 | The presenter: the ports of `Ofono` (calls), `Bluez` (agent, pairing, trust, reconnect) and `Phonebook` (PBAP, vCards in memory) to sd-bus, against stand-ins of the three daemons on a private bus | claudia | 3 to 4 days | 2 | host unit tests: states, dial once, decline vs hang up, contacts never on disk (a check of the tmpfs path), forget drops memory; each with a control |
 | 4 | `RegisterProfile` for M5 (specified, built when M5's wireless step begins) | claudia | hours | 3 | a unit test with a stand-in profile manager |
 | 5 | The view: card, SIMPLE, FULL; the ring through the shell; the dial's press | claudia, revisor (the shell's part) | 2 to 3 days | 3 | pictures at 455, 910, 1280 on the host |
-| 6 | The audio: the CALL role in the car's configuration; the ring's `Ringing` reason and `CallWord`; the WebRTC canceller in `ivx-audiod`'s microphone path | revisor (audio service), claudia | 2 days | 3; the capture operations (A1) | host unit tests of the role and the routes |
+| 6 | The audio: the CALL role in the car's configuration; the ring's `Ringing` reason and `CallWord`; the call's route (`CallRouteAsk`) and the HFP card's profile; the WebRTC canceller in the image's WirePlumber configuration (meta-ivx) | revisor (audio service), claudia | 2 days | 3; the capture operations (A1) | host unit tests of the role and the routes |
 | 7 | The image: bluez5 settings, obexd on the system bus with tmpfs, the D-Bus policy, PipeWire's WebRTC canceller, the plugin's package | ivx-image | a day | 3 | the image builds; the plugin installs from the listing |
 | 8 | Nina's tools built in, her `CallWord` behaviour | revisor, claudia | a day | 5, 6 | her unit tests |
 | — | Guest with virtual controllers and a stand-in phone; the rig with a USB adapter and the lab phone; CON-T01, T02, T04, T07; claudia's counts | claudia, ivx-image | M6 | M6 | M6's ledger |
