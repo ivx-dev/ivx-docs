@@ -100,6 +100,31 @@ itself needs the capabilities, so it is seen first on the test Pi.
 - **No systemd unit for a process of ours** is built from now on. A check in meta-ivx refuses a `.service` in a package
   of ours, apart from the supervisor's own and the one-shot ones the image runs at boot.
 
+## 5a. What our units said, and what says it in the tree
+
+ivx-image read the units that move (27 December 2026). Theia `7b073aa5` (packages 0.3.6) carries what the supervisor
+lacked; the rest is said by users and file rights, not by a mount namespace: the supervisor gets no CAP_SYS_ADMIN.
+
+| Unit | In the tree |
+|---|---|
+| `User=`, `SupplementaryGroups=`, `DynamicUser=` | `user`, its groups from `/etc/group`; a fixed user for each service |
+| `InaccessiblePaths=` around Android Auto's key | one user each for the engine, the bridge and the plugin process; the key is the engine's user's alone, 0600 |
+| `CapabilityBoundingSet=` (none) | a child with a `user` gets no capability unless `sys_nice: true` |
+| `EnvironmentFile=` and `$VAR` in `ExecStart=` | `env_files` and `$NAME` / `${NAME}` of what they set |
+| `Restart=always`, `RestartSec=` | the group's `max_restarts` / `max_seconds`, then `retry_after_s` |
+| `RestartPreventExitStatus=78` | the supervisor does not restart exit 78 (already) |
+| `ProtectSystem=strict`, `ProtectHome=`, `PrivateTmp=` | the child's own user may write only its own folders; `TMPDIR` under `/run/NAME` |
+| `DevicePolicy=`, `DeviceAllow=`, `PrivateDevices=` | the device nodes' groups (udev), and the child's user in that group alone |
+| `RestrictAddressFamilies=` | `address_families` (seccomp); what parses a phone's data leaves out `tipc` |
+| `UMask=`, `LimitCORE=0` | `umask`, `core: false` |
+| `MemoryMax=`, `MemorySwapMax=0` | `memory_max_bytes` (swap 0 with it, already) |
+| `ConditionPathExists=` the device certificate, the wait for etcd (the supervisor's own unit) | they go from the supervisor's unit; a child that needs the certificate says `needs_path`; PER lives without etcd (Theia `075a402`) |
+| `Requires=pipewire.service` (the audio service) | the audio service ends when its PipeWire connection ends, and the supervisor starts it again |
+| D-Bus activation of `ivx-phone-obex` | a permanent child of the phone's group |
+
+Google's sign-in is read from Nina's home today (`LoadCredential=`). Where its own user may read it is the owner's word,
+as the file is his; Google stays in its unit until then.
+
 ## 6. Devices
 
 The supervisor starts nothing when a device appears; udev does, and udev is the platform's device mechanism. For the
