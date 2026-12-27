@@ -33,7 +33,7 @@ After this design:
 ## 3. The path
 
 ```
-Nina's settings page: the view (ivx-hmi plugins/settings, car.js: `ivx-software-card`)
+Nina's settings page: the view (ivx-hmi plugins/settings, web/page.js: `ivx-software-card`)
   │  her transport, as Live's cards: /api/software {do: "state" | "check" | "install", release}
   │  carried as it is by the settings plugin's node (ivx manifests nina_page.art: PageCall, PageAnswer)
   ▼
@@ -134,7 +134,9 @@ Live's. The plugins/settings README then names this one card of ours.
 
 | step | the line | the button |
 |---|---|---|
-| UNKNOWN, UP_TO_DATE | "Software `runs` · up to date, checked `time`" | Check for update |
+| UNKNOWN | "Software `runs`" (", checked `time`" if it ever was) | Check for update |
+| UP_TO_DATE | "Software `runs` · up to date, checked `time`" | Check for update |
+| (valid = 0) | UCM's reason: this car has no update a person starts | (none) |
 | CHECKING | "Asking for an update…" | (off) |
 | OFFERED | "`offered` is ready to install" | Update (off while not parked: "Park the car to update") |
 | DOWNLOADING | "Downloading `offered`…" | (off) |
@@ -167,7 +169,7 @@ the ground station already chose go in now.
 | `UcmImageIf`: the model, its handlers, unit tests (a temporary folder for `/run/ivx-update`, State Management stood in) | perotheia/theia | revisor (landed e01c1fa8) |
 | The helper (check, install, inventory), `step`, the four rootfs scripts, the path unit and its service, tmpfiles, the inventory timer, `ivx-bundle` writing `state`, the group `ivx-update`; tests in a shell, with a stand-in server and a stand-in client | meta-ivx-emu | ivx-image |
 | Nina answers `/api/software` and calls `UcmImageIf`; test with a stand-in UCM | nina-car (core/carcore/settingspage.go) | claudia |
-| `ivx-software-card` in car.js, asking Nina; test in tests/node-plugin with her stand-in node. Nothing in ivi-core | ivx-hmi (plugins/settings) | claudia |
+| `ivx-software-card` in web/page.js, asking Nina; test in tests/node-plugin with her stand-in node. Nothing in ivi-core | ivx-hmi (plugins/settings) | claudia |
 | The image's ucm.json sets `image_dir` to `/run/ivx-update` | ivx manifests | ivx-image |
 | End to end on the emulator against the ground station's Mender server | M6 row 17 | M6 |
 
