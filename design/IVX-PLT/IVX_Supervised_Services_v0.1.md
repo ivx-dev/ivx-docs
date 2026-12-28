@@ -96,6 +96,13 @@ The supervisor's policies do not change (PLT-COM).
 the child, 0 to 99) and `theia-tree restart`; tests in the supervisor's suite, five mutations killed. The change of user
 itself needs the capabilities, so it is seen first on the test Pi.
 
+**Open, 28 December 2026: liveness of a child that is not a node.** A child that runs but answers nothing, such as Nina's
+view frozen in its loop, is restarted by nobody. Its process is there, it does not report to the supervisor (`reporting`
+false), and no one else may kill it: the System UI cannot signal another user's process, by design. The same holds for
+every child of the tree that is not a node. The gap is the supervisor's: it gets a liveness check for such a child (a beat
+on the child's own channel, or a peer the group names may ask `RestartChild` for it). It is not mended beside the tree:
+no watchdog or kill of its own in the System UI or in the child. Until it is built, it is a known gap of PLT-SUP step 2.
+
 ## 5. Our side (IVX)
 
 - **The image (meta-ivx):** Theia from `62fe5ec3`; `executor.json`'s root says `"child_users": ["nina"]` (and later the
