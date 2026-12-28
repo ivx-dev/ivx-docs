@@ -21,20 +21,40 @@ On 27 December, after a real-time setting was put in a systemd unit beside the t
 
 > "Qt cannot unload and reload it in place - use Qt plugins. Why it cannot unload and reload?"
 
+## 1a. The owner's answers of 28 December 2026
+
+> "the exclusion rule is only for AGL system services. everything else should be on the supervisor tree, including the
+> radio plugin lower card. MDP daemon, you can you can put on the system D. It knows to work on the system D, and it's
+> normal place."
+
+> "First, we treat Nina as any other plugin from this respect. So it has her lower part, which Nina itself, and
+> obviously we started, and it has her view. So this is the basic Nina plugin, but it also extends with the Qt card
+> (upper plugin view) into IV core."
+
+> "If you mean if supervisor failed, so she is restarted by system D, and upon restart it's restart Nina, because Nina is
+> in the static supervision tree. Then when plugin are loaded, they insert it also in supervision tree on the plugin
+> branch with policy one-for-one. meaning that each plugin lower part restarted individually."
+
+So: the image's groups (Nina's among them, `/usr/lib/theia/tree.d`) are the static tree, started again with the
+supervisor. An installed plugin's group (`/var/lib/theia/tree.d`) is laid on the plugin branch: each its own group
+(`on_limit: stop_group`, its children `one_for_one`), so each plugin's lower part restarts on its own and takes nobody.
+In the supervisor today both kinds hang beside the base tree under the root; what that gives is this rule already.
+
 ## 2. What is in the tree, and what is not
 
 | Process | Today | Goes to |
 |---|---|---|
 | Theia's clusters (com, crypto, diag, idsm, log, nm, osi, per, phm, rds, shwa, sm, tsync, ucm) | the tree (executor.json) | stays |
 | The image's plugins' processes (cabin, climate, navigation, weather, videos, web radio, feeds, manual, diagnostics, stand-ins) | the tree (tree.d) | stays |
-| Nina's core (`nina-car-core`) | systemd unit | group `nina` |
+| Nina, a plugin like any other: her lower part (`nina-car-core`) and her view (`nina-car --ivx-control`, started by the System UI today) | systemd unit; QProcess | group `nina`, both its children; her Qt card is IVI Core's (§1a) |
 | Android Auto's engine and bridge | systemd units | group `ivx-android-auto` (installed) |
 | The phone (`ivx-phone`) | systemd unit | group `ivx-phone` (installed) |
-| Google (`ivx-google`) | systemd unit | group `ivx-google` |
+| Google (`ivx-google`) | systemd unit | a child of Nina's group: her sign-in is read by her alone (§5) |
 | The audio service (`ivx-audiod`) | systemd unit | group `ivx-audiod` |
 | The stand-ins `ivx-dials-standin`, `ivx-flexgw-sim` | systemd units | groups of their own |
 | The System UI (`ivx-system-ui`) | systemd unit | group `ivx-system-ui`, after the others (§5) |
-| AGL's: the compositor, PipeWire and WirePlumber, the databroker, the radio service, mpd | systemd | stay systemd's |
+| The radio plugin's lower part (the radio backend) | IVI Core's registry starts it | the radio plugin's group |
+| AGL's system services: the compositor, PipeWire and WirePlumber, the databroker, mpd | systemd | stay systemd's |
 | The supervisor itself (`theia-supervisor.service`) | systemd | stays: the one unit of ours |
 
 ## 3. What the supervisor already has
@@ -141,20 +161,21 @@ lacked; the rest is said by users and file rights, not by a mount namespace: the
 | `Requires=pipewire.service` (the audio service) | nothing: it connects to PipeWire again by itself (from 50 ms on), takes the new graph and keeps a call's mute; its clients keep their connection |
 | D-Bus activation of `ivx-phone-obex` | a permanent child of the phone's group |
 
-Google's sign-in is read from Nina's home today (`LoadCredential=`). Where its own user may read it is the owner's word,
-as the file is his; Google stays in its unit until then.
+Google's sign-in is Nina's (the owner, 28 Dec: "This is only Nina because tooling and stuff is her"): `ivx-google` becomes
+a child of Nina's group, as her user, and reads it where it lies; no other group's user reads it. A plugin's own key
+goes with that plugin, as the YouTube key with the YouTube plugin ("YouTube key needed for YouTube plugin, I guess").
 
-**How far a failure reaches** stays the owner's rule of 22 December 2026 (PLT-COM): a group of the base tree over its
-budget ends the supervisor, and systemd starts it again with everything in it. With Nina and the plugins in the tree,
-that restart takes them too; a group of a file (`on_limit: stop_group`) takes nobody. The supervisor's unit wants the
+**How far a failure reaches** stays the owner's rule of 22 December 2026 (PLT-COM), confirmed on 28 December: a group of
+the base tree over its budget ends the supervisor, and systemd starts it again with everything in it. A failing core
+Theia service may so restart Nina, who is in the static tree; the installed plugins' groups are laid again; a group of a file (`on_limit: stop_group`) takes nobody. The supervisor's unit wants the
 zone's key unit (`Wants=`), it does not require it: without the key only `com` cannot run.
 
 ## 6. Devices
 
-The supervisor starts nothing when a device appears; udev does, and udev is the platform's device mechanism. For the
-microphone array's gain: a `temporary` child `respeaker-gain` in Nina's group runs the tool once before she starts, and
-the udev rule for the array runs `theia-tree restart respeaker-gain` when it appears again. The same pattern serves a
-phone on USB (Android Auto's group).
+The supervisor starts nothing when a device appears; udev does, and udev is the platform's device mechanism. The
+microphone array keeps its default gain (the owner, 28 Dec); the gain is in her settings, the sound bubble, which does not
+work yet and is tested on the VM first. A phone on USB: the udev rule runs `theia-tree restart` of a child of Android
+Auto's group.
 
 ## 7. A plugin's view, replaced in place (IVI Core)
 
@@ -170,8 +191,8 @@ of one plugin, each version at its own path and resource prefix, and ivx-bundle'
 3. Android Auto and the phone as installed groups (their packages; ivx-bundle's install step).
 4. Google, the audio service and the stand-ins.
 5. IVI Core's replace (§7); ivx-bundle stops restarting the System UI.
-6. The System UI, after its waits moved (PLT-COM), and with it Nina's view (`nina-car --ivx-control`, which the System UI
-   starts by QProcess today): a child of the System UI's group, started after it and ended with it.
+6. The System UI, after its waits moved (PLT-COM). Nina's view leaves its QProcess and is a child of Nina's group
+   (step 2's group): it finds the System UI's surface again by itself, as any plugin's view does.
 7. The base's two that run long: etcd, as a child of the base tree ahead of `per`; and the key server of the zone
    (p11-kit for Theia's key), as a child of its own user ahead of `com`. Under systemd they are no safer: the supervisor
    with cap_setuid can be any user already. (28 Dec 2026, on INV-1's first list.)
