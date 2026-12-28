@@ -171,6 +171,14 @@ of one plugin, each version at its own path and resource prefix, and ivx-bundle'
 4. Google, the audio service and the stand-ins.
 5. IVI Core's replace (§7); ivx-bundle stops restarting the System UI.
 6. The System UI, after its waits moved (PLT-COM).
+7. The base's two that run long: etcd, as a child of the base tree ahead of `per`; and the key server of the zone
+   (p11-kit for Theia's key), as a child of its own user ahead of `com`. Under systemd they are no safer: the supervisor
+   with cap_setuid can be any user already. (28 Dec 2026, on INV-1's first list.)
+
+What stays systemd's, and why (PLT-INV INV-1's allow list): the supervisor itself; one-shots that leave nothing running
+(the zone's three before the supervisor, `ivx-unit`, `ivx-target`, a view's look timer, Google's retry). The updater's four
+stay too, because the updater must work when the tree doesn't. So does `ivx-plugind@`: a root helper started by its socket
+for one request, which the supervisor (not root) cannot be.
 
 ## 9. Tests
 

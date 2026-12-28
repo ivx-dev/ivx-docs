@@ -17,9 +17,22 @@ that passes on a fault is no check, so each one has a planted-fault control.
 An allow list names what breaks a rule today, each entry with its reason and the plan that removes it. An entry is a
 debt with a date, not a permission. A new entry needs the reviewer's yes in the same commit.
 
-INV-1 today (PLT-SUP §8, the later steps): `ivx-android-auto` (and its engine and bridge), `ivx-phone` (and
-`ivx-phone-obex`), `ivx-google` (waits for the owner's word on its sign-in), and `ivx-audiod`. A one-shot unit with
-nothing that stays running needs its own reason (for instance `ivx-target`).
+INV-1, ruled 28 December 2026 on the check's first run (the newest emulator and Pi builds):
+
+- To move into the tree (PLT-SUP §8, by step):
+  - step 3: `ivx-android-auto` (with its engine and bridge), `ivx-phone` (with `ivx-phone-obex`);
+  - step 4: `ivx-google` (waits for the owner's word on its sign-in), `ivx-audiod`, and the stand-ins
+    `ivx-dials-standin` and `ivx-flexgw-sim`;
+  - step 6: `ivx-system-ui`;
+  - step 7: `etcd`, and the zone's key server `p11-kit-theia`.
+- To stay: `theia-supervisor` (it is the tree), and the one-shots the check holds to Type=oneshot. Those are
+  `ivx-zone`, `ivx-zone-theia` and `ivx-zone-theia-cert` (before the supervisor), `ivx-unit`, `ivx-target`,
+  `ivx-plugind-look@`, `ivx-google-again@` (it goes with Google's step), and the updater's four (`ivx-bundle-resume`,
+  `ivx-update-ask`, `ivx-update-first`, `ivx-update-inventory`): the updater must work when the tree doesn't. Also
+  `ivx-plugind@`, a root helper that its socket starts for one request, held to a socket with Accept=yes.
+
+The check also reads the finished image, so that a unit a recipe writes outside any package is seen, and it fails on an
+entry whose unit has gone.
 
 ## 3. Not here
 
