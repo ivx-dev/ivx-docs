@@ -53,7 +53,7 @@ In the supervisor today both kinds hang beside the base tree under the root; wha
 | The audio service (`ivx-audiod`) | systemd unit | group `ivx-audiod` |
 | The stand-ins `ivx-dials-standin`, `ivx-flexgw-sim` | systemd units | groups of their own |
 | The System UI (`ivx-system-ui`) | systemd unit | group `ivx-system-ui`, after the others (§5) |
-| The radio plugin's lower part (the radio backend) | IVI Core's registry starts it | the radio plugin's group |
+| The radio plugin's lower part: web radio | the tree | stays (the registry's radio backend is the SITL scaffold, in no car's image: INV-2 e) |
 | AGL's system services: the compositor, PipeWire and WirePlumber, the databroker, mpd | systemd | stay systemd's |
 | The supervisor itself (`theia-supervisor.service`) | systemd | stays: the one unit of ours |
 
@@ -187,12 +187,12 @@ of one plugin, each version at its own path and resource prefix, and ivx-bundle'
 ## 8. Order of work
 
 1. Theia: §4 1–3, with tests in its supervisor suite. Released as Theia 0.3.6.
-2. Nina's core into the tree (nina-car's package; ivx-image's image).
+2. Nina into the tree (nina-car's package; ivx-image's image): her core and her view, one group. The view leaves the
+   System UI's QProcess and finds the System UI's surface again by itself, as any plugin's view does.
 3. Android Auto and the phone as installed groups (their packages; ivx-bundle's install step).
 4. Google, the audio service and the stand-ins.
 5. IVI Core's replace (§7); ivx-bundle stops restarting the System UI.
-6. The System UI, after its waits moved (PLT-COM). Nina's view leaves its QProcess and is a child of Nina's group
-   (step 2's group): it finds the System UI's surface again by itself, as any plugin's view does.
+6. The System UI, after its waits moved (PLT-COM).
 7. The base's two that run long: etcd, as a child of the base tree ahead of `per`; and the key server of the zone
    (p11-kit for Theia's key), as a child of its own user ahead of `com`. Under systemd they are no safer: the supervisor
    with cap_setuid can be any user already. (28 Dec 2026, on INV-1's first list.)
