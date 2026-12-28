@@ -34,6 +34,23 @@ INV-1, ruled 28 December 2026 on the check's first run (the newest emulator and 
 The check also reads the finished image, so that a unit a recipe writes outside any package is seen, and it fails on an
 entry whose unit has gone.
 
+INV-2, ruled 28 December 2026 on claudia's reading of ivi-core/:
+
+- Layout, no entry: the layout model, the plugins' registry, CorePort's attach and CarPluginLive, the screen's
+  show, fold and size, the projection's surface, and the dials' input to the focused plugin.
+- Fixed, no entry: the unused Qt6::Network link goes.
+- Exceptions, each with what removes it:
+  - the voice key's road to Nina's hearing: it goes through her view, view → Nina;
+  - the poll of State Management for "parked": it becomes a pushed input;
+  - the poll of the supervisor for the plugins' processes: it becomes the supervisor's push, or ivx-bundle's;
+  - the marketplace (ivx-plugind's socket and CorePort's market and plugin-restart and configure operations): it moves
+    behind Nina's settings presenter and the service;
+  - the registry's start of a feature's process (the radio backend): it is the first to go, into the supervision tree
+    as the plugin's own group (INV-1).
+
+INV-3: today's exceptions are Nina Live's cards under plugins/*/web/live/, kept byte for byte as Live has them and
+recoloured on the page by live-look.js. Navigation's map style is in its own repository and not checked here.
+
 ## 3. Not here
 
 Secrets, public-repository content and the machine's rules are kept elsewhere: the security model (IVX-SEC) and the
