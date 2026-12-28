@@ -161,7 +161,7 @@ lacked; the rest is said by users and file rights, not by a mount namespace: the
 | `RestartPreventExitStatus=78` | the supervisor does not restart exit 78 (already) |
 | `ProtectSystem=strict`, `ProtectHome=`, `PrivateTmp=` | the child's own user may write only its own folders; `TMPDIR` under `/run/NAME` |
 | `DevicePolicy=`, `DeviceAllow=`, `PrivateDevices=` | the device nodes' groups (udev), and the child's user in that group alone |
-| `RestrictAddressFamilies=` | `address_families` (seccomp); what parses a phone's data leaves out `tipc` |
+| `RestrictAddressFamilies=` | `address_families` (seccomp); what parses a phone's data leaves out `tipc`. A plugin's tree file (ivx-hmi `plugins/tree.cmake`) always says `unix`, `inet`, `inet6`, `tipc` (it is a Theia node); `netlink` too when its plugin.yaml declares `system.address_families: [netlink]`, for a watch of the network (`plugins/common/net/NetWatch.h`). IVI Core refuses any other family there (ivx-hmi `0c322b6`). When FM's real RTL-SDR port comes, its libusb hotplug watch is a netlink socket too, and fm_radio declares it then |
 | `UMask=`, `LimitCORE=0` | `umask`, `core: false` |
 | `MemoryMax=`, `MemorySwapMax=0` | `memory_max_bytes` (swap 0 with it, already) |
 | `ConditionPathExists=` the device certificate, the wait for etcd (the supervisor's own unit) | they go from the supervisor's unit; a child that needs the certificate says `needs_path`; PER lives without etcd (Theia `075a402`) |
