@@ -170,7 +170,8 @@ of one plugin, each version at its own path and resource prefix, and ivx-bundle'
 3. Android Auto and the phone as installed groups (their packages; ivx-bundle's install step).
 4. Google, the audio service and the stand-ins.
 5. IVI Core's replace (§7); ivx-bundle stops restarting the System UI.
-6. The System UI, after its waits moved (PLT-COM).
+6. The System UI, after its waits moved (PLT-COM), and with it Nina's view (`nina-car --ivx-control`, which the System UI
+   starts by QProcess today): a child of the System UI's group, started after it and ended with it.
 7. The base's two that run long: etcd, as a child of the base tree ahead of `per`; and the key server of the zone
    (p11-kit for Theia's key), as a child of its own user ahead of `com`. Under systemd they are no safer: the supervisor
    with cap_setuid can be any user already. (28 Dec 2026, on INV-1's first list.)
