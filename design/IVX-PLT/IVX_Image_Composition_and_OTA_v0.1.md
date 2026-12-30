@@ -32,7 +32,7 @@ So the demo image cannot become a product image by removing a few packages: the 
 
 | Image | What it is | Rule |
 |---|---|---|
-| Development image (the emulator's, the bench board's) | The AGL demo image with IVX added | Built with `--development`; its record lists the findings it carries. Installing plugins from the unsigned marketplace is allowed here only (IVX-HMI §19.1) |
+| Development image (the emulator's, the bench board's) | The AGL demo image with IVX added | Built with `--development`; its record lists the findings it carries. Its plugins come from its fleet's depot, as every car's ([IVX-PLT-REL](IVX_Plugin_Release_v0.1.md)) |
 | Product image | An image recipe of IVX's own, on AGL's platform packages without the demo applications | Must pass the product check with no finding. Not started: it follows the first board bring-up, and M0 and M1 are shown on development images |
 
 ### No Python on the device (owner's decision, 22 December 2026)

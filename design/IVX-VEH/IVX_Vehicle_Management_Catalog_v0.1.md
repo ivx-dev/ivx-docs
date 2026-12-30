@@ -67,7 +67,7 @@ what this asks of a plugin.
 | A plugin written from scratch with much movement on its screen is drawn with Qt, not as a page: it can be made lighter there and is easier to keep in hand. The web view stays for the simple cards ported from Nina Live | owner, 25 December 2026 |
 | Such a plugin is first a Qt application on the build machine, with a Databroker and a simulated vehicle for its signals and a stub in place of the shell; then the same code is the plugin's view in the image | owner, 25 December 2026; as Nina Qt was done |
 | A plugin has a repository of its own. Climate is the first; the plugins that live in ivx-hmi today are separated later | owner, 25 December 2026; as Nina Live keeps its plugins |
-| Climate and the Onboard Debugger are in private repositories, under Apache-2.0, and reach a car through the private marketplace as installed plugins; the public image's sources carry nothing of them. Climate's assets are looked at again when it is ready, and the owner then says whether it goes public. The debugger may carry signals specific to a manufacturer, which are not shown in our public sources | owner, 25 December 2026 |
+| Climate and the Onboard Debugger are in private repositories, under Apache-2.0, and reach a car from its fleet's depot ([IVX-PLT-REL](../IVX-PLT/IVX_Plugin_Release_v0.1.md)) as installed plugins; the public image's sources carry nothing of them. Climate's assets are looked at again when it is ready, and the owner then says whether it goes public. The debugger may carry signals specific to a manufacturer, which are not shown in our public sources | owner, 25 December 2026 |
 | "Smooth" is measured on the Radxa board | owner, 25 December 2026 |
 | The additional functionality is made of the standard capabilities. A profile, a programme or a scene is data the plugin keeps and a sequence of ordinary requests; it needs no signal of its own. Where it does need one, the signal is named as an extension and belongs to Vehicle Integration | this document |
 | One image for the emulator and the lab rig. In the emulator the vehicle's stand-in answers; on the rig the FlexRay gateway does | owner, 24 December 2026 |
@@ -480,7 +480,7 @@ said.
 | 5 | The rig: which of these domains does its FlexRay really carry? The catalogue's first vehicle matrix is made from that list |
 | 6 | Car Manual: which vehicle's manual, and may we use it? |
 | 7 | Onboard Debugger: may a fault be researched outside the car, and with what sent? |
-| 8 | Climate and the Onboard Debugger come from the private marketplace (§2). The other plugins of the catalogue: part of every image, or installed for a vehicle in the same way? |
+| 8 | Climate and the Onboard Debugger come from the fleet's depot (§2). The other plugins of the catalogue: part of every image, or installed for a vehicle in the same way? |
 | 9 | Climate's two questions of §6.1: what a hand on the fan ends, and which stations follow in synchronisation |
 | 11 | From §6.2: the car's power policies (what is switched off, in what order, when the car sleeps). Wanted now, beside the catalogue? (The other thin place, one table of what is restricted while driving, is answered by §2: the one table of what protects a person) |
 | 12 | The umbrella (§5.0): named Cabin on the screen, seats inside it simplified (decided 25 December 2026). Open: do the readings of "This car" (range, tyres, service) show under Cabin, or are they Nina's to tell until they get a screen of their own; do the scenes of Cabin Experience show there? |

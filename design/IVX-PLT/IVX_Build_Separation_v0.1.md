@@ -20,7 +20,6 @@ package. A plugin cannot be released without a build that also makes an image.
 | nina-car | public | Go build and tests | no |
 | meta-ivx-emu | public | none | no |
 | ivx-hvac-plugin, ivx-nav-plugin | private | none | no |
-| ivx-plugins (the listing) | public | the listing's end date check (ivx-hmi `market/ends.py`, from 26 December) | — |
 
 Nothing is built for aarch64 in CI, and no `.rpm` comes out of CI.
 
@@ -28,7 +27,7 @@ Nothing is built for aarch64 in CI, and no `.rpm` comes out of CI.
 
 | Builder | Makes | From | Runs on |
 |---|---|---|---|
-| **Plugin builder** | each plugin's package `ivx-plugin-NAME-VERSION` and its `ivx-NAME-system` part, for x86-64 and aarch64 | the plugin's repository (ivx-hmi's `plugins/`, ivx-hvac-plugin, ivx-nav-plugin, ...) at a commit on main, and the layer's recipe for it | CI |
+| **Plugin builder** | each plugin's package `ivx-plugin-NAME-VERSION` and its `ivx-NAME-system` part, for x86-64 and aarch64 | the plugin's repository (ivx-hmi's `plugins/`, ivx-hvac-plugin, ivx-nav-plugin, ...) at a commit on main, and the layer's recipe for it | the fleet's own build machine; the package goes to the fleet's depot ([IVX-PLT-REL](IVX_Plugin_Release_v0.1.md)) |
 | **System builder** | the packages a bundle carries: the shell (System UI, IVI Core), the audio service, Nina's car core and rules, Theia, the vehicle stand-ins, configuration | their repositories and recipes | CI |
 | **Image builder** | the bases (emulator, Pi 4, later the Dragon Q6A); what only a base may carry (`ivx-bundle`, the zone, the update client, the kernel); the heavy shared packages (Qt, the web engine); **the SDK and the shared state cache of each base**, for the other two | meta-ivx, meta-ivx-bsp, meta-ivx-emu, AGL | its own server; not CI |
 
@@ -48,13 +47,13 @@ What follows:
 
 - Each base publishes its SDK interface: the plugin interface digest (today `16de9cad47380309`) and the cache's address.
   A plugin built against one digest fits every base that carries it.
-- A plugin repository's CI builds when its main moves; the system builder's when a system repository's main moves.
+- The plugin builder builds a commit on a plugin's main; the system builder's CI builds when a system repository's main moves.
 - The image builder rebuilds a base only when the base's own parts change.
 
 **Runners.** Most plugins link Qt, so a build needs the cache's toolchain and Qt, several gigabytes: more disk than GitHub's
 standard runners give. The builders therefore run on self-hosted runners, one per server, when the owner switches the servers on.
 Until then the plugin builder runs on the development machine as a build directory of its own that builds no image: the first
-instance of this separation (26 December 2026, the packages for the public marketplace).
+instance of this separation (26 December 2026).
 
 ## 4. The checkpoint
 
@@ -72,7 +71,7 @@ runs at which level is the test escalation strategy's to say, written before any
 ## 5. Open
 
 - Private plugin repositories (ivx-hvac-plugin, ivx-nav-plugin) build on the same self-hosted runners; their packages are
-  public in the marketplace (the owner, 26 December 2026), their sources stay private.
+  in the fleet's depot, their sources stay private.
 - The cache's publication: read-only, over https, from the image builder's server; how it is reached from the CI servers is
   set when the servers are on.
 - Provenance at signing: the station signs only artifacts whose sums came from a builder's run of a commit on main. A

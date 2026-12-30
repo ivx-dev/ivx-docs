@@ -56,8 +56,8 @@ path and commit it came from.
 ## 3. Architecture in IVX
 
 **One phone plugin, `ivx-phone`, in a repository of its own** (`ivx-dev/ivx-phone-plugin`, Apache-2.0 with the MIT
-notice for the ported parts), packaged as `ivx-plugin-phone` and published in the public marketplace like every other
-plugin (IVX-HMI §19: a C++ plugin, its process a Theia node, no WASM). Its parts:
+notice for the ported parts), packaged as `ivx-plugin-phone` and published to the fleet's depot like every other
+plugin ([IVX-PLT-REL](../IVX-PLT/IVX_Plugin_Release_v0.1.md); IVX-HMI §19: a C++ plugin, its process a Theia node, no WASM). Its parts:
 
 | Part | What it is | From Godwit |
 |---|---|---|
@@ -75,7 +75,7 @@ stands between: it would add a process and no safety. The audio service keeps it
 supervisor runs its children as one user; so the presenter is a systemd unit with a user of its own, `ivx-phone` (as
 `google` is), and stays a Theia node over TIPC. Its system part (the unit, the user, the D-Bus rights, obexd's system unit
 with `--plugin=bluetooth,mns`, the smallest set obexd starts with) comes in the bundle as `ivx-phone-system`; the plugin is in
-the listing for cars that have that part, as the climate is. oFono's own rule that whoever sits at the console may call is
+the depot for cars that have that part, as the climate is. oFono's own rule that whoever sits at the console may call is
 taken out: only `ivx-phone` (and `pipewire` for the sound) reach the three daemons.
 
 **The call's sound (revisor, 27 December 2026, on claudia's reading of oFono 2.19).** oFono lets only its registered audio
@@ -194,7 +194,7 @@ image's part. Testing campaigns (guest, rig, a real phone, claudia's counts) are
 | 4 | `RegisterProfile` for M5 (specified, built when M5's wireless step begins) | claudia | hours | 3 | a unit test with a stand-in profile manager |
 | 5 | The view: card, SIMPLE, FULL; the ring through the shell; the dial's press | claudia, revisor (the shell's part) | 2 to 3 days | 3 | pictures at 455, 910, 1280 on the host |
 | 6 | The audio: the CALL role in the car's configuration; the ring's `Ringing` reason and `CallWord`; the call's route (`CallRouteAsk`) and the HFP card's profile; the WebRTC canceller in the image's WirePlumber configuration (meta-ivx) | revisor (audio service), claudia | 2 days | 3; the capture operations (A1) | host unit tests of the role and the routes |
-| 7 | The image: bluez5 settings, obexd on the system bus with tmpfs, the D-Bus policy, PipeWire's WebRTC canceller, the plugin's package | ivx-image | a day | 3 | the image builds; the plugin installs from the listing |
+| 7 | The image: bluez5 settings, obexd on the system bus with tmpfs, the D-Bus policy, PipeWire's WebRTC canceller, the plugin's package | ivx-image | a day | 3 | the image builds; the plugin installs from the depot |
 | 8 | Nina's tools built in, her `CallWord` behaviour | revisor, claudia | a day | 5, 6 | her unit tests |
 | — | Guest with virtual controllers and a stand-in phone; the rig with a USB adapter and the lab phone; CON-T01, T02, T04, T07; claudia's counts | claudia, ivx-image | M6 | M6 | M6's ledger |
 
