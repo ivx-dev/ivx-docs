@@ -4,7 +4,7 @@
 |---|---|
 | Document | IVX-VAL-002 v0.2 |
 | Date | 31 December 2026 |
-| Status | §2, the six levels: agreed by the maintainer on 31 December 2026. §3 names: agreed for the car, one name open. §4 to §7, where and when each level runs: **a proposal**. |
+| Status | Agreed by the maintainer on 31 December 2026. First every level has a dry run with the least tests that prove its way from start to verdict (§6); then the nightly run and the CI are scheduled as §4 says. |
 | Before it | [v0.1](IVX_Test_Pyramid_and_Traceability_v0.1.md) (25 December 2026) counts what existed and traces the ids. It stays the record of that day; its tiers V0 to V8 say on *what* a test runs, the levels here say *what part of the system* it drives. |
 
 ## 1. Why a new page
@@ -47,13 +47,13 @@ The word SITL meant two things. From now on:
 
 | Level | The car | Nina Live |
 |---|---|---|
-| 1, rules without a model | **carbench** | today `nina-narratives/sitl`; to be renamed. **Open:** `homebench` is asked for, but it is the name of a published benchmark, whose harness stands at level 2 (`evaluation/homebench`). Proposed: `ninabench` |
+| 1, rules without a model | **carbench** | **ninabench**; today `nina-narratives/sitl`, being renamed. HomeBench stays the name of the published benchmark, whose harness stands at level 2 (`evaluation/homebench`) |
 | 2, whole Nina by text, local model | **sitl** (its folder has that name already) | **sitl** |
 
 The rename in Nina Live's repositories touches more than a hundred files and its CI. It is one mechanical change, made
 with the maintainers of that side, not in passing.
 
-## 4. Where each level runs (proposal)
+## 4. Where each level runs
 
 | Level | Every push (GitHub) | Every night | Release campaign |
 |---|---|---|---|
@@ -139,6 +139,20 @@ Started by a person, for a frozen set of commits and one built bundle. Nothing i
 | 7 | Scripted UI on the whole screen | not begun |
 
 Steps 1 to 5 use what exists. Steps 6 and 7 are new work.
+
+### The dry run
+
+One small run per level, before anything is scheduled. A level's dry run is done when one command takes it from start to
+verdict, a control test is seen red, and its report names the versions it ran on.
+
+| Level | The least that counts |
+|---|---|
+| 0 | every repository's CI green on main |
+| 1 | the certification with carbench, all parts, on GitHub |
+| 2 | the smoke missions in a guest on the local model, and one mission in several steps with the task loop on |
+| 3 | one script that opens every page of the car's screen in the guest and checks what it shows |
+| 4 | one smoke mission in which a second model uses the car's screen; code judges |
+| 5 | the test card on the board |
 
 ## 7. Revision
 
