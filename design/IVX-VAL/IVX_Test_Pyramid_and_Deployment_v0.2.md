@@ -30,6 +30,9 @@ Rules that hold at every level:
 - A test goes to the lowest level that can fail on it. A red found high gets its test low, so it is found there next time.
 - Reasoning in several steps is level 2's: the task loop must be on there, with rules that keep their state between
   beats. In the car both exist and are off today, so level 2 tests single commands and pairs only.
+- Level 2 stands on the vehicle's real signals: its probe is a client of the KUKSA Databroker, plays the sensors a story
+  needs through the simulated car, records every change, and judges a deed by the signal that changed after it. The
+  broker's address is a parameter, so the same missions run in the guest, on the board and on the bench.
 - A model varies. At levels 2 and 4 a mission runs three times: three greens are green, two are unsteady, fewer are red.
 
 ### What a red leaves behind (levels 2 to 4)
@@ -127,7 +130,7 @@ Started by a person, for a frozen set of commits and one built bundle. Nothing i
 
 | Step | What | State on 31 December |
 |---|---|---|
-| 1 | The car's trials and scenes into the certification; the certification split | runs by hand |
+| 1 | The car's trials, scenes and plugins' rules into the certification; the certification split | done on a branch, landing |
 | 2 | ivx-testing's own CI green again | red in its last eight runs; 2 of 56 tests in the latest |
 | 3 | The rules' trace and the surprises written in the car | designed |
 | 4 | The task loop on the local model, missions in several steps from the stories | the loop is built and off; no such mission |
