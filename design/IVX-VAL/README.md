@@ -8,6 +8,8 @@
 
 **Ownership:** Cross-repository verification; subsystem owners retain authority over their acceptance criteria.
 
+**The levels of testing:** [IVX-VAL-002 v0.2 — Test Pyramid and where each level runs](IVX_Test_Pyramid_and_Deployment_v0.2.md) (31 December 2026): six levels from unit tests to the unit in hand, the names carbench and sitl, and a proposal for push, night and release.
+
 **As found:** [IVX-VAL-002 v0.1 — Test Pyramid and Traceability](IVX_Test_Pyramid_and_Traceability_v0.1.md) (25 December 2026): what testing exists at each tier, counted from records; the trace from a design's test id to a recorded run, with the ids that have neither; the golden scenarios; and what M6 needs on testing.
 
 ## What it covers
