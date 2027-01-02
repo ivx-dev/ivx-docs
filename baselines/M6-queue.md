@@ -26,3 +26,19 @@ Each row is a test owed, where it comes from, and what it needs. Added as the wo
 | 19 | A Theia update made for IVX cars keeps the person's update working: its ucm.json carries `image_dir` = `/run/ivx-update`, and after it Check and Update still answer | ivx-image, IVX-PLT-UPD v0.1 §8 | the first Theia release after M6's |
 | 20 | The top bar's menus that open in place (IVX-HMI-BAR v0.1): Agenda and Cabin widen into an ellipse with their views (Calendar, To-do, Notes, Timers; Seats, Doors, Charging); Timers without its own launcher and card; Nina opens the view she attends to and the bar opens with it lit; Agenda opens its own card first and again on a second press, Cabin opens Seats; another launcher closes it; no tabs or view buttons left in either page; plugins without views unchanged; the bar fits 1280 px with either open; reduced motion opens without movement | revisor, IVX-HMI-BAR v0.1 §4 | the M6 base with the changed System UI, Agenda and Cabin |
 | 21 | Day and night in Solarized light and dark (IVX-HMI-DAY v0.1): Settings › Appearance Auto/Light/Dark from the card through Nina; Auto follows `Vehicle.Cabin.Infotainment.HMI.DayNightMode` computed from position and clock (fixed cases, hysteresis, weather server only without a fix); every System UI colour from `Theme.qml`'s roles; the contrast of each text role; our web views and Live's cards readable in both modes; the map's day/night style follows | revisor, IVX-HMI-DAY v0.1 §6 | the M6 base with the changed System UI, settings card and navigation plugin |
+
+## What has changed for these rows (2 January 2027)
+
+No row is taken off: M6 has filed none of these runs.
+
+| Row | Since then |
+|---|---|
+| 1, 2, 11 | The public listing is gone: plugins go through the fleet's own depot since 30 December ([IVX-PLT-REL](../design/IVX-PLT/IVX_Plugin_Release_v0.1.md)). The runs are owed for that way |
+| 3 | INF-T08, INF-T09 and VAL-IT33 pass by name at V1, with the plugin's own stand-ins, in ivx-nav-plugin's check on GitHub ([run](https://github.com/ivx-dev/ivx-nav-plugin/actions/runs/53267598279), `607aa71`). Owed: to be filed in ivx, and the car's tiers |
+| 4 | The climate page's tests pass against a real Databroker and a simulated car ([run](https://github.com/ivx-dev/ivx-hvac-plugin/actions/runs/53267594349), `6c13acd`), but no test names INF-T13 |
+| 6 | A real phone by cable was seen working on the Pi 4 on 27 December; not run as CON-T06 or HMI-T13, and no record is public |
+| 8 | ivx-testing is green on GitHub against a made-up panel (`20f8852`), not against an image |
+| 17 | Reported as passed in the emulator on 27 December, but for one half: that UCM is asked only when Nina was asked could not be read from the journal. A link in the journal, found in the run, was mended and looked for again (meta-ivx-emu `4a318ec`) |
+| The dials, the cabin's sensor, routines, the gate for warnings | New since the queue was written. Owed: each on the Pi 4, see [its page](../validation/boards/pi4.md) |
+
+All evidence, criterion by criterion: [M4, M5 and M6](../validation/gates-M4-M6.md).
