@@ -8,6 +8,8 @@
 
 **Also:** [IVX-IMP-003 v0.1 — M4, the phone: plan and technical specification](IVX_M4_Phone_Plan_and_Spec_v0.1.md) and [M5, Android Auto: plan and technical specification](IVX_M5_Android_Auto_Plan_and_Spec_v0.1.md), both of 25 December 2026. M5's plan is superseded by [IVX-PRJ-001 v0.1](../IVX-PRJ/IVX_Smartphone_Projection_v0.1.md) (26 December 2026); M4 and M5 start together after M3.
 
+**Where it stands:** [M4, M5 and M6 on 2 January 2027](IVX_Implementation_Roadmap_v0.2.md#where-m4-m5-and-m6-stand-on-2-january-2027), and [the evidence of their gates](../../validation/gates-M4-M6.md).
+
 **Status:** Practical proposed delivery roadmap for design review. Host CI runs in every implementation repository; target and board tests are not claimed.
 
 **Priority:** Medium for the document; P0 for first repository, CI and host-test bootstrap.

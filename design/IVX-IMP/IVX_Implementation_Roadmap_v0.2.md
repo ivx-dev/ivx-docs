@@ -176,9 +176,9 @@ The graph is a **proposed** dependency map, not calendar scheduling. Receiver li
 | **P2 — Q6A metadata/bring-up** | Independently verify Radxa/Qualcomm layer ownership, firmware/license and graphics kernel+DTB; minimal image, then Qt panel/USB | BSP and vendor evidence | `bitbake -p` and controlled build; boot log and 1280×400 panel/touch test and Q6A portion of SW T1 and PLT-T01–03 before passing G2 |
 | **M2 — Native domains and audio** | Service-owned media/radio/volume, audio focus/capture fake→PipeWire, RTL-SDR FM bench, navigation, settings, notifications and read-only climate. **Overtaken in part by the owner's decisions (noted 25 December 2026; the gate is unchanged until he decides the re-cut below):** the climate is no longer read-only (his Climate plugin sets ten signals of its domain by its own connection to the Databroker and replaces the built-in one); navigation, Climate, Cabin, the onboard debugger and the car manual are plugins in their own repositories; Settings is Nina Live's page in the web view; no receiver is here, the lab rig with FlexRay comes next and before any vehicle | M1, platform audio discovery | Native FM/volume independent of Nina; INF-WP04/07, AUD lease tests and HMI-T10/12/25; no double duck, no mistaken confirmed state |
 | **M3 — Nina integration** | Nina's persona component (her native view `nina-car`, built from nina-ai-dev/nina-car `qt/`, a `panel.v1` client) in its own window, started with L8 and placed by the System UI under `ivx.persona/1` (host supervision merged in ivx-hmi #4); card plugins in IVI Core instead of cards over her face; semantic `PresentationRequest`/`ActionOutcome` adapters, task suspend/resume and ephemeral dial offers | M1, Nina actual source/API audit | Nina stopped/crashed tests; denied/uncertain operations correct; no unauthorized persona or WebView bridge; external conversation loop preserved |
-| **M4 — Phone and read-only vehicle** | Bluetooth pair/HFP/call policy and duplex path; actual read-only KUKSA observation/freshness; ESP32 real firmware and binding sync | M2; HAL + phone + gateway evidence | SW T3/T7, CON-T01–04/07, VEH no-write tests; EXP call/gesture/failure cases on bench |
-| **M5 — Projection and packages** | Separate approved CarPlay and Android Auto receiver evaluation; Theia process/OTA experimental service, journaled signed package recovery | CON vendor access, PLT/Theia target constraints | SW T4/T6. Each receiver independently passed; test both reversible and irreversible migrations with power cuts; one restart owner |
-| **M6 — Product prototype decision** | Integrate Q6A image and native+Nina+phone+vehicle ecosystem; platform latency, audio acoustics, security/privacy, licensing, hardware evidence | M0–M5, P1/P2 and G0–G5 evidence, product dependencies resolved | Full SW T1–T7 and subsystem acceptance matrix, per-board reports, zero P0 architectural defects, signed reproducible release candidate. **The owner, 25 December 2026:** the board is the Raspberry Pi 4; no vehicle evidence; the decision rests on a named subset of the test ids; the candidate is signed with the ground station's key ([IVX-VAL-002 §8](../IVX-VAL/IVX_Test_Pyramid_and_Traceability_v0.1.md)) |
+| **M4 — Phone and read-only vehicle** | Bluetooth pair/HFP/call policy and duplex path; actual read-only KUKSA observation/freshness; ESP32 real firmware and binding sync. **2 January 2027:** built in large part and tested on a host; no phone, no dial and no vehicle yet; "read-only" is overtaken [(below)](#where-m4-m5-and-m6-stand-on-2-january-2027) | M2; HAL + phone + gateway evidence | SW T3/T7, CON-T01–04/07, VEH no-write tests; EXP call/gesture/failure cases on bench |
+| **M5 — Projection and packages** | Separate approved CarPlay and Android Auto receiver evaluation; Theia process/OTA experimental service, journaled signed package recovery. **2 January 2027:** CarPlay is not in this release; Android Auto is built, for the laboratory only; updates are reported to work in the emulator, no power was cut on a board yet [(below)](#where-m4-m5-and-m6-stand-on-2-january-2027) | CON vendor access, PLT/Theia target constraints | SW T4/T6. Each receiver independently passed; test both reversible and irreversible migrations with power cuts; one restart owner |
+| **M6 — Product prototype decision** | Integrate Q6A image and native+Nina+phone+vehicle ecosystem; platform latency, audio acoustics, security/privacy, licensing, hardware evidence | M0–M5, P1/P2 and G0–G5 evidence, product dependencies resolved | Full SW T1–T7 and subsystem acceptance matrix, per-board reports, zero P0 architectural defects, signed reproducible release candidate. **The owner, 25 December 2026:** the board is the Raspberry Pi 4; no vehicle evidence; the decision rests on a named subset of the test ids; the candidate is signed with the ground station's key ([IVX-VAL-002 §8](../IVX-VAL/IVX_Test_Pyramid_and_Traceability_v0.1.md)). **2 January 2027:** open; none of the forty gate cases has passed as a whole [(below)](#where-m4-m5-and-m6-stand-on-2-january-2027) |
 
 **One image (the owner, 24 December 2026; noted 25 December 2026).** What runs in the emulator is what the unit carries to the lab rig. A milestone is shown on that image; board and receiver qualification belong to P1, P2 and later and are not conditions of M1 to M3.
 
@@ -225,6 +225,57 @@ Also proposed with it and not applied: M2's gate is G3 in this roadmap and in VA
 **M1 closed (the owner, 25 December 2026).** "M1's carried list - approved. move topics and close M1." The disposition and the carried rows are in [baselines/M1.md](../../baselines/M1.md): the dial rules on the image's L8 go to M2, the choices on a screen to M3, the phone to M4.
 
 **M3 closed (the owner, 26 December 2026).** "Drop Raspberry Pi test, we cannot wait. So you finish M3, close it, and you go directly M4 and M5." What M3 delivered, what was not shown, and what is carried are in [baselines/M3.md](../../baselines/M3.md). M4 and M5 start together.
+
+### Where M4, M5 and M6 stand on 2 January 2027
+
+All three are open. The table says what is there; the gates above are not changed by it. Each criterion with its evidence, or "none yet", is in
+[the evidence of M4, M5 and M6](../../validation/gates-M4-M6.md); the boards are in [Pi 4](../../validation/boards/pi4.md),
+[Q6A](../../validation/boards/q6a.md) and [emulator](../../validation/boards/emulator.md). "Tested on a host" means tests on a computer with stand-ins, and no more.
+
+**M4, phone and vehicle**
+
+| | What | Commit |
+|---|---|---|
+| Tested on a host, in a hosted run | Capture of her microphone ends at a ring; a call's mute in the car | [ivx-hmi `44f5e1f`](https://github.com/ivx-dev/ivx-hmi/commit/44f5e1f), green since in [ivx-hmi `5a54b51`](https://github.com/ivx-dev/ivx-hmi/commit/5a54b51) |
+| | The library of a plugin that reads and sets its branch of the vehicle, against a simulated car | [ivx-hmi `5a54b51`](https://github.com/ivx-dev/ivx-hmi/commit/5a54b51), `//vehicle/link` |
+| | The vehicle's faults: told by the diagnostics plugin, known to her rules | [ivx-diagnostics-plugin `4aec83d`](https://github.com/ivx-dev/ivx-diagnostics-plugin/commit/4aec83d), [nina-car `5a62f4c`](https://github.com/ivx-dev/nina-car/commit/5a62f4c) |
+| Built, with tests and no hosted run | The phone plugin: calls, pairing while parked, contacts in memory only, Nina's four tools | [ivx-phone-plugin `4374dc0`](https://github.com/ivx-dev/ivx-phone-plugin/commit/4374dc0), [ivx-phone-plugin `a70c352`](https://github.com/ivx-dev/ivx-phone-plugin/commit/a70c352) |
+| | The image's part: who may speak to Bluetooth's services, the echo canceller in a call | [meta-ivx `3ae41e0`](https://github.com/ivx-dev/meta-ivx/commit/3ae41e0), [meta-ivx `d08138a`](https://github.com/ivx-dev/meta-ivx/commit/d08138a) |
+| Built, not tried on hardware | The two dials on USB: reader, messages, firmware 0.2.0. The firmware was not compiled for the board yet | [ivx-hmi `784e1f6`](https://github.com/ivx-dev/ivx-hmi/commit/784e1f6), [ivx-hmi `3259ad1`](https://github.com/ivx-dev/ivx-hmi/commit/3259ad1), [ivx `5264af0`](https://github.com/ivx-dev/ivx/commit/5264af0), [meta-ivx-bsp `6137c7c`](https://github.com/ivx-dev/meta-ivx-bsp/commit/6137c7c) |
+| | A call's route on a real Bluetooth card | [ivx-hmi `16a2ce8`](https://github.com/ivx-dev/ivx-hmi/commit/16a2ce8) |
+| | The cabin's radar sensor, a prototype that came after this row was written; not joined to the vehicle's signals | [ivx-hmi `5c7a281`](https://github.com/ivx-dev/ivx-hmi/commit/5c7a281) |
+| Not built | Media from the phone; messages (MAP); a ring that comes to the front by itself; an observer of a real vehicle; a real gateway | – |
+| Changed | "Read-only": a plugin that owns a branch of the vehicle's signals sets it (25 December); the gateway allows or refuses | [IVX-VEH-002](../IVX-VEH/) |
+| Moved | Every test with a phone, a dial or a guest: M6 (27 December). A real vehicle: not for M6 (25 December) | [queue](../../baselines/M6-queue.md) |
+
+**M5, Android Auto and packages**
+
+| | What | Commit |
+|---|---|---|
+| Built, with tests and no hosted run | Android Auto as a plugin of its own, GPL-3.0: engine, bridge, manager, view; sound by the audio service's leases | [ivx-android-auto-plugin `7510c46`](https://github.com/ivx-dev/ivx-android-auto-plugin/commit/7510c46), [ivx-android-auto-plugin `617e82c`](https://github.com/ivx-dev/ivx-android-auto-plugin/commit/617e82c), [ivx-android-auto-plugin `e6da942`](https://github.com/ivx-dev/ivx-android-auto-plugin/commit/e6da942) |
+| | Updates as signed bundles that can go back, and the update that a person starts ([IVX-PLT-UPD](../IVX-PLT/IVX_User_Triggered_Update_v0.1.md)) | [theia `e01c1fa8`](https://github.com/perotheia/theia/commit/e01c1fa8), [meta-ivx-emu `4a318ec`](https://github.com/ivx-dev/meta-ivx-emu/commit/4a318ec), [meta-ivx-emu `8f2011e`](https://github.com/ivx-dev/meta-ivx-emu/commit/8f2011e) |
+| | Plugins and maps from the depot on the fleet's own ground station, in place of a public listing ([IVX-PLT-REL](../IVX-PLT/IVX_Plugin_Release_v0.1.md)) | [meta-ivx-emu `be746d0`](https://github.com/ivx-dev/meta-ivx-emu/commit/be746d0), [meta-ivx-emu `0c77d25`](https://github.com/ivx-dev/meta-ivx-emu/commit/0c77d25), [meta-ivx-emu `b3b0257`](https://github.com/ivx-dev/meta-ivx-emu/commit/b3b0257) |
+| Seen once, no public record | A real phone by cable on the laboratory's Pi 4, 27 December: maps and videos. The person's update in the emulator, 27 December | – |
+| Not built | Wireless Android Auto; the platform's package journal as S08 asks for it; a migration that cannot be undone, and so its test | – |
+| Not tried | A power cut on a board (on a host it is, in 21 cases of the updater's tests); an unsigned artifact on an image | – |
+| Limited | Android Auto: the laboratory only, with the owner's phone and a key that he lays on the unit. No key is in a repository or an image | [IVX-PRJ §9](../IVX-PRJ/IVX_Smartphone_Projection_v0.1.md) |
+| **Struck** | **CarPlay: not in this release** (the owner, 2 January 2027; "only android auto", 25 December) | – |
+
+**M6, the prototype decision**
+
+| | What | Commit |
+|---|---|---|
+| Tested on a host, in a hosted run | Rules over her ontology, one gate for every warning, routines decided by rules ([IVX-AI §4.0.1](../IVX-AI/IVX_Intelligence_Architecture_v0.1.md#401-her-rules-speak-of-her-ontology-and-the-car-comes-in-through-ports-2-january-2027)) | [nina-narratives `1705073`](https://github.com/nina-ai-dev/nina-narratives/commit/1705073), [nina-car `0f21547`](https://github.com/ivx-dev/nina-car/commit/0f21547) |
+| | The page of routines | [ivx-hmi `8a199ff`](https://github.com/ivx-dev/ivx-hmi/commit/8a199ff) |
+| | One check on GitHub, called by seven plugin repositories ([IVX-PLT-REL §3.1](../IVX-PLT/IVX_Plugin_Release_v0.1.md)) | [ivx-hmi `5a54b51`](https://github.com/ivx-dev/ivx-hmi/commit/5a54b51) |
+| | The short part of each test level 0 and 1 on every push; the rules' certification in parallel jobs | [nina-narratives `2d0593e`](https://github.com/nina-ai-dev/nina-narratives/commit/2d0593e), [ivx-testing `20f8852`](https://github.com/ivx-dev/ivx-testing/commit/20f8852) |
+| Runs on the Pi 4 | The cockpit, Nina and the plugins; load and temperature measured once | [Pi 4](../../validation/boards/pi4.md) |
+| Built, not tried | A first kernel and a bare card image for the Q6A; the board is not here | [Q6A](../../validation/boards/q6a.md) |
+| Not done | Any of the forty gate cases as a whole; a frozen candidate, signed and built twice alike; the release campaign of [IVX-VAL-002 §4.3](../IVX-VAL/IVX_Test_Pyramid_and_Deployment_v0.2.md); the review of the security model; figures for delay and acoustics | – |
+| Moved here | The security tests in the guest and in the car (26 December); the test campaigns of M4 and M5 (27 December) | [queue](../../baselines/M6-queue.md) |
+
+**Open for the owner.** His decision of 25 December names the Raspberry Pi 4 as M6's board. Gate G6 in §7.2 and in IVX-VAL §9 still asks for a signed Q6A candidate, and VAL-IT26, one of
+the forty, is a test of the Q6A. Both cannot hold while the Q6A is not here.
 
 **EXP-T33 in M1's gate (25 December 2026, the reviewer's ruling).** L7 and L8 are one process in ivx-hmi by the design's decision, so "L7 crashes" has no separate case to run. L8's half passes (ivx-hmi `//experience:screen_lost_test`). The row of the G1 ledger reads "not applicable as written", with this sentence; it does not hold G1 open.
 
@@ -504,6 +555,8 @@ Use [PLT-003 §5](../IVX-PLT/IVX_Image_Composition_and_OTA_v0.1.md#5-acceptance-
 **Amendment · 25 December 2026, the milestones** The owner adapted M2 and M3 (section 5, under the milestone table): M2 is the defined plugins integrated in the one image; M3, Nina integration, is reached and shown by the plugins' installation.
 
 **Amendment · 25 December 2026** brings the text into line with the owner's decisions made since the roadmap was written, found by a reading of M0's readiness: work goes straight to `main` without pull requests, also after M0 closes (§6, §7, §8, IMP-R11); no pins between the project's own repositories, third-party sources stay pinned and a milestone's candidate is still named by one commit per repository (§1, §3, §5 M0's exit gate, §7.2 G0); the run on a push is merge consistency in about five minutes and the long suites are periodic (§5, §6); one image for the emulator and the unit, no separate product-image gate or certification statement now (§5, §7.1, §7.2 G2, §9.1); facts of M1's and M2's rows that the owner's decisions overtook are noted in the rows (the plugin model, volume, the climate, navigation, settings), the repositories `ivx-infotainment`, `ivx-audio` and `ivx-vehicle` of §2 and §8 were never created (the work is in ivx-hmi and in the plugins' own repositories), and a re-cut of M2 is written under the milestone table as a proposal that is not decided; nothing Python on the device (M0-AC01); EXP-T33 not applicable as written (§5). No gate was removed and no status changed by this amendment; what was shown under the earlier wording is kept in the ledgers.
+
+**Amendment · 2 January 2027** adds where M4, M5 and M6 stand (section 5), with the evidence of their gates and a page for each board under [`validation/`](../../validation/). No gate was changed. CarPlay is not in this release (the owner).
 
 **First actionable engineering sprint, without calendar assumptions:**
 
