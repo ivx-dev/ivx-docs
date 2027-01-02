@@ -142,7 +142,7 @@ What else the gate asks:
 
 | Criterion | Evidence | State |
 |---|---|---|
-| G0 to G5 | M0, M1 and M3 are closed by the owner ([baselines](../baselines/)), with open rows carried. G2 (both boards) has no report that passes. G4's M4 half and G5: above | open |
+| G0 to G5 | M0, M1 and M3 are closed by the owner ([baselines](../baselines/)), with open rows carried; M2 has no closing page. G2 (both boards) has no report that passes. G4's M4 half and G5: above | open |
 | A report for each board | [Pi 4](boards/pi4.md), [Q6A](boards/q6a.md), [emulator](boards/emulator.md): they say what is not measured, they are not acceptance reports | part |
 | No P0 defect, no P1 that is not accepted | [`integration/defects.md`](https://github.com/ivx-dev/ivx/blob/main/integration/defects.md) lists no P0 and three open P1 (D1, D3, D12). It was last changed on 27 December, so it is not today's count | open |
 | A signed release candidate, reproducible | none yet. Packages are signed by a fleet's key as they are made; no candidate is frozen and none was built twice and compared | none yet |
