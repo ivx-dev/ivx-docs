@@ -260,7 +260,7 @@ Align with [IVX-IMP §5 and §7.2](../IVX-IMP/IVX_Implementation_Roadmap_v0.2.md
 | VAL-G2 | P1 Pi 4 and P2 Q6A | PLT-T01–03 and SW T1 on both targets. Independent V3 and V4 reports. A metadata parse cannot pass P2. For product image promotion also require PLT-OTA-T01–02 per board (§9.1). |
 | VAL-G3 | M2 native domains and audio | FM, media, volume and PipeWire evidence. INF-WP04/07 with VAL-IT33/34 and simulated portion of VAL-IT13. Verify basic local guidance, documented offline limits, settings persistence, notification expiry and read-only climate. |
 | VAL-G4 | M3 Nina and M4 phone and read-only vehicle | Require both records below. Neither stream completes the other. |
-| VAL-G5 | M5 projection and Theia OTA | Separate legally approved CarPlay and Android Auto acceptance, signed packages and interrupted migration evidence including PLT-OTA-T03–07 (§9.1) |
+| VAL-G5 | M5 projection and Theia OTA | Legally approved Android Auto acceptance (CarPlay is not in this release, the owner, 2 January 2027), signed packages and interrupted migration evidence including PLT-OTA-T03–07 (§9.1) |
 | VAL-G6 | M6 Q6A release candidate | G0–G5 evidence on applicable builds, pinned signed artifacts, reviewed privacy/security, latency, acoustics and human factors, no unresolved P0 or unaccepted P1 blocker |
 
 **G4 evidence split.** M3 requires Nina agent and renderer isolation, card authority and loss/recovery evidence (VAL-IT02/03/10/31/35). M4 requires HFP duplex audio and capture isolation (VAL-IT07/09), permissions (VAL-IT11/25), real input (VAL-IT16), read-only vehicle and cluster independence (VAL-IT12–14/24). At G4 use the HFP, native vehicle and native cluster portions. Record projected transport combinations separately at G5 and update interruption evidence at G5/G6. A partial exercise never closes the full integration case.
@@ -323,7 +323,7 @@ The [IVX-IMP repo inventory](../IVX-IMP/IVX_Implementation_Roadmap_v0.2.md#2-ver
 | VAL-ADR-003 | Deterministic host scenario runner before board integration | Proposed, aligned IMP M0/M1 |
 | VAL-ADR-004 | Test authoritative effect and forbidden side effects, not only API returns | Inherited from AI/AUD/VEH |
 | VAL-ADR-005 | Require distinct Pi 4 and Q6A records | Inherited SW/PLT |
-| VAL-ADR-006 | Require separate CarPlay and Android Auto licensed receiver records | Inherited SW/CON |
+| VAL-ADR-006 | Require a licensed receiver record of its own for each receiver: Android Auto in this release; CarPlay is not in it (the owner, 2 January 2027) | Inherited SW/CON |
 | VAL-ADR-007 | Power-loss and signed package/data recovery is a specific gate | Inherited PLT |
 | VAL-ADR-008 | Failing security isolation blocks target/release acceptance | Proposed by SEC |
 | VAL-ADR-009 | Protected release evidence distinct from untrusted PR CI | Proposed supply-chain governance |

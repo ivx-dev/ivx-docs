@@ -154,7 +154,7 @@ flowchart TD
   P -. bench evidence .-> C
   Q -. bench evidence .-> C
   C --> E["M4: Bluetooth phone/HFP and audio routing"]
-  E --> F["M5: licensed CarPlay + Android Auto receiver validation"]
+  E --> F["M5: licensed Android Auto receiver validation"]
   C --> V["M4: read-only KUKSA and actual peripheral integration"]
   P --> G["M5: Theia package transaction prototype"]
   Q --> H["M6: Q6A integrated image and hardware readiness"]

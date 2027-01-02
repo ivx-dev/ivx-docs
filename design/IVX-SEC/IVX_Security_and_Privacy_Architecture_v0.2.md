@@ -180,7 +180,7 @@ Cards: native QML from a closed component registry, populated by validated struc
 
 Peripherals: existing HAL is authoritative. Firmware gives stable physical identity and generic detents/touch. L8 CBM owns dynamic capability binding; L7/peripheral host establishes a verified feedback/input synchronization barrier. A dial face or USB event cannot authorize vehicle control. The domain owner must verify the active policy grant independently at dispatch. Bind it to the authorized caller, control, device session, applied revision, L8 epoch, resource, operation and expiry. Reject delayed commands after withdrawal even if they carry an earlier valid receipt. Reconnect requires a fresh session and grant.
 
-Projection: CarPlay and Android Auto remain separate required but **unqualified** receiver paths; each must establish licensed capabilities, approved viewport and input scope. Lost receiver sessions revoke visual/input/capture offers and return to eligible native controls without resurrecting stale mic or data grants.
+Projection: Android Auto is the receiver path of this release and is still **unqualified**; CarPlay is not in it (the owner, 2 January 2027). A receiver path must establish licensed capabilities, approved viewport and input scope. Lost receiver sessions revoke visual/input/capture offers and return to eligible native controls without resurrecting stale mic or data grants.
 
 ## 8. Vehicle isolation and update trust
 
@@ -287,7 +287,7 @@ All tests are **NOT RUN** under this revision (SEC-T29 to T35 are new with it an
 | Content WebView sandbox and URL policy; persona view `panel.v1` channel authentication | HMI / PLT / SEC | Actual target renderer attack suite |
 | ALSA/PipeWire, HFP and call capture bypass enforcement | AUD / PLT | Actual audio graph/OS permission tests |
 | Actual KUKSA ACL, trusted VSS mapping, the gateway's allow-list | VEH / PLT | Gateway evidence: allowed writes pass, others are refused |
-| CarPlay and Android Auto approved data/viewport behavior | CON / SEC | Separate lawful receiver evidence |
+| Android Auto approved data/viewport behavior (CarPlay is not in this release) | CON / SEC | Separate lawful receiver evidence |
 | Signing in the vault, the floor, migration, base-OS repair | PLT / SEC | Refusal of unsigned, wrong-fleet and older releases; real target power-cut reports |
 | Logging, deletion, incident response and data subjects | Product / SEC / VAL | Approved policy and reproducible evidence |
 

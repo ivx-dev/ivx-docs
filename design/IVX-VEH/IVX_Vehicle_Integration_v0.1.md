@@ -323,6 +323,12 @@ All tests are **unexecuted**; the table supplies expectations, not evidence.
 
 VEH-T23–25 are pre-M4 SITL gates owned by ivx-vehicle (IMP-WP14), with pinned fixture, mapping/catalogue, broker and API revisions and recorded trace. M0 S06 and generic gRPC smoke remain independent; neither qualifies this path.
 
+**Where they stand, 2 January 2027.** None of the three is a test yet.
+
+- VEH-T23: no test. A part of it: ivx `integration/emu/ivxemu/tests/test_vehicle.py`, `test_can_route_through_the_images_mapper` (a CAN signal through the image's mapper to the Databroker; no Observer).
+- VEH-T24: no test. The test that would be it: ivx-hmi `//vehicle/link:broker_test`, against a real Databroker, where VO-01 (what the broker held is not taken) and VO-02 (a silent provider leaves no number) show the rule in the link library; it restarts no provider and has no Observer.
+- VEH-T25: no test.
+
 ## 12. Architecture decisions
 
 | ADR | Decision | Status |
