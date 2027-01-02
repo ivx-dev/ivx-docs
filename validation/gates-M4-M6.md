@@ -94,7 +94,7 @@ The row's exit gate: SW T4 and T6, each receiver by itself, both kinds of migrat
 ## M6 (G6): the prototype decision
 
 The gate by the owner's decision of 25 December is the forty cases of [`integration/m6-subset.md`](https://github.com/ivx-dev/ivx/blob/main/integration/m6-subset.md): SW T1 to T7
-and 33 of VAL-IT. **None of the forty has passed as a whole.** The generated [matrix](https://github.com/ivx-dev/ivx/blob/main/integration/matrix.md) shows NOT_RUN for all but
+and 33 of VAL-IT; one of them, VAL-IT26, needs the Q6A and goes with the Q6A's own release. **None of them has passed as a whole.** The generated [matrix](https://github.com/ivx-dev/ivx/blob/main/integration/matrix.md) shows NOT_RUN for all but
 VAL-IT34, which was run and is not a PASS. The table says what exists under each. "Ledger" is a row of ivx `integration/g1.md` or `g2.md`.
 
 | Case | What exists below it | State |
@@ -127,7 +127,7 @@ VAL-IT34, which was run and is not a PASS. The table says what exists under each
 | VAL-IT22 the sound system restarts | AUD-T24, T25 in the emulator: ledger | NOT_RUN |
 | VAL-IT23 FM and media alone | none yet; no receiver is decided for the Pi 4 | NOT_RUN |
 | VAL-IT25 access taken away in a transfer | none yet | NOT_RUN |
-| VAL-IT26 the Q6A starts | a kernel and a card image were built, reported; the board is not here | NOT_RUN |
+| VAL-IT26 the Q6A starts | not for M6: its board is the Pi 4, and this case goes with the Q6A's own release. A kernel and a card image were built, reported; the board is not here | not M6's |
 | VAL-IT27 equal claims | EXP-T34 at V1, `//experience:attention_test` [hmi] | NOT_RUN |
 | VAL-IT28 wrong peer, wrong schema | the contract profile's checks in [ivx-host]; no run of the case | NOT_RUN |
 | VAL-IT29 test keys in an image | none yet | NOT_RUN |

@@ -274,8 +274,8 @@ All three are open. The table says what is there; the gates above are not change
 | Not done | Any of the forty gate cases as a whole; a frozen candidate, signed and built twice alike; the release campaign of [IVX-VAL-002 §4.3](../IVX-VAL/IVX_Test_Pyramid_and_Deployment_v0.2.md); the review of the security model; figures for delay and acoustics | – |
 | Moved here | The security tests in the guest and in the car (26 December); the test campaigns of M4 and M5 (27 December) | [queue](../../baselines/M6-queue.md) |
 
-**Open for the owner.** His decision of 25 December names the Raspberry Pi 4 as M6's board. Gate G6 in §7.2 and in IVX-VAL §9 still asks for a signed Q6A candidate, and VAL-IT26, one of
-the forty, is a test of the Q6A. Both cannot hold while the Q6A is not here.
+**M6's board is the Raspberry Pi 4**, by the owner's decision of 25 December. Where gate G6 in §7.2 and in IVX-VAL §9 still asks for a signed Q6A candidate, it is read as the Pi 4's.
+VAL-IT26, the one of the forty that needs the Q6A, is judged with the Q6A's own release and not for M6: thirty-nine cases are left.
 
 **EXP-T33 in M1's gate (25 December 2026, the reviewer's ruling).** L7 and L8 are one process in ivx-hmi by the design's decision, so "L7 crashes" has no separate case to run. L8's half passes (ivx-hmi `//experience:screen_lost_test`). The row of the G1 ledger reads "not applicable as written", with this sentence; it does not hold G1 open.
 
@@ -556,7 +556,7 @@ Use [PLT-003 §5](../IVX-PLT/IVX_Image_Composition_and_OTA_v0.1.md#5-acceptance-
 
 **Amendment · 25 December 2026** brings the text into line with the owner's decisions made since the roadmap was written, found by a reading of M0's readiness: work goes straight to `main` without pull requests, also after M0 closes (§6, §7, §8, IMP-R11); no pins between the project's own repositories, third-party sources stay pinned and a milestone's candidate is still named by one commit per repository (§1, §3, §5 M0's exit gate, §7.2 G0); the run on a push is merge consistency in about five minutes and the long suites are periodic (§5, §6); one image for the emulator and the unit, no separate product-image gate or certification statement now (§5, §7.1, §7.2 G2, §9.1); facts of M1's and M2's rows that the owner's decisions overtook are noted in the rows (the plugin model, volume, the climate, navigation, settings), the repositories `ivx-infotainment`, `ivx-audio` and `ivx-vehicle` of §2 and §8 were never created (the work is in ivx-hmi and in the plugins' own repositories), and a re-cut of M2 is written under the milestone table as a proposal that is not decided; nothing Python on the device (M0-AC01); EXP-T33 not applicable as written (§5). No gate was removed and no status changed by this amendment; what was shown under the earlier wording is kept in the ledgers.
 
-**Amendment · 2 January 2027** adds where M4, M5 and M6 stand (section 5), with the evidence of their gates and a page for each board under [`validation/`](../../validation/). No gate was changed. CarPlay is not in this release (the owner).
+**Amendment · 2 January 2027** adds where M4, M5 and M6 stand (section 5), with the evidence of their gates and a page for each board under [`validation/`](../../validation/). CarPlay is not in this release (the owner). VAL-IT26 goes with the Q6A's own release, since M6's board is the Pi 4.
 
 **First actionable engineering sprint, without calendar assumptions:**
 
