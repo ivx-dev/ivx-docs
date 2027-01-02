@@ -32,7 +32,7 @@ How the SDK is installed and what goes wrong with it:
 
 The example is the web search, version 0.1.2, for the emulator. All folders are whole paths.
 
-1. **Raise the version** in `plugin.yaml` and where the plugin's process says it. Run the repository's tests. Commit to `main`.
+1. **Raise the version** in `plugin.yaml` and where the plugin's process says it. Run the repository's tests. Commit to `main`. The check on GitHub (§3.1) has to be green.
 2. **Build and pack**, once for each machine that your cars have:
 
    ```sh
@@ -62,6 +62,23 @@ If it was wrong, `withdrawn` in place of `released` offers it to nobody; the car
 is stored never changes.
 
 In a development fleet the build tool can do steps 2 and 3 by itself after a build. It cannot do step 5.
+
+### 3.1 The check on GitHub
+
+`ivx-hmi` offers one check for every plugin that has a repository of its own: the workflow
+[`plugin.yml`](https://github.com/ivx-dev/ivx-hmi/blob/main/.github/workflows/plugin.yml) ([`5a54b51`](https://github.com/ivx-dev/ivx-hmi/commit/5a54b51), 2 January 2027). A plugin calls it from a short file,
+`.github/workflows/check.yml`, at one commit of `ivx-hmi`; that commit is also what the plugin is built with. On each push and pull request it does three things:
+
+| | What fails |
+|---|---|
+| The plugin's tests, built together with `ivx-hmi`, and its tests without Bazel | any test. Those that cannot run there are named with the reason |
+| Nina takes the plugin | her core refuses its tools, its prompt or its rules |
+| `plugin.yaml` and the generated files | `ivx-hmi`'s schema and IVI Core's reader disagree, a view leaves the catalogue, or a file made anew differs |
+
+Seven repositories call it: climate, diagnostics, google, hvac (climate's page and cabin), navigation, search and weather. All seven were green on their first run on 2 January 2027. The
+phone and Android Auto do not have it yet; their tests are run by hand.
+
+The check makes no package, signs nothing and runs on no car.
 
 ## 4. What the car checks
 
