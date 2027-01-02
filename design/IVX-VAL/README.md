@@ -12,6 +12,8 @@
 
 **As found:** [IVX-VAL-002 v0.1 — Test Pyramid and Traceability](IVX_Test_Pyramid_and_Traceability_v0.1.md) (25 December 2026): what testing exists at each tier, counted from records; the trace from a design's test id to a recorded run, with the ids that have neither; the golden scenarios; and what M6 needs on testing.
 
+**Where the gates stand:** [the evidence of M4, M5 and M6](../../validation/gates-M4-M6.md) (2 January 2027).
+
 ## What it covers
 
 - A requirements-to-test trace from existing SW, HMI, EXP, AI, AUD, VEH, CON, PLT, INF, API and SEC.

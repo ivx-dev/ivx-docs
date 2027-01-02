@@ -2,7 +2,9 @@
 
 [Documentation](../README.md) · [Requirements and case registers](../requirements/) · [Run record template](run-record.md)
 
-These procedures are planned. This directory contains no completed board, phone or receiver acceptance runs. Use the original test ID and record the design revision with each result. A model check, an offline image inspection and a live hardware run answer different questions.
+**Where the gates stand:** [M4, M5 and M6, criterion by criterion](gates-M4-M6.md) (2 January 2027). **The boards:** [Raspberry Pi 4](boards/pi4.md), [Q6A](boards/q6a.md), [emulator](boards/emulator.md).
+
+These procedures are planned. This directory contains no completed board, phone or receiver acceptance runs; the pages above say what was measured or tried without being such a run. Use the original test ID and record the design revision with each result. A model check, an offline image inspection and a live hardware run answer different questions.
 
 Run `python3 validation/check_register.py` from the repository root to check the current baseline, owner registers and VAL v0.2 integration cases and owner case references. It also checks that every PLT-OTA case appears exactly once in the IMP and VAL §9.1 tables with matching decision, owner and tier. This V0 check cannot certify the behavior of any referenced case.
 
@@ -13,7 +15,7 @@ Run `python3 validation/check_register.py` from the repository root to check the
 | T1 · Platform | Pi 4 and Q6A, recorded independently | Boot, panel and touch, HAL comparison, capability failures, one restart owner per process |
 | T2 · Native | Local media, radio, dials, Nina stopped and network disconnected | Usable native controls, correct feedback and honest unavailable states |
 | T3 · Phone | Paired test phone, contact access both granted and denied | Call progress, two-way audio, approved data access, manual pause preserved |
-| T4 · Projection | Separate CarPlay and Android Auto runs | Receiver access and build, permitted viewport, touch mapping, call route, disconnect and native return |
+| T4 · Projection | Separate CarPlay and Android Auto runs (CarPlay is not in this release, 2 January 2027) | Receiver access and build, permitted viewport, touch mapping, call route, disconnect and native return |
 | T5 · Assistant | Native and projected voice clients, call interruption | Capture release, user activation, focus enforcement, task and card behavior |
 | T6 · [Package recovery](../design/IVX-PLT/IVX_Image_Composition_and_OTA_v0.1.md#5-acceptance-and-handoff) | PLT-OTA-T01–08 on isolated media with recoverable test data | Power loss at activation and migration, transaction journal, compatible versions and first permitted write |
 | T7 · Vehicle | Isolated simulator, then authorized read-only feed | Provenance, expiry, no live dispatch and independent cluster continuity |

@@ -1,6 +1,6 @@
 # IVX-PLT-UPD v0.1: the update a person starts
 
-Status: design, the first feature of M6. Owner of the design: revisor (security model, s-362c2bc7).
+Status: built, and reported as passed from end to end in the emulator on 27 December 2026 ([evidence](../../validation/gates-M4-M6.md#m5-g5-android-auto-and-packages)); not run as a case on a board. The first feature of M6. Owner of the design: revisor (security model, s-362c2bc7).
 
 The owner, 27 December 2026: "I want the update for the Nina car software be user triggered. For this we have to add
 in her settings check latest version and update button. It should then connect to UCM service and trigger system

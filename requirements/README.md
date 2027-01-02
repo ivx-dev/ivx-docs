@@ -49,6 +49,6 @@ The rows below select representative checks across owners. Run the full source r
 
 ## Gaps to keep visible
 
-- G2 needs independent PLT evidence on both boards. G4 requires M3 and M4 evidence. G5 needs separate CarPlay and Android Auto records. See [VAL §9](../design/IVX-VAL/).
+- G2 needs independent PLT evidence on both boards. G4 requires M3 and M4 evidence. G5 needs separate CarPlay and Android Auto records; CarPlay is not in this release (the owner, 2 January 2027). What exists for G4 to G6: [evidence](../validation/gates-M4-M6.md). See [VAL §9](../design/IVX-VAL/).
 - Quantitative latency, thermal, resource and acoustic limits need target measurements and review. Record observations separately until a threshold is approved.
 - An optional feature can pass the unavailable-capability contract while hardware support remains blocked. An unavailable mandatory receiver leaves its own acceptance case blocked.

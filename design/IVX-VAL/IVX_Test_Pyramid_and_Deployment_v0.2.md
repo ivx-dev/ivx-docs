@@ -140,6 +140,10 @@ Started by a person, for a frozen set of commits and one built bundle. Nothing i
 
 Steps 1 to 5 use what exists. Steps 6 and 7 are new work.
 
+**On 2 January 2027** steps 1 and 2 are done: the rules' certification runs in parallel jobs with the car's scenes in it ([run](https://github.com/nina-ai-dev/nina-narratives/actions/runs/53262287855)), and ivx-testing's CI
+is green ([run](https://github.com/ivx-dev/ivx-testing/actions/runs/53256374241)). Steps 6 and 7 have a first form in ivx-testing `sitl/`, started by hand, with results that are reported and not public. The nightly run (5) is not scheduled. In
+[the evidence of M4 to M6](../../validation/gates-M4-M6.md#the-test-levels-of-ivx-val-002).
+
 ### The dry run
 
 One small run per level, before anything is scheduled. A level's dry run is done when one command takes it from start to
