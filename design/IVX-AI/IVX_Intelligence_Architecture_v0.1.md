@@ -130,10 +130,10 @@ concrete comes in by one of three ports:
 So a new plugin or a new signal brings rows, and no rule. [`ontology/generality.py`](https://github.com/nina-ai-dev/nina-narratives/blob/main/ontology/generality.py) checks it in nina-narratives' own checks: a unit with a vocabulary of its own, or an
 input that nothing tells and that is not in the ledger, fails.
 
-**What is still owed:** most of what the car's rules read is told by nothing yet: of 76 inputs, 34 are told (2 January 2027). A rule whose inputs nothing tells passes its scenes and does not work in a car.
+**What is still owed:** one unit still has words of its own, the ten manoeuvres of driving. And more than half of what the car's rules read is told by nothing yet: of 76 inputs, 34 are told (GENERALITY.md, 2 January 2027). A rule whose inputs nothing tells passes its scenes and does not work in a car.
 
 **One gate for warnings.** Whatever warns in the car, a fault, a door, a hazard, goes through one unit, [`policy/concern`](https://github.com/nina-ai-dev/nina-narratives/blob/main/ontology/policy/concern/concern.llp) ([`cdb5305`](https://github.com/nina-ai-dev/nina-narratives/commit/cdb5305)). It decides that a warning is said once, when it
-may be said, and again only when it is worse or is back after it was gone. A source says what it is about, how bad it is and when a first word is right; the words stay the source's. A plugin does not warn by itself through her.
+may be said, and again only when it is worse or is back after it was gone. A source says what it is about, how bad it is and when a first word is right; the words stay the source's.
 How she calls a driver who is falling asleep is not one of these warnings.
 
 **Routines by rules.** A routine is a list of steps that a person approved. Which steps it may carry out with nobody asked, and what it may read out, are rows over her classes in `policy/unwatched` ([`4e71662`](https://github.com/nina-ai-dev/nina-narratives/commit/4e71662)), not a
@@ -368,5 +368,7 @@ Open: exact pinned Nina runtime/API/port revision, Pi core-loop integration and 
 **Software Stack anchors:** [SW §2](../IVX-SW/IVX_Software_Stack_v0.4.md) distinguishes L6 Nina, L8 Experience, L7 HMI and L5/L3 domain services; §5 requires native fallback, common semantic operations and privacy design; §7 distinguishes audio focus and FSTTM; §8 is vehicle read-only; §9 assigns AI integration; §10/T5 is assistant acceptance. [HMI v0.2](../IVX-HMI/IVX_HMI_Architecture_v0.2.md) settles the native persona view, native cards, one content WebView and dynamic rotary binding. [AUD v0.1](../IVX-AUD/IVX_Audio_Architecture_v0.1.md) governs capture/audio focus rather than AI.
 
 **Status of research:** No pinned Nina/Pi source audit or execution test was conducted for this document. The [IVX-PLT research PR](https://github.com/ivx-dev/ivx-docs/pull/2) explores an illustrative Nina/Metis/Perotheia bridge but remains a draft review, not a production binding contract.
+
+**Amendment · 2 January 2027:** §4.0.1, her rules and the ports, the gate for warnings, routines.
 
 **Revision 0.1:** Establishes the external intelligence/experience boundaries, practical interface contracts and validation decomposition without mandating Nina internals or claiming existing implementations.
