@@ -93,7 +93,7 @@ Transport is deliberately open: existing Nina IPC, Perotheia message interfaces 
 
 ### 4.0 What Nina's cabin world reads, and what IVX does not give yet (22 December 2026)
 
-Nina's rules for the cabin and for how she asks while driving read a world of three port sets, each a contract with no command in it (nina-narratives `interfaces/car/`: `car_state`, `car_signals`, `car_cabin`; not merged). Every reading has a named unknown or is withdrawn, and unknown always concludes less. The table is what those ports need from IVX and what she does until it exists; it is the input to the next contract profile (IVX-API-001 v0.3) for the vehicle and the audio slices.
+Nina's rules for the cabin and for how she asks while driving read a world of three port sets, each a contract with no command in it (nina-narratives `interfaces/car/`: `car_state`, `car_signals`, `car_cabin`; merged since, with more contracts beside them, 2 January 2027). Every reading has a named unknown or is withdrawn, and unknown always concludes less. The table is what those ports need from IVX and what she does until it exists; it is the input to the next contract profile (IVX-API-001 v0.3) for the vehicle and the audio slices.
 
 | Needed from IVX | Owner | Until it exists |
 |---|---|---|
@@ -112,6 +112,32 @@ Nina's rules for the cabin and for how she asks while driving read a world of th
 | Where a lost provider of a port set is recorded | Platform health | The port set reads unknown and her own log says so |
 
 Not asked for, on purpose: speed and gear (the car's state has its own authority), and any write.
+
+### 4.0.1 Her rules speak of her ontology, and the car comes in through ports (2 January 2027)
+
+Nina stays a black box for IVX. This section is for those who write a plugin or a signal's table, because it says where a concrete thing may be named. The rule,
+its measure and what is still owed are in nina-narratives [`ontology/GENERALITY.md`](https://github.com/nina-ai-dev/nina-narratives/blob/main/ontology/GENERALITY.md).
+
+**A rule of hers names only what her ontology has:** classes, deeds, qualities, levels, places, roles. No rule names a plugin, a signal, a fault's code or a maker. What is
+concrete comes in by one of three ports:
+
+| Port | What comes in | Who writes it |
+|---|---|---|
+| The dictionaries | a word from outside becomes a class of hers | her vocabulary, and a plugin's `port.llp` |
+| A plugin's skills | its tools become deeds on classes, its reports and sensors become readings she knows | the plugin's `port.llp` |
+| Her semantic world | a signal becomes a level, a state or something going on, at a place | a table under nina-narratives `ontology/fields/`, never code of its own |
+
+So a new plugin or a new signal brings rows, and no rule. [`ontology/generality.py`](https://github.com/nina-ai-dev/nina-narratives/blob/main/ontology/generality.py) checks it in nina-narratives' own checks: a unit with a vocabulary of its own, or an
+input that nothing tells and that is not in the ledger, fails.
+
+**What is still owed:** most of what the car's rules read is told by nothing yet: of 76 inputs, 34 are told (2 January 2027). A rule whose inputs nothing tells passes its scenes and does not work in a car.
+
+**One gate for warnings.** Whatever warns in the car, a fault, a door, a hazard, goes through one unit, [`policy/concern`](https://github.com/nina-ai-dev/nina-narratives/blob/main/ontology/policy/concern/concern.llp) ([`cdb5305`](https://github.com/nina-ai-dev/nina-narratives/commit/cdb5305)). It decides that a warning is said once, when it
+may be said, and again only when it is worse or is back after it was gone. A source says what it is about, how bad it is and when a first word is right; the words stay the source's. A plugin does not warn by itself through her.
+How she calls a driver who is falling asleep is not one of these warnings.
+
+**Routines by rules.** A routine is a list of steps that a person approved. Which steps it may carry out with nobody asked, and what it may read out, are rows over her classes in `policy/unwatched` ([`4e71662`](https://github.com/nina-ai-dev/nina-narratives/commit/4e71662)), not a
+list in her program; what no row names is refused.
 
 ### 4.1 Proposed action request and outcome
 
